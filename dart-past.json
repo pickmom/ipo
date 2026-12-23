@@ -1287,13 +1287,13 @@
       "est": false
      },
      {
-      "year": 2024,
-      "pct": 13.0,
+      "year": 2023,
+      "pct": 12.2,
       "est": true
      },
      {
-      "year": 2025,
-      "pct": 18.7,
+      "year": 2024,
+      "pct": 13.0,
       "est": true
      }
     ],
@@ -4340,10 +4340,10 @@
      }
     ],
     "peers": [
-     "케 이씨에스",
+     "케이씨에스",
      "Thales SA",
      "Infineon Technologies AG",
-     "NXP Semiconductors N. V",
+     "NXP Semiconductors N.V",
      "Nuvoton Technology"
     ],
     "special": "기술성장기업",
@@ -8471,7 +8471,7 @@
      }
     ],
     "peers": [
-     "상기 기준에 따라 엠아이텍",
+     "엠아이텍",
      "파마리서치",
      "티앤엘"
     ],
@@ -8961,7 +8961,7 @@
     ],
     "peers": [
      "신신제약",
-     "대 원제약",
+     "대원제약",
      "동구바이오제약"
     ],
     "special": "",
@@ -9349,7 +9349,7 @@
      }
     ],
     "peers": [
-     "하기 기준에 따라 에이스토리",
+     "에이스토리",
      "스튜디오미르"
     ],
     "putback": false,
@@ -9984,7 +9984,7 @@
     "peers": [
      "로체시스템즈",
      "현대무벡스",
-     "링 크제니시스"
+     "링크제니시스"
     ],
     "putback": false,
     "brokerQty": [
@@ -12963,6 +12963,7 @@
      }
     ],
     "peers": [
+     "위지윅스튜디오",
      "SANRIO Co. Ltd",
      "FALCON'S BEYOND GLOBAL INC-A"
     ],
@@ -22546,7 +22547,7 @@
      }
     ],
     "peers": [
-     "유의성 검토 등을 통해 바디텍메드",
+     "바디텍메드",
      "Revvity Inc",
      "Hologic Inc",
      "DiaSorin S.p.A"
@@ -22746,8 +22747,8 @@
     ],
     "peers": [
      "현대바이오랜드",
-     "바이오에프디엔씨",
-     "대봉엘에스"
+     "대봉엘에스",
+     "바이오에프디엔씨"
     ],
     "special": "기술성장기업",
     "brokerQty": [
@@ -25584,7 +25585,7 @@
     "peers": [
      "세진중공업",
      "한라아이엠에스",
-     "에이치디현대마린솔루션",
+     "HD현대마린솔루션",
      "케이에스피"
     ],
     "putback": false,
@@ -27289,10 +27290,10 @@
      }
     ],
     "peers": [
-     "AP시스템",
-     "비아트론",
+     "예스티",
      "프로이천",
-     "예스티"
+     "AP시스템",
+     "비아트론"
     ],
     "special": "",
     "putback": false,
@@ -27492,16 +27493,6 @@
       "year": 2024,
       "pct": -104.2,
       "est": false
-     },
-     {
-      "year": 2025,
-      "pct": -109.2,
-      "est": true
-     },
-     {
-      "year": 2026,
-      "pct": -27.9,
-      "est": true
      }
     ],
     "peers": [
@@ -32542,7 +32533,7 @@
     "listed": 405695151,
     "value": 10287,
     "peers": [
-     "당행은 카카오뱅크",
+     "카카오뱅크",
      "Rakuten Bank"
     ],
     "special": "",
