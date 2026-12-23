@@ -70,3 +70,8 @@ input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-heigh
 .know ul{margin:0;padding-left:20px}.know li{padding:3px 0;max-width:72ch}.know .lk{color:var(--go)}
 @media(max-width:760px){.use ol{grid-template-columns:1fr;border-top:0;border-left:4px solid #ff5a00}.use li{padding:0 0 18px 20px}.use li::before{top:3px;left:-15px}.tabs3>ul{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.hero{padding-top:20px;gap:8px}.hero p{font-size:16px}.hero>div{padding-bottom:20px}.hero img{width:92px;align-self:start;padding:0}nav a{padding-inline:6px}nav .btn{padding-inline:11px;margin-left:2px}}
+/* 상장 후 5거래일 주가 */
+.px{border-top:1px solid var(--line);padding-top:12px;margin:14px 0}.px h3{font-size:17px;margin:0 0 8px}.px .cd{margin-left:19%}.px svg{display:block;width:100%;height:170px}.px svg path{fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke}.px svg rect{fill:currentColor}.px .same{color:var(--soft)}.px svg .of{color:var(--soft);stroke-width:1.5;stroke-dasharray:5 4}
+.px table{table-layout:fixed;margin-bottom:10px;font-variant-numeric:tabular-nums}.px tr>:first-child{width:19%;text-align:left}.px th,.px td{padding:6px 1px;font-size:14px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}.px tbody th{font-weight:400;color:var(--soft);white-space:normal;word-break:keep-all;line-height:1.25}.px thead th small{display:block;font-weight:400;color:var(--soft)}.px p{margin-bottom:6px}
+@media(max-width:600px){.px th,.px td{font-size:12px;letter-spacing:-.02em}}
+@media(max-width:350px){.px th,.px td{font-size:11px;letter-spacing:-.04em}}

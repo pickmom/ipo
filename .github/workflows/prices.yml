@@ -1,0 +1,39 @@
+name: 상장 후 5거래일 주가
+on:
+  schedule:
+    - cron: '37 4 * * 1-5'    # 평일 13:37 (한국 시간), 전 영업일 시세가 올라온 뒤
+    - cron: '23 8 * * 1-5'    # 평일 17:23 (한국 시간), 늦게 올라온 날 대비
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-77ae80']
+    paths: ['tools/price_sync.py', 'tools/test_price_sync.py', '.github/workflows/prices.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: prices
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: 계산 규칙 시험
+        run: python3 tools/test_price_sync.py
+      - name: 시세 읽기
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || 'not-set' }}
+        run: python3 tools/price_sync.py
+      - name: 저장
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add prices.json
+          git commit -m '상장 후 주가 확인'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: 공개 사이트에 반영
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

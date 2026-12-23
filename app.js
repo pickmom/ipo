@@ -141,12 +141,12 @@ function sample() {
 }
 
 /* ---------- 종목 상세, 날짜 메뉴 ---------- */
-function openHTML(h) { S.form = null; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); }
+function openHTML(h) { S.form = null; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
 function showStock(id) {
   const s = stock(id); if (!s) return;
   const mine = recs().filter(x => x.r.stockId === id), row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const q = encodeURIComponent(s.name + ' 공모주');
-  openHTML(`<h2>${esc(s.name)}</h2><p class="soft">${s.spac ? '스팩' : '일반공모'}${s.withdrawn ? ' · 철회' : ''}</p><dl>${row('증권사', esc(L.brokers(s).join(', ')))}${row('청약', s.subStart ? md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '') : '')}${s.withdrawn ? '' : row('환불', md(s.refund)) + row('상장', md(s.listing))}${row('희망가', s.low ? `${won(s.low)} ~ ${won(s.high)}원` : '')}${row('확정가', s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span>` : '')}${s.withdrawn ? '' : row('10주 증거금', (s.price || s.high) ? `${won((s.price || s.high) * 5)}원 <small class="soft">증거금률 50%${s.price ? '' : ', 희망가 상단'} 기준</small>` : '')}${row('메모', esc(s.memo))}${row('내 기록', mine.map(({ r, c }) => `<button class="lk" data-a="rec" data-v="${esc(r.id)}">${esc([r.owner, r.broker].filter(Boolean).join(' ') || '계좌 미입력')}</button> ${c.status}`).join('<br>'))}</dl>
+  openHTML(`<h2>${esc(s.name)}</h2><p class="soft">${s.spac ? '스팩' : '일반공모'}${s.withdrawn ? ' · 철회' : ''}</p><dl>${row('증권사', esc(L.brokers(s).join(', ')))}${row('청약', s.subStart ? md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '') : '')}${s.withdrawn ? '' : row('환불', md(s.refund)) + row('상장', md(s.listing))}${row('희망가', s.low ? `${won(s.low)} ~ ${won(s.high)}원` : '')}${row('확정가', s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span>` : '')}${s.withdrawn ? '' : row('10주 증거금', (s.price || s.high) ? `${won((s.price || s.high) * 5)}원 <small class="soft">증거금률 50%${s.price ? '' : ', 희망가 상단'} 기준</small>` : '')}${row('메모', esc(s.memo))}${row('내 기록', mine.map(({ r, c }) => `<button class="lk" data-a="rec" data-v="${esc(r.id)}">${esc([r.owner, r.broker].filter(Boolean).join(' ') || '계좌 미입력')}</button> ${c.status}`).join('<br>'))}</dl>${globalThis.Prices?.html(s) ?? ''}
   <p><a href="https://search.naver.com/search.naver?where=news&query=${q}" target="_blank" rel="noopener">네이버 뉴스 보기</a> · ${/^https:\/\/dart\.fss\.or\.kr\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">DART 공시 보기</a>` : '<a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART에서 회사명으로 공시 찾기</a>'}</p>
   <div class="bar" style="margin:0"><button class="btn go" data-a="newrec" data-v="${esc(id)}">내 기록 추가</button>${S.editor ? `<button class="btn" data-a="editstock" data-v="${esc(id)}">일정 고치기</button>` : ''}<span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
 }
