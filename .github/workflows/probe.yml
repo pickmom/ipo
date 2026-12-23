@@ -4,11 +4,13 @@ on:
     branches: ['claude/project-thread-7ruq8j']
     paths: ['probe/**']
 jobs:
-  probe:
+  corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
+    strategy:
+      matrix: { n: [0, 1, 2] }
     steps:
       - uses: actions/checkout@v4
-      - run: python3 probe/probe.py
+      - run: python3 probe/probe.py ${{ matrix.n }}
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}

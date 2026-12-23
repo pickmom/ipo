@@ -16,13 +16,14 @@ def one(s):
         o = next(o for o in d.offerings(d.filings(corp_code=corps[s['id'][1:]], pblntf_ty='C', bgn_de='20230901', end_de='20261223')) if 'd' + o['reg'][0]['rcept_no'] == s['id'])
         fx = [f for f in o['reg'] if '발행조건확정' in f['nm']]
         t = d.document(fx[-1]['rcept_no']) if fx else ''
-        m = [x.start() for x in re.finditer(r'수요예측\s*참여\s*내역', t)]
+        prev = [f for f in o['reg'] if f not in fx]
+        full = next((x for x in (d.document(f['rcept_no']) for f in reversed(prev)) if len(x) > 100000), '')
+        fin = [full[m.start():m.start() + 6000] for m in re.finditer(r'요약\s*(?:연결|별도)?\s*재무\s*정보', full)][:6]
+        two = full.find('제2부 발행인에 관한 사항', 20000)
         r = d.document(o['res'][-1]['rcept_no']) if o['res'] else ''
-        k = [x.end() for x in re.finditer(r'기간별\s*배정\s*현황', r)]
-        g = r.find('Ⅱ. 청약'); g = max(g, 0)
-        return {'id': s['id'], 'name': s['name'], 'spac': s['spac'], 'fx': len(fx), 'res': len(o['res']), 'd': t[max(0, m[-1] - 100):m[-1] + 9000] if m else t[-3000:],
-                'nd': len(m), 'r': r[g:g + 3500], 'k': r[k[-1] - 60:k[-1] + 2500] if k else ''}
+        return {'id': s['id'], 'name': s['name'], 'spac': s['spac'], 'fx': len(fx), 'nres': len(o['res']), 'fix': t[:400000], 'part1': full[:two if two > 0 else 300000][:400000], 'len': len(full), 'fin': fin, 'res': r[:60000]}
     except Exception as e: return {'id': s['id'], 'name': s['name'], 'err': repr(e)}
-with ThreadPoolExecutor(8) as p: out = list(p.map(one, A))
-z = base64.b64encode(lzma.compress(json.dumps(out, ensure_ascii=False).encode(), preset=9)).decode()
+A = A[int(sys.argv[1])::3]
+with ThreadPoolExecutor(6) as p: out = list(p.map(one, A))
+z = base64.b64encode(lzma.compress(json.dumps(out, ensure_ascii=False).encode(), preset=9 | lzma.PRESET_EXTREME, )).decode()
 for i in range(0, len(z), 4000): print('Z:' + z[i:i + 4000])
