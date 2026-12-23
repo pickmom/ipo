@@ -25,7 +25,7 @@ OUT = os.path.join(ROOT, 'dart.json')
 PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 5  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 6  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -35,6 +35,10 @@ BROKERS = {
     '교보': '교보', '유진투자': '유진', '한화투자': '한화', '현대차': '현대차', '에스케이': 'SK', 'SK': 'SK', '메리츠': '메리츠',
     '엘에스': 'LS', 'LS': 'LS', '우리투자': '우리투자', '유화': '유화', '부국': '부국', '한양': '한양', '다올': '다올', '상상인': '상상인',
 }
+
+
+# 외국 증권사 서울지점은 일반 청약을 받지 않아 증권사 칸에 넣지 않는다
+FOREIGN = r'유비에스|제이피모간|메릴린치|모간스탠리|골드만|씨티그룹|크레디트|홍콩상하이|맥쿼리|노무라|비엔피|씨엘에스에이|다이와|지점|영업소|리미티드'
 
 
 class DartError(Exception):
@@ -193,6 +197,9 @@ def final_price(text):
             q, p, total = num(m[1]), num(m[2]), num(m[3])
             if q and p and q * p == total:
                 found.add(p)
+    if not found:  # 표 모양이 다르면 '1주당 확정공모가액을 8,000원으로 결정' 문장을 본다
+        for m in re.finditer(r'확정\s*공모\s*가(?:액|격)?(?:을|를|은|는)?\s*([\d,]+)\s*원으로\s*(?:최종\s*)?(?:결정|확정)', text):
+            found.add(num(m[1]))
     if len(found) != 1:
         return None
     p = found.pop()
@@ -262,7 +269,7 @@ def lockups(table):
 def cells_after(text, at):
     """표에서 at 뒤로 이어지는 숫자 칸들. '-'는 0이다."""
     m = re.compile(r'(?:\s*(?:[\d,.]+(?:\s*:\s*1)?|-)\s*\|)+').match(text, at)
-    return [float(re.sub(r':\s*1$|,|\s', '', c) or 0) if c.strip() != '-' else 0.0 for c in m[0].split('|')[:-1]] if m else []
+    return [float(re.sub(r':\s*1$|,', '', c.strip()).strip() or 0) if c.strip() != '-' else 0.0 for c in m[0].split('|')[:-1]] if m else []
 
 
 def demand_of(text):
@@ -323,17 +330,23 @@ def seen_key(o):
 def build(o, corp, old, doc=document, api=call):
     first, last = o['reg'][0], o['reg'][-1]
     name, spac, notes = short_name(last['corp_name']), is_spac(last['corp_name']), []
-    text = doc(last['rcept_no'])
+    text, used = '', last
+    for used in reversed(o['reg']):  # 가장 최근 원문이 내려받기에 없으면 바로 앞 신고서를 쓴다
+        text = doc(used['rcept_no'])
+        if text:
+            break
 
     def texts():  # 최근 신고서부터 거꾸로. 발행조건확정 신고서는 바뀐 부분만 실어 앞 신고서도 봐야 한다.
         yield text
-        for f in reversed(o['reg'][:-1]):
+        for f in reversed([f for f in o['reg'] if f['rcept_no'] < used['rcept_no']]):
             yield doc(f['rcept_no'])
 
     if not text:
         raise DartError('신고서 원문이 아직 없어요')
     if not spac and not is_ipo(text):
         return None
+    if used is not last:
+        notes.append('가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요')
     d0 = dt.date.fromisoformat(dates(f"{first['rcept_dt'][:4]}.{first['rcept_dt'][4:6]}.{first['rcept_dt'][6:]}")[0])
     gs = groups(api('estkRs.json', corp_code=corp, bgn_de=(d0 - dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d'), end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
     ids = {f['rcept_no'] for f in o['reg']}
@@ -343,7 +356,7 @@ def build(o, corp, old, doc=document, api=call):
     pay = dates(gen[0].get('pymd')) if gen else []
     # 요약 자료(estkRs)에는 발행조건확정 신고서가 늦게 들어오거나 빠지므로 가장 최근 원문의 표를 먼저 믿는다.
     seen = next((x for x in map(period_of, texts()) if x), None)
-    if seen:
+    if seen and not (sub and pay and gen[0]['rcept_no'] > used['rcept_no']):
         if sub and pay and (sub[0], sub[-1], pay[0]) != seen and gen[0]['rcept_no'] == last['rcept_no']:
             notes.append('공시 안에서 청약일이 서로 다르게 적혀 있어요')
         sub, pay = [seen[0], seen[1]], [seen[2]]
@@ -351,7 +364,7 @@ def build(o, corp, old, doc=document, api=call):
         return None  # 인수 증권사가 없으면 일반 청약을 받지 않는 공모다
     s = {
         'id': 'd' + first['rcept_no'], 'name': name, 'spac': spac, 'withdrawn': bool(o['off']),
-        'brokers': '/'.join(dict.fromkeys(broker(r.get('actnmn')) for r in und if r.get('actnmn'))),
+        'brokers': '/'.join(dict.fromkeys(broker(r.get('actnmn')) for r in und if r.get('actnmn') and not re.search(FOREIGN, r['actnmn']))),
         'subStart': sub[0] if sub else '', 'subEnd': sub[-1] if sub else '', 'refund': '', 'listing': '',
         'low': None, 'high': None, 'price': None, 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + last['rcept_no'],
         'updated': '', 'notes': notes,
@@ -373,6 +386,8 @@ def build(o, corp, old, doc=document, api=call):
         band = next((x for x in map(band_of, texts()) if x), None)
         if band:
             s['low'], s['high'] = band
+        elif len(re.findall(r'희망\s*공모\s*가', text)) < 3:
+            return None  # 이미 상장한 회사의 증자는 희망공모가액 범위가 없다
         else:
             notes.append('희망가를 공시에서 읽지 못했어요')
         rate = held = None
@@ -434,7 +449,9 @@ def main(past=False):
     if not corps:
         raise DartError('증권신고서가 한 건도 조회되지 않았어요')
 
-    since = PAST_FROM if past else (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
+    # 공모의 이름표(id)가 첫 신고서 번호라서, 첫 신고서가 빠지지 않게 넉넉히 1년 앞부터 본다.
+    since = PAST_FROM if past else (today - dt.timedelta(days=LOOKBACK + 365)).strftime('%Y%m%d')
+    active = begin.strftime('%Y%m%d')
     new, failed = dict(old), []
 
     def one(item):
@@ -443,7 +460,7 @@ def main(past=False):
         try:
             for o in offerings(filings(corp_code=corp, pblntf_ty='C', bgn_de=since, end_de=today.strftime('%Y%m%d'))):
                 rid = o['reg'][0]['rcept_no']
-                if rid in skip or o['reg'][0]['rcept_dt'] > upto:
+                if rid in skip or o['reg'][0]['rcept_dt'] > upto or max(f['rcept_dt'] for k in ('reg', 'off', 'res') for f in o[k]) < active:
                     continue
                 was = old.get('d' + rid)
                 s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
@@ -470,7 +487,7 @@ def main(past=False):
         new = {k: s for k, s in new.items() if max(s['subEnd'], s['listing']) >= PAST_SHOW}
         skip = set()
     stocks = sorted(new.values(), key=lambda s: (s['subStart'] or '9999', s['id']))
-    low = (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
+    low = since
     out = {'checked': dt.datetime.now(KST).isoformat(timespec='minutes'), 'failed': failed, 'stocks': stocks,
            'notIpo': sorted(x for x in skip if x[:8] >= low)}
     with open(out_path, 'w', encoding='utf-8') as f:
