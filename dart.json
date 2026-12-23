@@ -1,0 +1,2775 @@
+{
+ "checked": "2026-12-23T19:03+09:00",
+ "failed": [],
+ "stocks": [
+  {
+   "id": "d20260624000454",
+   "name": "딜리셔스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-08-03",
+   "subEnd": "2026-08-04",
+   "refund": "2026-08-06",
+   "listing": "2026-08-12",
+   "low": 5000,
+   "high": 7000,
+   "price": 7000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 21878960,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 2289279,
+      "pct": 10.46
+     },
+     {
+      "months": 2,
+      "qty": 2289279,
+      "pct": 10.46
+     },
+     {
+      "months": 3,
+      "qty": 2424648,
+      "pct": 11.08
+     },
+     {
+      "months": 6,
+      "qty": 645232,
+      "pct": 2.95
+     },
+     {
+      "months": 24,
+      "qty": 198000,
+      "pct": 0.9
+     },
+     {
+      "months": 36,
+      "qty": 5960940,
+      "pct": 27.25
+     }
+    ]
+   },
+   "check": {
+    "rate": 184.06,
+    "lockPct": 0.1,
+    "floatPct": 36.89,
+    "floatQty": 8071582,
+    "asOf": "2026-07-31",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443"
+   },
+   "seen": "6-20260806000333"
+  },
+  {
+   "id": "d20260612000596",
+   "name": "케이앤에스아이앤씨",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "IBK",
+   "subStart": "2026-08-04",
+   "subEnd": "2026-08-05",
+   "refund": "2026-08-07",
+   "listing": "2026-08-13",
+   "low": 9000,
+   "high": 11000,
+   "price": 11000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165",
+   "updated": "2026-12-23",
+   "notes": [],
+   "check": {
+    "rate": 938.24,
+    "lockPct": 0.78,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-08-03",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165"
+   },
+   "seen": "6-20260807000525"
+  },
+  {
+   "id": "d20260626000715",
+   "name": "기도산업",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래/삼성",
+   "subStart": "2026-08-11",
+   "subEnd": "2026-08-12",
+   "refund": "2026-08-14",
+   "listing": "2026-08-21",
+   "low": 24800,
+   "high": 28400,
+   "price": 28400,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 5860707,
+    "unlocks": [
+     {
+      "months": 6,
+      "qty": 546557,
+      "pct": 9.33
+     },
+     {
+      "months": 12,
+      "qty": 34000,
+      "pct": 0.58
+     },
+     {
+      "months": 24,
+      "qty": 3380965,
+      "pct": 57.69
+     }
+    ]
+   },
+   "check": {
+    "rate": 213.31,
+    "lockPct": 0.0,
+    "floatPct": 32.41,
+    "floatQty": 1899185,
+    "asOf": "2026-08-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682"
+   },
+   "seen": "6-20260814001904"
+  },
+  {
+   "id": "d20260625000626",
+   "name": "니어스랩",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "삼성",
+   "subStart": "2026-08-12",
+   "subEnd": "2026-08-13",
+   "refund": "2026-08-18",
+   "listing": "2026-08-24",
+   "low": 30000,
+   "high": 41200,
+   "price": 41200,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060",
+   "updated": "2026-12-23",
+   "notes": [],
+   "check": {
+    "rate": 743.49,
+    "lockPct": 1.26,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-08-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
+   },
+   "seen": "6-20260818000030"
+  },
+  {
+   "id": "d20260626000518",
+   "name": "해치텍",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "DB",
+   "subStart": "2026-08-12",
+   "subEnd": "2026-08-13",
+   "refund": "2026-08-18",
+   "listing": "2026-08-25",
+   "low": 23000,
+   "high": 28000,
+   "price": 23000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 5527150,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 547017,
+      "pct": 9.9
+     },
+     {
+      "months": 3,
+      "qty": 30000,
+      "pct": 0.54
+     },
+     {
+      "months": 6,
+      "qty": 88673,
+      "pct": 1.6
+     },
+     {
+      "months": 12,
+      "qty": 283000,
+      "pct": 5.12
+     },
+     {
+      "months": 36,
+      "qty": 2459000,
+      "pct": 44.49
+     }
+    ]
+   },
+   "check": {
+    "rate": 101.91,
+    "lockPct": 15.08,
+    "floatPct": 38.35,
+    "floatQty": 2119460,
+    "asOf": "2026-08-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663"
+   },
+   "seen": "6-20260818000023"
+  },
+  {
+   "id": "d20260707000316",
+   "name": "스카이랩스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-08-26",
+   "subEnd": "2026-08-27",
+   "refund": "2026-08-31",
+   "listing": "2026-09-04",
+   "low": 13000,
+   "high": 16000,
+   "price": 10000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 18761977,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 4347203,
+      "pct": 23.17
+     },
+     {
+      "months": 2,
+      "qty": 905366,
+      "pct": 4.83
+     },
+     {
+      "months": 3,
+      "qty": 4167846,
+      "pct": 22.21
+     },
+     {
+      "months": 6,
+      "qty": 20000,
+      "pct": 0.11
+     },
+     {
+      "months": 12,
+      "qty": 322062,
+      "pct": 1.72
+     },
+     {
+      "months": 36,
+      "qty": 3884322,
+      "pct": 20.7
+     }
+    ]
+   },
+   "check": {
+    "rate": 63.41,
+    "lockPct": 0.17,
+    "floatPct": 27.26,
+    "floatQty": 5115178,
+    "asOf": "2026-08-25",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417"
+   },
+   "seen": "6-20260831001467"
+  },
+  {
+   "id": "d20260729000264",
+   "name": "엔에이치스팩34호",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "NH",
+   "subStart": "2026-09-01",
+   "subEnd": "2026-09-02",
+   "refund": "2026-09-04",
+   "listing": "2026-09-10",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000881",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20260904000037"
+  },
+  {
+   "id": "d20260723000660",
+   "name": "네오사피엔스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-09-10",
+   "subEnd": "2026-09-11",
+   "refund": "2026-09-15",
+   "listing": "2026-09-21",
+   "low": 13800,
+   "high": 15800,
+   "price": 10000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 12215845,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1025700,
+      "pct": 8.4
+     },
+     {
+      "months": 2,
+      "qty": 1143690,
+      "pct": 9.36
+     },
+     {
+      "months": 3,
+      "qty": 1854375,
+      "pct": 15.18
+     },
+     {
+      "months": 12,
+      "qty": 101135,
+      "pct": 0.83
+     },
+     {
+      "months": 36,
+      "qty": 4595850,
+      "pct": 37.62
+     }
+    ]
+   },
+   "check": {
+    "rate": 219.56,
+    "lockPct": 8.98,
+    "floatPct": 28.61,
+    "floatQty": 3495095,
+    "asOf": "2026-09-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307"
+   },
+   "seen": "6-20260915000379"
+  },
+  {
+   "id": "d20260813001038",
+   "name": "KB제34호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "KB",
+   "subStart": "2026-09-10",
+   "subEnd": "2026-09-11",
+   "refund": "2026-09-15",
+   "listing": "2026-09-22",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000181",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20260915000376"
+  },
+  {
+   "id": "d20260814004091",
+   "name": "한국제17호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-09-10",
+   "subEnd": "2026-09-11",
+   "refund": "2026-09-15",
+   "listing": "2026-09-22",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000276",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20260915000160"
+  },
+  {
+   "id": "d20260729000302",
+   "name": "와이즈플래닛컴퍼니",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-09-14",
+   "subEnd": "2026-09-15",
+   "refund": "2026-09-17",
+   "listing": "2026-09-23",
+   "low": 10000,
+   "high": 12000,
+   "price": 12000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 10020030,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 233150,
+      "pct": 2.33
+     },
+     {
+      "months": 6,
+      "qty": 1532630,
+      "pct": 15.3
+     },
+     {
+      "months": 30,
+      "qty": 6141600,
+      "pct": 61.29
+     }
+    ]
+   },
+   "check": {
+    "rate": 1248.47,
+    "lockPct": 3.65,
+    "floatPct": 21.08,
+    "floatQty": 2112650,
+    "asOf": "2026-09-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209"
+   },
+   "seen": "6-20260917000071"
+  },
+  {
+   "id": "d20260504000390",
+   "name": "빅웨이브로보틱스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "유진/미래",
+   "subStart": "2026-09-15",
+   "subEnd": "2026-09-16",
+   "refund": "2026-09-18",
+   "listing": "2026-09-29",
+   "low": 15000,
+   "high": 18000,
+   "price": 18000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 10270411,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 791676,
+      "pct": 7.71
+     },
+     {
+      "months": 3,
+      "qty": 739480,
+      "pct": 7.2
+     },
+     {
+      "months": 12,
+      "qty": 679071,
+      "pct": 6.61
+     },
+     {
+      "months": 36,
+      "qty": 5311391,
+      "pct": 51.72
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 26.76,
+    "floatQty": 2748793,
+    "asOf": "2026-09-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379"
+   },
+   "seen": "6-20260918000412"
+  },
+  {
+   "id": "d20260724000342",
+   "name": "덕산넵코어스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-09-16",
+   "subEnd": "2026-09-17",
+   "refund": "2026-09-21",
+   "listing": "2026-09-30",
+   "low": 12400,
+   "high": 14600,
+   "price": 14600,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 18893889,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 55800,
+      "pct": 0.3
+     },
+     {
+      "months": 2,
+      "qty": 902078,
+      "pct": 4.77
+     },
+     {
+      "months": 3,
+      "qty": 324903,
+      "pct": 1.72
+     },
+     {
+      "months": 6,
+      "qty": 30000,
+      "pct": 0.16
+     },
+     {
+      "months": 12,
+      "qty": 355000,
+      "pct": 1.88
+     },
+     {
+      "months": 36,
+      "qty": 9648204,
+      "pct": 51.07
+     }
+    ]
+   },
+   "check": {
+    "rate": 868.64,
+    "lockPct": 4.05,
+    "floatPct": 40.11,
+    "floatQty": 7577904,
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085"
+   },
+   "seen": "6-20260921000143"
+  },
+  {
+   "id": "d20260728000487",
+   "name": "글로벌테크놀로지",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-09-16",
+   "subEnd": "2026-09-17",
+   "refund": "2026-09-21",
+   "listing": "2026-09-29",
+   "low": 13000,
+   "high": 15000,
+   "price": 10000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 19646144,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1913156,
+      "pct": 9.74
+     },
+     {
+      "months": 3,
+      "qty": 100000,
+      "pct": 0.51
+     },
+     {
+      "months": 6,
+      "qty": 40000,
+      "pct": 0.2
+     },
+     {
+      "months": 12,
+      "qty": 36120,
+      "pct": 0.18
+     },
+     {
+      "months": 24,
+      "qty": 1576896,
+      "pct": 8.03
+     },
+     {
+      "months": 36,
+      "qty": 5525151,
+      "pct": 28.12
+     },
+     {
+      "months": 48,
+      "qty": 6095250,
+      "pct": 31.03
+     }
+    ]
+   },
+   "check": {
+    "rate": 123.19,
+    "lockPct": 0.27,
+    "floatPct": 22.19,
+    "floatQty": 4359571,
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237"
+   },
+   "seen": "6-20260921000349"
+  },
+  {
+   "id": "d20260713000275",
+   "name": "브릴스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "IBK",
+   "subStart": "2026-09-17",
+   "subEnd": "2026-09-18",
+   "refund": "2026-09-22",
+   "listing": "2026-10-01",
+   "low": 16500,
+   "high": 19500,
+   "price": 19500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 11363649,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 695698,
+      "pct": 6.12
+     },
+     {
+      "months": 2,
+      "qty": 777017,
+      "pct": 6.84
+     },
+     {
+      "months": 3,
+      "qty": 1499284,
+      "pct": 13.19
+     },
+     {
+      "months": 12,
+      "qty": 576241,
+      "pct": 5.07
+     },
+     {
+      "months": 36,
+      "qty": 4813346,
+      "pct": 42.36
+     }
+    ]
+   },
+   "check": {
+    "rate": 1187.74,
+    "lockPct": 21.75,
+    "floatPct": 26.42,
+    "floatQty": 3002063,
+    "asOf": "2026-09-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234"
+   },
+   "seen": "6-20260922000214"
+  },
+  {
+   "id": "d20260821000368",
+   "name": "멜콘",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-10-01",
+   "subEnd": "2026-10-02",
+   "refund": "2026-10-07",
+   "listing": "2026-10-15",
+   "low": 10700,
+   "high": 12300,
+   "price": 12300,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 12600000,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 75000,
+      "pct": 0.6
+     },
+     {
+      "months": 6,
+      "qty": 25000,
+      "pct": 0.2
+     },
+     {
+      "months": 12,
+      "qty": 173880,
+      "pct": 1.38
+     },
+     {
+      "months": 30,
+      "qty": 7979440,
+      "pct": 63.33
+     }
+    ]
+   },
+   "check": {
+    "rate": 1136.84,
+    "lockPct": 36.07,
+    "floatPct": 34.5,
+    "floatQty": 4346680,
+    "asOf": "2026-09-29",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191"
+   },
+   "seen": "6-20261007000189"
+  },
+  {
+   "id": "d20260821000670",
+   "name": "엘리스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래/삼성",
+   "subStart": "2026-10-07",
+   "subEnd": "2026-10-08",
+   "refund": "2026-10-13",
+   "listing": "2026-10-20",
+   "low": 70400,
+   "high": 90500,
+   "price": 90500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 11128864,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1328151,
+      "pct": 11.93
+     },
+     {
+      "months": 3,
+      "qty": 103034,
+      "pct": 0.93
+     },
+     {
+      "months": 6,
+      "qty": 1995635,
+      "pct": 17.93
+     },
+     {
+      "months": 12,
+      "qty": 1262912,
+      "pct": 11.35
+     },
+     {
+      "months": 24,
+      "qty": 4127252,
+      "pct": 37.09
+     }
+    ]
+   },
+   "check": {
+    "rate": 388.84,
+    "lockPct": 13.7,
+    "floatPct": 20.77,
+    "floatQty": 2311880,
+    "asOf": "2026-10-06",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447"
+   },
+   "seen": "6-20261013000356"
+  },
+  {
+   "id": "d20260907000305",
+   "name": "엠에스바이오",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "KB",
+   "subStart": "2026-10-12",
+   "subEnd": "2026-10-13",
+   "refund": "2026-10-15",
+   "listing": "2026-10-22",
+   "low": 6800,
+   "high": 7800,
+   "price": 7800,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 27202650,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 6071865,
+      "pct": 22.32
+     },
+     {
+      "months": 6,
+      "qty": 1662635,
+      "pct": 6.11
+     },
+     {
+      "months": 12,
+      "qty": 5879885,
+      "pct": 21.62
+     },
+     {
+      "months": 30,
+      "qty": 7240955,
+      "pct": 26.62
+     }
+    ]
+   },
+   "check": {
+    "rate": 1096.56,
+    "lockPct": 30.62,
+    "floatPct": 23.33,
+    "floatQty": 6347310,
+    "asOf": "2026-10-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327"
+   },
+   "seen": "6-20261015000326"
+  },
+  {
+   "id": "d20260911000314",
+   "name": "디티에스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신/유진",
+   "subStart": "2026-10-13",
+   "subEnd": "2026-10-14",
+   "refund": "2026-10-16",
+   "listing": "2026-10-23",
+   "low": 17000,
+   "high": 18500,
+   "price": 18500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308",
+   "updated": "2026-12-23",
+   "notes": [],
+   "check": {
+    "rate": 983.98,
+    "lockPct": 13.31,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-10-12",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308"
+   },
+   "seen": "6-20261016000472"
+  },
+  {
+   "id": "d20260826000506",
+   "name": "에스케이증권제14호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "SK",
+   "subStart": "2026-10-15",
+   "subEnd": "2026-10-16",
+   "refund": "2026-10-20",
+   "listing": "2026-10-27",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000196",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261020000380"
+  },
+  {
+   "id": "d20260903000275",
+   "name": "티앤이코리아",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "신한",
+   "subStart": "2026-10-20",
+   "subEnd": "2026-10-21",
+   "refund": "2026-10-23",
+   "listing": "2026-10-29",
+   "low": 12600,
+   "high": 15300,
+   "price": 15300,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 11351096,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1785498,
+      "pct": 15.73
+     },
+     {
+      "months": 2,
+      "qty": 1472535,
+      "pct": 12.97
+     },
+     {
+      "months": 3,
+      "qty": 1010267,
+      "pct": 8.9
+     },
+     {
+      "months": 30,
+      "qty": 3530940,
+      "pct": 31.11
+     }
+    ]
+   },
+   "check": {
+    "rate": 1041.02,
+    "lockPct": null,
+    "floatPct": 31.29,
+    "floatQty": 3551856,
+    "asOf": "2026-10-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158"
+   },
+   "seen": "6-20261023000136"
+  },
+  {
+   "id": "d20260904000286",
+   "name": "크리에이츠",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "삼성",
+   "subStart": "2026-10-20",
+   "subEnd": "2026-10-21",
+   "refund": "2026-10-23",
+   "listing": "2026-10-30",
+   "low": 15000,
+   "high": 18000,
+   "price": 15000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 13130380,
+    "unlocks": [
+     {
+      "months": 2,
+      "qty": 722561,
+      "pct": 5.5
+     },
+     {
+      "months": 3,
+      "qty": 631077,
+      "pct": 4.81
+     },
+     {
+      "months": 6,
+      "qty": 425910,
+      "pct": 3.24
+     },
+     {
+      "months": 24,
+      "qty": 1369000,
+      "pct": 10.43
+     },
+     {
+      "months": 30,
+      "qty": 4805000,
+      "pct": 36.59
+     }
+    ]
+   },
+   "check": {
+    "rate": 240.46,
+    "lockPct": 0.0,
+    "floatPct": 39.43,
+    "floatQty": 5176832,
+    "asOf": "2026-10-19",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283"
+   },
+   "seen": "6-20261023000137"
+  },
+  {
+   "id": "d20260917000365",
+   "name": "한화플러스제6호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "한화",
+   "subStart": "2026-10-20",
+   "subEnd": "2026-10-21",
+   "refund": "2026-10-23",
+   "listing": "2026-10-30",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000182",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261023000488"
+  },
+  {
+   "id": "d20260916000544",
+   "name": "인텔리빅스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래",
+   "subStart": "2026-10-21",
+   "subEnd": "2026-10-22",
+   "refund": "2026-10-26",
+   "listing": "2026-10-30",
+   "low": 7600,
+   "high": 9000,
+   "price": 9000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 11335408,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 237434,
+      "pct": 2.09
+     },
+     {
+      "months": 6,
+      "qty": 1566028,
+      "pct": 13.82
+     },
+     {
+      "months": 12,
+      "qty": 2029,
+      "pct": 0.02
+     },
+     {
+      "months": 36,
+      "qty": 6814850,
+      "pct": 60.12
+     }
+    ]
+   },
+   "check": {
+    "rate": 1234.3,
+    "lockPct": 6.14,
+    "floatPct": 23.95,
+    "floatQty": 2715067,
+    "asOf": "2026-10-20",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360"
+   },
+   "seen": "6-20261026000059"
+  },
+  {
+   "id": "d20260825000318",
+   "name": "래블업",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "NH",
+   "subStart": "2026-10-22",
+   "subEnd": "2026-10-23",
+   "refund": "2026-10-27",
+   "listing": "2026-11-03",
+   "low": 19000,
+   "high": 22000,
+   "price": 19000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 14565939,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 754678,
+      "pct": 5.18
+     },
+     {
+      "months": 3,
+      "qty": 807315,
+      "pct": 5.54
+     },
+     {
+      "months": 6,
+      "qty": 21800,
+      "pct": 0.15
+     },
+     {
+      "months": 12,
+      "qty": 549400,
+      "pct": 3.77
+     },
+     {
+      "months": 24,
+      "qty": 3630000,
+      "pct": 24.92
+     },
+     {
+      "months": 36,
+      "qty": 3630000,
+      "pct": 24.92
+     }
+    ]
+   },
+   "check": {
+    "rate": 284.53,
+    "lockPct": null,
+    "floatPct": 35.51,
+    "floatQty": 5172746,
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334"
+   },
+   "seen": "6-20261027000261"
+  },
+  {
+   "id": "d20260921000211",
+   "name": "이에스티",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-10-22",
+   "subEnd": "2026-10-23",
+   "refund": "2026-10-27",
+   "listing": "2026-11-04",
+   "low": 10600,
+   "high": 12400,
+   "price": 12400,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 13936200,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1056600,
+      "pct": 7.58
+     },
+     {
+      "months": 2,
+      "qty": 544448,
+      "pct": 3.91
+     },
+     {
+      "months": 3,
+      "qty": 229906,
+      "pct": 1.65
+     },
+     {
+      "months": 6,
+      "qty": 22000,
+      "pct": 0.16
+     },
+     {
+      "months": 12,
+      "qty": 16200,
+      "pct": 0.12
+     },
+     {
+      "months": 36,
+      "qty": 6823646,
+      "pct": 48.96
+     }
+    ]
+   },
+   "check": {
+    "rate": 630.1,
+    "lockPct": 0.24,
+    "floatPct": 37.62,
+    "floatQty": 5243400,
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363"
+   },
+   "seen": "6-20261027000044"
+  },
+  {
+   "id": "d20260921000332",
+   "name": "영광",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-10-22",
+   "subEnd": "2026-10-23",
+   "refund": "2026-10-27",
+   "listing": "2026-11-02",
+   "low": 14000,
+   "high": 17000,
+   "price": 17000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 9056463,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 58823,
+      "pct": 0.65
+     },
+     {
+      "months": 6,
+      "qty": 522600,
+      "pct": 5.77
+     },
+     {
+      "months": 30,
+      "qty": 5604240,
+      "pct": 61.88
+     }
+    ]
+   },
+   "check": {
+    "rate": 1000.07,
+    "lockPct": 0.87,
+    "floatPct": 31.7,
+    "floatQty": 2870800,
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239"
+   },
+   "seen": "6-20261027000139"
+  },
+  {
+   "id": "d20260917000220",
+   "name": "아이엠스팩1호",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "iM",
+   "subStart": "2026-10-26",
+   "subEnd": "2026-10-27",
+   "refund": "2026-10-29",
+   "listing": "2026-11-04",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000373",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261029000155"
+  },
+  {
+   "id": "d20260908000417",
+   "name": "바로팜",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래",
+   "subStart": "2026-11-02",
+   "subEnd": "2026-11-03",
+   "refund": "2026-11-05",
+   "listing": "2026-11-11",
+   "low": 16400,
+   "high": 20200,
+   "price": 16400,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 11965617,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 3244703,
+      "pct": 27.12
+     },
+     {
+      "months": 2,
+      "qty": 46948,
+      "pct": 0.39
+     },
+     {
+      "months": 3,
+      "qty": 53400,
+      "pct": 0.45
+     },
+     {
+      "months": 6,
+      "qty": 135295,
+      "pct": 1.13
+     },
+     {
+      "months": 18,
+      "qty": 115855,
+      "pct": 0.97
+     },
+     {
+      "months": 30,
+      "qty": 4739700,
+      "pct": 39.61
+     }
+    ]
+   },
+   "check": {
+    "rate": 152.36,
+    "lockPct": null,
+    "floatPct": 30.33,
+    "floatQty": 3629716,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396"
+   },
+   "seen": "6-20261105000006"
+  },
+  {
+   "id": "d20261001000579",
+   "name": "동원파츠",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "삼성",
+   "subStart": "2026-11-02",
+   "subEnd": "2026-11-03",
+   "refund": "2026-11-05",
+   "listing": "2026-11-10",
+   "low": 23000,
+   "high": 26500,
+   "price": 26500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 9271015,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 415584,
+      "pct": 4.48
+     },
+     {
+      "months": 2,
+      "qty": 277056,
+      "pct": 2.99
+     },
+     {
+      "months": 3,
+      "qty": 37735,
+      "pct": 0.41
+     },
+     {
+      "months": 6,
+      "qty": 265439,
+      "pct": 2.86
+     },
+     {
+      "months": 18,
+      "qty": 831000,
+      "pct": 8.96
+     },
+     {
+      "months": 24,
+      "qty": 225000,
+      "pct": 2.43
+     },
+     {
+      "months": 30,
+      "qty": 4485000,
+      "pct": 48.38
+     }
+    ]
+   },
+   "check": {
+    "rate": 840.86,
+    "lockPct": 16.61,
+    "floatPct": 29.49,
+    "floatQty": 2734201,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113"
+   },
+   "seen": "6-20261105000056"
+  },
+  {
+   "id": "d20260928000260",
+   "name": "넥스아이",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-11-03",
+   "subEnd": "2026-11-04",
+   "refund": "2026-11-06",
+   "listing": "2026-11-12",
+   "low": 10500,
+   "high": 13000,
+   "price": 8000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 45845239,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 10631535,
+      "pct": 23.19
+     },
+     {
+      "months": 2,
+      "qty": 1589576,
+      "pct": 3.47
+     },
+     {
+      "months": 3,
+      "qty": 4197573,
+      "pct": 9.16
+     },
+     {
+      "months": 6,
+      "qty": 252831,
+      "pct": 0.55
+     },
+     {
+      "months": 12,
+      "qty": 1802424,
+      "pct": 3.93
+     },
+     {
+      "months": 36,
+      "qty": 10423775,
+      "pct": 22.74
+     }
+    ]
+   },
+   "check": {
+    "rate": 66.58,
+    "lockPct": 0.06,
+    "floatPct": 36.97,
+    "floatQty": 16947525,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467"
+   },
+   "seen": "6-20261106000215"
+  },
+  {
+   "id": "d20261008000649",
+   "name": "영광와이케이엠씨",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-11-04",
+   "subEnd": "2026-11-05",
+   "refund": "2026-11-09",
+   "listing": "2026-11-16",
+   "low": 9400,
+   "high": 11000,
+   "price": 11000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312",
+   "updated": "2026-12-23",
+   "notes": [],
+   "check": {
+    "rate": 1163.35,
+    "lockPct": 7.21,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-11-03",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312"
+   },
+   "seen": "6-20261109000183"
+  },
+  {
+   "id": "d20260929000347",
+   "name": "옵토닉스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-11-05",
+   "subEnd": "2026-11-06",
+   "refund": "2026-11-10",
+   "listing": "2026-11-17",
+   "low": 10000,
+   "high": 12000,
+   "price": 12000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 9566000,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 212233,
+      "pct": 2.22
+     },
+     {
+      "months": 2,
+      "qty": 121233,
+      "pct": 1.27
+     },
+     {
+      "months": 3,
+      "qty": 187234,
+      "pct": 1.96
+     },
+     {
+      "months": 6,
+      "qty": 550000,
+      "pct": 5.75
+     },
+     {
+      "months": 12,
+      "qty": 2632510,
+      "pct": 27.52
+     },
+     {
+      "months": 30,
+      "qty": 3689900,
+      "pct": 38.57
+     }
+    ]
+   },
+   "check": {
+    "rate": 1201.81,
+    "lockPct": 5.62,
+    "floatPct": 22.71,
+    "floatQty": 2172890,
+    "asOf": "2026-10-29",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504"
+   },
+   "seen": "6-20261110000258"
+  },
+  {
+   "id": "d20260921000209",
+   "name": "에이엘로봇",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-11-06",
+   "subEnd": "2026-11-09",
+   "refund": "2026-11-11",
+   "listing": "2026-11-18",
+   "low": 15700,
+   "high": 17600,
+   "price": 17600,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 12065688,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 880484,
+      "pct": 7.3
+     },
+     {
+      "months": 2,
+      "qty": 705782,
+      "pct": 5.85
+     },
+     {
+      "months": 3,
+      "qty": 762600,
+      "pct": 6.32
+     },
+     {
+      "months": 6,
+      "qty": 314462,
+      "pct": 2.61
+     },
+     {
+      "months": 12,
+      "qty": 124630,
+      "pct": 1.03
+     },
+     {
+      "months": 30,
+      "qty": 465770,
+      "pct": 3.86
+     },
+     {
+      "months": 36,
+      "qty": 4593600,
+      "pct": 38.07
+     }
+    ]
+   },
+   "check": {
+    "rate": 871.74,
+    "lockPct": 1.13,
+    "floatPct": 34.96,
+    "floatQty": 4218360,
+    "asOf": "2026-11-04",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314"
+   },
+   "seen": "6-20261111000281"
+  },
+  {
+   "id": "d20260921000405",
+   "name": "하나에어로",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "IBK",
+   "subStart": "2026-11-10",
+   "subEnd": "2026-11-11",
+   "refund": "2026-11-13",
+   "listing": "2026-11-20",
+   "low": 4700,
+   "high": 5700,
+   "price": 5700,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 17729964,
+    "unlocks": [
+     {
+      "months": 2,
+      "qty": 1772997,
+      "pct": 10.0
+     },
+     {
+      "months": 3,
+      "qty": 243308,
+      "pct": 1.37
+     },
+     {
+      "months": 12,
+      "qty": 1344378,
+      "pct": 7.58
+     },
+     {
+      "months": 24,
+      "qty": 700000,
+      "pct": 3.95
+     },
+     {
+      "months": 36,
+      "qty": 8203900,
+      "pct": 46.27
+     }
+    ]
+   },
+   "check": {
+    "rate": 1051.38,
+    "lockPct": null,
+    "floatPct": 30.83,
+    "floatQty": 5465381,
+    "asOf": "2026-11-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163"
+   },
+   "seen": "6-20261113000458"
+  },
+  {
+   "id": "d20260828001853",
+   "name": "엠비디",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "하나",
+   "subStart": "2026-11-12",
+   "subEnd": "2026-11-13",
+   "refund": "2026-11-17",
+   "listing": "2026-11-24",
+   "low": 9600,
+   "high": 11700,
+   "price": 7000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 14342238,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 4537926,
+      "pct": 31.64
+     },
+     {
+      "months": 2,
+      "qty": 1248860,
+      "pct": 8.71
+     },
+     {
+      "months": 3,
+      "qty": 476689,
+      "pct": 3.32
+     },
+     {
+      "months": 6,
+      "qty": 20000,
+      "pct": 0.14
+     },
+     {
+      "months": 12,
+      "qty": 60000,
+      "pct": 0.42
+     },
+     {
+      "months": 36,
+      "qty": 3120500,
+      "pct": 21.76
+     }
+    ]
+   },
+   "check": {
+    "rate": 187.1,
+    "lockPct": null,
+    "floatPct": 34.01,
+    "floatQty": 4878263,
+    "asOf": "2026-11-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253"
+   },
+   "seen": "6-20261117000038"
+  },
+  {
+   "id": "d20261016000412",
+   "name": "씨앤엠",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "한국",
+   "subStart": "2026-11-12",
+   "subEnd": "2026-11-13",
+   "refund": "",
+   "listing": "",
+   "low": 10000,
+   "high": 13000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000363",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261111000246"
+  },
+  {
+   "id": "d20261016000426",
+   "name": "제이앤티지",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "대신/NH",
+   "subStart": "2026-11-12",
+   "subEnd": "2026-11-13",
+   "refund": "",
+   "listing": "",
+   "low": 26400,
+   "high": 31900,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000145",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261111000314"
+  },
+  {
+   "id": "d20260909000378",
+   "name": "유캐스트",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "유진/신영",
+   "subStart": "2026-11-18",
+   "subEnd": "2026-11-19",
+   "refund": "2026-11-23",
+   "listing": "2026-11-30",
+   "low": 19000,
+   "high": 23000,
+   "price": 19000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 5896910,
+    "unlocks": [
+     {
+      "months": 0.5,
+      "qty": 234738,
+      "pct": 3.98
+     },
+     {
+      "months": 1,
+      "qty": 469481,
+      "pct": 7.96
+     },
+     {
+      "months": 2,
+      "qty": 580845,
+      "pct": 9.85
+     },
+     {
+      "months": 3,
+      "qty": 454094,
+      "pct": 7.7
+     },
+     {
+      "months": 4,
+      "qty": 342730,
+      "pct": 5.81
+     },
+     {
+      "months": 6,
+      "qty": 108923,
+      "pct": 1.85
+     },
+     {
+      "months": 24,
+      "qty": 351758,
+      "pct": 5.97
+     },
+     {
+      "months": 36,
+      "qty": 1186472,
+      "pct": 20.12
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 36.76,
+    "floatQty": 2167869,
+    "asOf": "2026-11-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109"
+   },
+   "seen": "6-20261123000249"
+  },
+  {
+   "id": "d20261019000368",
+   "name": "에스에프씨",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "미래/한국/삼성",
+   "subStart": "2026-11-18",
+   "subEnd": "2026-11-19",
+   "refund": "",
+   "listing": "",
+   "low": 31600,
+   "high": 36100,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000099",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261117000119"
+  },
+  {
+   "id": "d20261012000445",
+   "name": "아델",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "삼성/미래",
+   "subStart": "2026-11-23",
+   "subEnd": "2026-11-24",
+   "refund": "",
+   "listing": "",
+   "low": 18000,
+   "high": 25000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000327",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261120000119"
+  },
+  {
+   "id": "d20261002000390",
+   "name": "케이엠에프",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "IBK",
+   "subStart": "2026-11-24",
+   "subEnd": "2026-11-25",
+   "refund": "",
+   "listing": "",
+   "low": 15000,
+   "high": 17800,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000388",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261123000066"
+  },
+  {
+   "id": "d20261028000471",
+   "name": "신영스팩12호",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "신영",
+   "subStart": "2026-11-24",
+   "subEnd": "2026-11-25",
+   "refund": "2026-11-27",
+   "listing": "2026-12-03",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000371",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261127001899"
+  },
+  {
+   "id": "d20261020000375",
+   "name": "에이엔에이치스트럭쳐",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "NH",
+   "subStart": "2026-11-27",
+   "subEnd": "2026-11-30",
+   "refund": "",
+   "listing": "",
+   "low": 11200,
+   "high": 13600,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000106",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261126000470"
+  },
+  {
+   "id": "d20261008000660",
+   "name": "엔키화이트햇",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "신영",
+   "subStart": "2026-12-01",
+   "subEnd": "2026-12-02",
+   "refund": "2026-12-04",
+   "listing": "2026-12-11",
+   "low": 13000,
+   "high": 16500,
+   "price": 16500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 10598414,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1027267,
+      "pct": 9.69
+     },
+     {
+      "months": 3,
+      "qty": 664250,
+      "pct": 6.27
+     },
+     {
+      "months": 12,
+      "qty": 744000,
+      "pct": 7.02
+     },
+     {
+      "months": 24,
+      "qty": 17000,
+      "pct": 0.16
+     },
+     {
+      "months": 36,
+      "qty": 4124010,
+      "pct": 38.91
+     }
+    ]
+   },
+   "check": {
+    "rate": 933.57,
+    "lockPct": 1.78,
+    "floatPct": 37.95,
+    "floatQty": 4021887,
+    "asOf": "2026-11-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191"
+   },
+   "seen": "6-20261204000207"
+  },
+  {
+   "id": "d20261026000285",
+   "name": "우리투자제1호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "우리투자",
+   "subStart": "2026-12-02",
+   "subEnd": "2026-12-03",
+   "refund": "2026-12-07",
+   "listing": "2026-12-14",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001296",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261207000343"
+  },
+  {
+   "id": "d20261021000153",
+   "name": "이노보테라퓨틱스",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "한국",
+   "subStart": "2026-12-07",
+   "subEnd": "2026-12-08",
+   "refund": "",
+   "listing": "",
+   "low": 20000,
+   "high": 24000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000160",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261204000043"
+  },
+  {
+   "id": "d20261110000330",
+   "name": "마더스제약",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "KB/NH",
+   "subStart": "2026-12-08",
+   "subEnd": "2026-12-09",
+   "refund": "",
+   "listing": "",
+   "low": 11000,
+   "high": 14500,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000378",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261207000029"
+  },
+  {
+   "id": "d20260915000390",
+   "name": "다비오",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신",
+   "subStart": "2026-12-09",
+   "subEnd": "2026-12-10",
+   "refund": "2026-12-14",
+   "listing": "2026-12-18",
+   "low": 12300,
+   "high": 16600,
+   "price": 10000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 8401071,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 928794,
+      "pct": 11.06
+     },
+     {
+      "months": 2,
+      "qty": 1048451,
+      "pct": 12.48
+     },
+     {
+      "months": 3,
+      "qty": 971379,
+      "pct": 11.56
+     },
+     {
+      "months": 6,
+      "qty": 8500,
+      "pct": 0.1
+     },
+     {
+      "months": 12,
+      "qty": 276297,
+      "pct": 3.29
+     },
+     {
+      "months": 24,
+      "qty": 255000,
+      "pct": 3.04
+     },
+     {
+      "months": 36,
+      "qty": 1739940,
+      "pct": 20.71
+     }
+    ]
+   },
+   "check": {
+    "rate": 74.28,
+    "lockPct": 0.01,
+    "floatPct": 37.77,
+    "floatQty": 3172710,
+    "asOf": "2026-12-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291"
+   },
+   "seen": "6-20261214000447"
+  },
+  {
+   "id": "d20261022000478",
+   "name": "인터엑스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국/BNK",
+   "subStart": "2026-12-09",
+   "subEnd": "2026-12-10",
+   "refund": "2026-12-14",
+   "listing": "2026-12-21",
+   "low": 10000,
+   "high": 13000,
+   "price": 8000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 14004955,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1539802,
+      "pct": 10.99
+     },
+     {
+      "months": 2,
+      "qty": 1069824,
+      "pct": 7.64
+     },
+     {
+      "months": 3,
+      "qty": 1696701,
+      "pct": 12.12
+     },
+     {
+      "months": 6,
+      "qty": 24000,
+      "pct": 0.17
+     },
+     {
+      "months": 12,
+      "qty": 416668,
+      "pct": 2.98
+     },
+     {
+      "months": 36,
+      "qty": 4383332,
+      "pct": 31.3
+     }
+    ]
+   },
+   "check": {
+    "rate": 83.81,
+    "lockPct": 0.08,
+    "floatPct": 34.81,
+    "floatQty": 4874628,
+    "asOf": "2026-12-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137"
+   },
+   "seen": "6-20261214000462"
+  },
+  {
+   "id": "d20261028000434",
+   "name": "데스틴파워",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2026-12-11",
+   "subEnd": "2026-12-14",
+   "refund": "2026-12-16",
+   "listing": "2026-12-22",
+   "low": 8000,
+   "high": 11000,
+   "price": 6000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 14373425,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1495084,
+      "pct": 10.4
+     },
+     {
+      "months": 2,
+      "qty": 2416145,
+      "pct": 16.81
+     },
+     {
+      "months": 3,
+      "qty": 1123402,
+      "pct": 7.82
+     },
+     {
+      "months": 6,
+      "qty": 20000,
+      "pct": 0.14
+     },
+     {
+      "months": 12,
+      "qty": 147000,
+      "pct": 1.02
+     },
+     {
+      "months": 24,
+      "qty": 1252644,
+      "pct": 8.72
+     },
+     {
+      "months": 36,
+      "qty": 2277510,
+      "pct": 15.85
+     }
+    ]
+   },
+   "check": {
+    "rate": 217.02,
+    "lockPct": 1.85,
+    "floatPct": 39.25,
+    "floatQty": 5641640,
+    "asOf": "2026-12-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521"
+   },
+   "seen": "6-20261216000247"
+  },
+  {
+   "id": "d20261007000505",
+   "name": "제논",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "삼성",
+   "subStart": "2026-12-14",
+   "subEnd": "2026-12-15",
+   "refund": "2026-12-17",
+   "listing": "2026-12-24",
+   "low": 9700,
+   "high": 12200,
+   "price": 8000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 13896900,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1513974,
+      "pct": 10.89
+     },
+     {
+      "months": 3,
+      "qty": 701646,
+      "pct": 5.05
+     },
+     {
+      "months": 6,
+      "qty": 17600,
+      "pct": 0.13
+     },
+     {
+      "months": 12,
+      "qty": 1450264,
+      "pct": 10.44
+     },
+     {
+      "months": 30,
+      "qty": 6487236,
+      "pct": 46.68
+     }
+    ]
+   },
+   "check": {
+    "rate": 65.52,
+    "lockPct": 0.0,
+    "floatPct": 26.81,
+    "floatQty": 3726180,
+    "asOf": "2026-12-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401"
+   },
+   "seen": "6-20261217000319"
+  },
+  {
+   "id": "d20261028000336",
+   "name": "KTE",
+   "spac": false,
+   "withdrawn": true,
+   "brokers": "NH",
+   "subStart": "2026-12-14",
+   "subEnd": "2026-12-15",
+   "refund": "",
+   "listing": "",
+   "low": 19000,
+   "high": 23000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000690",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261210000199"
+  },
+  {
+   "id": "d20261117000221",
+   "name": "엠디에스코리아",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래",
+   "subStart": "2026-12-14",
+   "subEnd": "2026-12-15",
+   "refund": "2026-12-17",
+   "listing": "2026-12-23",
+   "low": 9500,
+   "high": 11500,
+   "price": 11500,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 7090000,
+    "unlocks": [
+     {
+      "months": 6,
+      "qty": 605834,
+      "pct": 8.54
+     },
+     {
+      "months": 12,
+      "qty": 67500,
+      "pct": 0.95
+     },
+     {
+      "months": 30,
+      "qty": 4166666,
+      "pct": 58.77
+     }
+    ]
+   },
+   "check": {
+    "rate": 879.92,
+    "lockPct": 1.07,
+    "floatPct": 31.73,
+    "floatQty": 2250000,
+    "asOf": "2026-12-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512"
+   },
+   "seen": "6-20261217000189"
+  },
+  {
+   "id": "d20261202000422",
+   "name": "비엔케이제4호스팩",
+   "spac": true,
+   "withdrawn": false,
+   "brokers": "BNK",
+   "subStart": "2027-01-11",
+   "subEnd": "2027-01-12",
+   "refund": "2027-01-14",
+   "listing": "",
+   "low": null,
+   "high": null,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000422",
+   "updated": "2026-12-23",
+   "notes": [],
+   "seen": "6-20261202000422"
+  },
+  {
+   "id": "d20261215000498",
+   "name": "제이앤티지",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "대신/NH",
+   "subStart": "2027-01-13",
+   "subEnd": "2027-01-14",
+   "refund": "2027-01-18",
+   "listing": "",
+   "low": 21000,
+   "high": 26000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 18488515,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 584161,
+      "pct": 3.16
+     },
+     {
+      "months": 3,
+      "qty": 499780,
+      "pct": 2.7
+     },
+     {
+      "months": 6,
+      "qty": 1083335,
+      "pct": 5.86
+     },
+     {
+      "months": 12,
+      "qty": 43000,
+      "pct": 0.23
+     },
+     {
+      "months": 30,
+      "qty": 11235445,
+      "pct": 60.77
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 27.28,
+    "floatQty": 5042794,
+    "asOf": "2026-12-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498"
+   },
+   "seen": "6-20261215000498"
+  },
+  {
+   "id": "d20261112000748",
+   "name": "태석광학",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "신한/대신",
+   "subStart": "2027-01-18",
+   "subEnd": "2027-01-19",
+   "refund": "2027-01-21",
+   "listing": "",
+   "low": 17500,
+   "high": 20200,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000440",
+   "updated": "2026-12-23",
+   "notes": [
+    "가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요"
+   ],
+   "lock": {
+    "total": 8321118,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 85680,
+      "pct": 1.03
+     },
+     {
+      "months": 3,
+      "qty": 229118,
+      "pct": 2.75
+     },
+     {
+      "months": 6,
+      "qty": 99120,
+      "pct": 1.19
+     },
+     {
+      "months": 30,
+      "qty": 4674880,
+      "pct": 56.18
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 38.84,
+    "floatQty": 3232320,
+    "asOf": "2026-12-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000440"
+   },
+   "seen": "6-20261215000440"
+  },
+  {
+   "id": "d20261117000140",
+   "name": "이나인페이",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국",
+   "subStart": "2027-01-19",
+   "subEnd": "2027-01-20",
+   "refund": "2027-01-22",
+   "listing": "",
+   "low": 7500,
+   "high": 10500,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 24120388,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 133333,
+      "pct": 0.55
+     },
+     {
+      "months": 12,
+      "qty": 96000,
+      "pct": 0.4
+     },
+     {
+      "months": 30,
+      "qty": 16962000,
+      "pct": 70.32
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 28.73,
+    "floatQty": 6929055,
+    "asOf": "2026-12-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229"
+   },
+   "seen": "6-20261221000229"
+  },
+  {
+   "id": "d20261019000343",
+   "name": "씨아이에스케미칼",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "KB",
+   "subStart": "2027-01-21",
+   "subEnd": "2027-01-22",
+   "refund": "2027-01-26",
+   "listing": "",
+   "low": 5000,
+   "high": 6000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 30916595,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 7876294,
+      "pct": 25.48
+     },
+     {
+      "months": 3,
+      "qty": 982963,
+      "pct": 3.18
+     },
+     {
+      "months": 6,
+      "qty": 2655000,
+      "pct": 8.59
+     },
+     {
+      "months": 12,
+      "qty": 374093,
+      "pct": 1.21
+     },
+     {
+      "months": 36,
+      "qty": 7369274,
+      "pct": 23.84
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 37.71,
+    "floatQty": 11658971,
+    "asOf": "2026-12-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154"
+   },
+   "seen": "6-20261216000154"
+  },
+  {
+   "id": "d20261223000712",
+   "name": "비앤비코리아",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "미래",
+   "subStart": "2027-01-21",
+   "subEnd": "2027-01-22",
+   "refund": "2027-01-26",
+   "listing": "",
+   "low": 60000,
+   "high": 70000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 6218586,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 16666,
+      "pct": 0.27
+     },
+     {
+      "months": 30,
+      "qty": 4148920,
+      "pct": 66.72
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 33.01,
+    "floatQty": 2053000,
+    "asOf": "2026-12-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712"
+   },
+   "seen": "6-20261223000712"
+  },
+  {
+   "id": "d20261124000540",
+   "name": "범한메카텍",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "NH/유진/BNK",
+   "subStart": "2027-01-25",
+   "subEnd": "2027-01-26",
+   "refund": "2027-01-28",
+   "listing": "",
+   "low": 22800,
+   "high": 28000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 32450929,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 43859,
+      "pct": 0.14
+     },
+     {
+      "months": 6,
+      "qty": 7407411,
+      "pct": 22.83
+     },
+     {
+      "months": 12,
+      "qty": 391500,
+      "pct": 1.21
+     },
+     {
+      "months": 30,
+      "qty": 16299659,
+      "pct": 50.23
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 25.6,
+    "floatQty": 8308500,
+    "asOf": "2026-12-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209"
+   },
+   "seen": "6-20261207000209"
+  },
+  {
+   "id": "d20261120000538",
+   "name": "피지티",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "한국/유안타",
+   "subStart": "2027-01-26",
+   "subEnd": "2027-01-27",
+   "refund": "2027-01-29",
+   "listing": "",
+   "low": 15000,
+   "high": 18000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 13749097,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 3462874,
+      "pct": 25.19
+     },
+     {
+      "months": 2,
+      "qty": 1608093,
+      "pct": 11.7
+     },
+     {
+      "months": 3,
+      "qty": 1871699,
+      "pct": 13.61
+     },
+     {
+      "months": 12,
+      "qty": 175010,
+      "pct": 1.27
+     },
+     {
+      "months": 36,
+      "qty": 3197942,
+      "pct": 23.26
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 24.97,
+    "floatQty": 3433479,
+    "asOf": "2026-12-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
+   },
+   "seen": "6-20261216000283"
+  },
+  {
+   "id": "d20261221000270",
+   "name": "바이다",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "NH",
+   "subStart": "2027-02-02",
+   "subEnd": "2027-02-03",
+   "refund": "2027-02-05",
+   "listing": "",
+   "low": 7000,
+   "high": 9000,
+   "price": null,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270",
+   "updated": "2026-12-23",
+   "notes": [],
+   "lock": {
+    "total": 16148992,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1212651,
+      "pct": 7.51
+     },
+     {
+      "months": 3,
+      "qty": 1118618,
+      "pct": 6.93
+     },
+     {
+      "months": 6,
+      "qty": 66000,
+      "pct": 0.41
+     },
+     {
+      "months": 36,
+      "qty": 8163412,
+      "pct": 50.55
+     }
+    ]
+   },
+   "check": {
+    "rate": null,
+    "lockPct": null,
+    "floatPct": 34.6,
+    "floatQty": 5588311,
+    "asOf": "2026-12-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270"
+   },
+   "seen": "6-20261221000270"
+  }
+ ],
+ "notIpo": [
+  "20260403003085",
+  "20260407003566",
+  "20260415000495",
+  "20260422000437",
+  "20260430001415",
+  "20260430001604",
+  "20260513000855",
+  "20260513000872",
+  "20260515002941",
+  "20260515002980",
+  "20260515003045",
+  "20260519000242",
+  "20260521000770",
+  "20260522000667",
+  "20260529001989",
+  "20260605000508",
+  "20260618000390",
+  "20260630000974",
+  "20260706000406",
+  "20260716000751",
+  "20260728000498",
+  "20260803000418",
+  "20260818000303",
+  "20260827001060",
+  "20260828001646",
+  "20260828001676",
+  "20260904000207",
+  "20261012000149",
+  "20261023000337",
+  "20261127002035",
+  "20261221000303"
+ ]
+}
