@@ -1,0 +1,67 @@
+/* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 가계부 기록은 넣지 않는다. */
+const Picture = (() => {
+  const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#7a1fa2' };
+  const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
+  const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+
+  async function draw(month, stocks, isHol, credit) {
+    const weeks = L.layout(month, stocks, isHol), sum = L.summary(month, stocks), [y, m] = month.split('-').map(Number);
+    const tally = l => l.map(([b, n]) => b + (n > 1 ? n : '')).join(', ');
+    const words = credit + stocks.map(L.label).join('') + '년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
+    await Promise.all([600, 700].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans KR"`, words).catch(() => {})));
+    const logo = await load('logo.png');
+    const c = document.createElement('canvas'), g = c.getContext('2d');
+    const font = (px, w = 700) => { g.font = `${w} ${px}px ${FONT}`; };
+    /* 칸보다 긴 글자는 조금 줄이고, 그래도 길면 말줄임한다. */
+    const fit = (t, max, px) => { font(px); while (g.measureText(t).width > max && px > 11) font(--px); if (g.measureText(t).width > max) { while (t && g.measureText(t + '…').width > max) t = t.slice(0, -1); t += '…'; } return t; };
+    const wrap = (t, max) => { const out = ['']; for (const p of t.split(/(?<=, )/)) { const i = out.length - 1; if (out[i] && g.measureText(out[i] + p.trimEnd()).width > max) out.push(p); else out[i] += p; } return out; };
+
+    /* 증권사 상자: 마지막 주 오른쪽 세 칸이 비어 있으면 그 안에, 아니면 달력 아래에 둔다. */
+    font(17);
+    const boxW = CW * 2.5, lines = sum.brokers.length + sum.spacBrokers.length ? [...(sum.brokers.length ? wrap(tally(sum.brokers), boxW - 30) : []), ...(sum.spacBrokers.length ? wrap('스팩 : ' + tally(sum.spacBrokers), boxW - 30) : [])] : [];
+    const boxH = lines.length ? 46 + lines.length * 27 : 0, last = weeks.at(-1), inside = !last.ev.some(e => e.col + e.span > 2);
+    const hs = weeks.map((w, i) => Math.max(24 + (w.rows + 1) * ROW, 98, w === last && inside && boxH ? boxH + 44 : 0));
+    const top = 117, H = top + hs.reduce((a, b) => a + b, 0) + (boxH && !inside ? boxH + 24 : 12);
+    const k = 2; c.width = W * k; c.height = H * k; g.scale(k, k); g.textBaseline = 'middle';
+    const text = (t, x, y, col = INK, al = 'left') => { g.fillStyle = col; g.textAlign = al; g.fillText(t, x, y); };
+    const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+    const R = X + CW * 5;
+
+    rect(0, 0, W, H, '#fff');
+    font(18); text(credit, 15, 16, '#555');
+    rect(X, 29, CW * 5, 35, '#fbf2d7'); font(26); text(`${y}년 ${m}월 공모주`, X + CW * 2.5, 47, INK, 'center');
+    font(16); if (sum.updated) text(`${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트`, X + CW * 4.5, 47, INK, 'center');
+    [['일반', sum.gen, BG.sub], ['스팩', sum.spac, BG.spac]].forEach(([t, n, col], i) => { const x = X + CW * (3 + i); rect(x, 63, CW, 23, col); g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(x, 63, CW, 23); font(14); text(`${t}공모청약 ${n}종목`, x + CW / 2, 75, INK, 'center'); });
+    font(16); ['월', '화', '수', '목', '금'].forEach((d, i) => text(d + '요일', X + CW * (i + .5), 102, INK, 'center'));
+
+    let yy = top;
+    weeks.forEach((w, wi) => {
+      const lead = w.days.filter(d => !d).length;
+      for (const e of w.ev) {
+        const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
+        rect(x, y0, e.span * CW, ROW, BG[e.kind]);
+        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
+        const p = e.kind === 'list' && s.price ? ' ' + won(s.price) : '';
+        font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
+        text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
+        if (p) { const nw = g.measureText(name).width; font(14.5); text(p, x + 4 + nw, y0 + ROW / 2 + 1, PRICE[L.priceClass(s)]); }
+        if (e.band) { font(14.5); text(`${won(s.low)}-${won(s.high)}`, x + CW - 4, y0 + ROW * 1.5 + 1, INK, 'right'); }
+      }
+      w.days.forEach((d, i) => { if (d) { font(15); text(d.slice(8), X + CW * (i + 1) - 23, yy + 13, isHol(d) ? '#e00000' : INK, 'right'); } });
+      if (wi === 0 && lead && logo) { const lw = 165, lh = lw * logo.height / logo.width; g.drawImage(logo, X + (lead * CW - lw) / 2, yy + (hs[0] - lh) / 2, lw, lh); }
+      g.strokeStyle = '#bfbfbf'; g.lineWidth = 1; g.beginPath();
+      for (let i = 0; i <= 5; i++) { g.moveTo(X + i * CW + .5, yy); g.lineTo(X + i * CW + .5, yy + hs[wi]); }
+      g.moveTo(X, yy + hs[wi] + .5); g.lineTo(R, yy + hs[wi] + .5); g.stroke();
+      yy += hs[wi];
+    });
+    rect(X, top - 2, CW * 5, 2, '#111');
+    if (boxH) {
+      const bx = R - boxW - 10, by = inside ? yy - boxH - 10 : yy + 12;
+      rect(bx, by, boxW, boxH, '#fff'); g.strokeStyle = '#e66f3f'; g.lineWidth = 3; g.strokeRect(bx, by, boxW, boxH);
+      font(16, 600); text('<증권사>', bx + 13, by + 22); font(17); lines.forEach((t, i) => text(t.trimEnd(), bx + 13, by + 49 + i * 27));
+    }
+    return c;
+  }
+  return { draw };
+})();
