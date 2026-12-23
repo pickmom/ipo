@@ -4,6 +4,11 @@ on:
     - cron: '37 4 * * 1-5'    # 평일 13:37 (한국 시간), 전 영업일 시세가 올라온 뒤
     - cron: '23 8 * * 1-5'    # 평일 17:23 (한국 시간), 늦게 올라온 날 대비
   workflow_dispatch:
+    inputs:
+      past:
+        description: 한 달보다 오래된 종목의 빈 주가 채우기
+        type: boolean
+        default: false
   push:
     branches: ['claude/project-thread-77ae80']
     paths: ['tools/price_sync.py', 'tools/test_price_sync.py', '.github/workflows/prices.yml']
@@ -15,7 +20,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - name: 계산 규칙 시험
@@ -23,7 +28,7 @@ jobs:
       - name: 시세 읽기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || 'not-set' }}
-        run: python3 tools/price_sync.py
+        run: python3 tools/price_sync.py ${{ inputs.past && '--past' || '' }}
       - name: 저장
         run: |
           git config user.name 'github-actions[bot]'
