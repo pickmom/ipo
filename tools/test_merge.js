@@ -23,4 +23,13 @@ assert.deepEqual(s.lockups.map(x => [x.after, x.date]), [['15일', '2027-01-05']
 assert.equal(mergeDart([hand({ listing: '2026-08-31' })], [auto({ lock: { unlocks: [{ months: 6, qty: 1, pct: 1 }] } })])[0].lockups[0].date, '2027-03-01');
 assert.equal(mergeDart([], [auto({ lock })])[0].lockups[0].date, '');
 assert.equal(mergeDart([hand({ opinion: '의견' })], [auto()])[0].opinion, '의견');
+/* 기관이 확약하고 받은 물량은 보호예수 표에 더해진다 */
+{
+  const lock = { total: 1000, unlocks: [{ months: 1, qty: 100, pct: 10 }] }, result = { rate: 5, locks: [{ after: '1개월', qty: 50, pct: 5 }, { after: '15일', qty: 20, pct: 2 }, { after: '없음', qty: 900, pct: 93 }] };
+  const [x] = mergeDart([], [auto({ listing: '2026-08-31', lock, result, demand: { count: 3 } })]);
+  assert.deepEqual(x.lockups.map(u => [u.after, u.qty, u.pct, u.inst]), [['15일', 20, 2, 20], ['1개월', 150, 15, 50]]);
+  assert.equal(x.result.rate, 5); assert.equal(x.demand.count, 3); assert.equal(x.lockPartial, undefined);
+  assert.equal(mergeDart([], [auto({ listing: '2026-08-31', result })])[0].lockPartial, true);
+  assert.equal(mergeDart([], [auto({ withdrawn: true, result })])[0].result, undefined);
+}
 console.log('합치기 시험 통과');

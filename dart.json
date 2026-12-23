@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-23T20:02+09:00",
+ "checked": "2026-12-23T21:38+09:00",
  "failed": [],
  "stocks": [
   {
@@ -18,6 +18,106 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 441,
+    "prices": [
+     {
+      "k": "over",
+      "n": 20,
+      "pct": 2.79
+     },
+     {
+      "k": "top",
+      "n": 241,
+      "pct": 67.09
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.06
+     },
+     {
+      "k": "low",
+      "n": 158,
+      "pct": 27.73
+     },
+     {
+      "k": "under",
+      "n": 17,
+      "pct": 0.88
+     },
+     {
+      "k": "none",
+      "n": 4,
+      "pct": 1.45
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 32000,
+      "pct": 0.0105
+     },
+     {
+      "after": "1개월",
+      "qty": 10000,
+      "pct": 0.0033
+     },
+     {
+      "after": "15일",
+      "qty": 266000,
+      "pct": 0.0876
+     },
+     {
+      "after": "없음",
+      "qty": 303391500,
+      "pct": 99.8986
+     }
+    ],
+    "listed": 21878960,
+    "value": 9100,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -143.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -81.2,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 11.8,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 19.9,
+      "est": true
+     }
+    ],
+    "peers": [
+     "미트박스글로벌",
+     "카페24",
+     "Etsy Inc",
+     "Global-E Online Ltd"
+    ],
+    "special": "이익미실현",
+    "putback": true,
+    "putbackMonths": 3,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 550000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-07-31",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443"
+   },
    "lock": {
     "total": 21878960,
     "unlocks": [
@@ -55,13 +155,59 @@
    },
    "check": {
     "rate": 184.06,
-    "lockPct": 0.1,
+    "lockPct": 0.1014,
     "floatPct": 36.89,
     "floatQty": 8071582,
     "asOf": "2026-07-31",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443"
    },
-   "seen": "6-20260806000333"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1650000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 550000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 10.29,
+    "count": 18554,
+    "equalAvg": 11.81,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 4000,
+      "pct": 0.24
+     },
+     {
+      "after": "1개월",
+      "qty": 10000,
+      "pct": 0.61
+     },
+     {
+      "after": "15일",
+      "qty": 89000,
+      "pct": 5.39
+     },
+     {
+      "after": "없음",
+      "qty": 1547000,
+      "pct": 93.76
+     }
+    ],
+    "floatQty": 7968582,
+    "floatPct": 36.42,
+    "holdQty": 5871582,
+    "holdPct": 26.84,
+    "holdBase": "listed",
+    "asOf": "2026-08-06",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000333"
+   },
+   "seen": "7-20260806000333"
   },
   {
    "id": "d20260612000596",
@@ -79,15 +225,202 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165",
    "updated": "2026-12-23",
    "notes": [],
-   "check": {
-    "rate": 938.24,
-    "lockPct": 0.78,
-    "floatPct": null,
-    "floatQty": null,
+   "demand": {
+    "count": 2024,
+    "prices": [
+     {
+      "k": "over",
+      "n": 25,
+      "pct": 1.37
+     },
+     {
+      "k": "top",
+      "n": 1947,
+      "pct": 95.33
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.01
+     },
+     {
+      "k": "low",
+      "n": 32,
+      "pct": 2.09
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 18,
+      "pct": 1.2
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 7314000,
+      "pct": 0.4373
+     },
+     {
+      "after": "3개월",
+      "qty": 142000,
+      "pct": 0.0085
+     },
+     {
+      "after": "1개월",
+      "qty": 541500,
+      "pct": 0.0324
+     },
+     {
+      "after": "15일",
+      "qty": 5034000,
+      "pct": 0.301
+     },
+     {
+      "after": "없음",
+      "qty": 1659465500,
+      "pct": 99.2208
+     }
+    ],
+    "listed": 10260882,
+    "value": 19570,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 3.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -16.4,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -12.5,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 5.2,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 15.8,
+      "est": true
+     }
+    ],
+    "peers": [
+     "인텔리안테크놀로지스",
+     "엘아이지디펜스앤에어로스페이스",
+     "케이티스카이라이프"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "IBK",
+      "qty": 600000
+     }
+    ],
     "asOf": "2026-08-03",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165"
    },
-   "seen": "6-20260807000525"
+   "lock": {
+    "total": 10260882,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1068407,
+      "pct": 10.41
+     },
+     {
+      "months": 3,
+      "qty": 183110,
+      "pct": 1.78
+     },
+     {
+      "months": 12,
+      "qty": 350736,
+      "pct": 3.42
+     },
+     {
+      "months": 36,
+      "qty": 5463761,
+      "pct": 53.25
+     }
+    ]
+   },
+   "check": {
+    "rate": 938.24,
+    "lockPct": 0.7792,
+    "floatPct": 30.03,
+    "floatQty": 3081038,
+    "asOf": "2026-08-03",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 17402,
+      "pct": 0.73
+     },
+     {
+      "who": "기관",
+      "qty": 1782598,
+      "pct": 74.27
+     },
+     {
+      "who": "일반",
+      "qty": 600000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1079.55,
+    "count": 73347,
+    "equalAvg": 4.09,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 505739,
+      "pct": 28.37
+     },
+     {
+      "after": "3개월",
+      "qty": 79993,
+      "pct": 4.49
+     },
+     {
+      "after": "1개월",
+      "qty": 317416,
+      "pct": 17.81
+     },
+     {
+      "after": "15일",
+      "qty": 369985,
+      "pct": 20.76
+     },
+     {
+      "after": "없음",
+      "qty": 509465,
+      "pct": 28.58
+     }
+    ],
+    "floatQty": 1807905,
+    "floatPct": 17.62,
+    "holdQty": 698440,
+    "holdPct": 6.81,
+    "holdBase": "listed",
+    "asOf": "2026-08-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000525"
+   },
+   "seen": "7-20260807000525"
   },
   {
    "id": "d20260626000715",
@@ -105,6 +438,94 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 637,
+    "prices": [
+     {
+      "k": "over",
+      "n": 7,
+      "pct": 0.59
+     },
+     {
+      "k": "top",
+      "n": 442,
+      "pct": 69.05
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.21
+     },
+     {
+      "k": "low",
+      "n": 165,
+      "pct": 24.99
+     },
+     {
+      "k": "under",
+      "n": 8,
+      "pct": 0.31
+     },
+     {
+      "k": "none",
+      "n": 14,
+      "pct": 4.86
+     }
+    ],
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 7000,
+      "pct": 0.0026
+     },
+     {
+      "after": "없음",
+      "qty": 264716800,
+      "pct": 99.9974
+     }
+    ],
+    "listed": 5860707,
+    "value": 36246,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 7.5,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 8.8,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 6.1,
+      "est": false
+     }
+    ],
+    "peers": [
+     "호전실업",
+     "노브랜드",
+     "영원무역"
+    ],
+    "special": "",
+    "putback": true,
+    "brokerQty": [
+     {
+      "broker": "미래",
+      "qty": 382500,
+      "min": 20
+     },
+     {
+      "broker": "삼성",
+      "qty": 42500,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-08-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682"
+   },
    "lock": {
     "total": 5860707,
     "unlocks": [
@@ -127,13 +548,49 @@
    },
    "check": {
     "rate": 213.31,
-    "lockPct": 0.0,
+    "lockPct": 0.0026,
     "floatPct": 32.41,
     "floatQty": 1899185,
     "asOf": "2026-08-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682"
    },
-   "seen": "6-20260814001904"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 34000,
+      "pct": 2.0
+     },
+     {
+      "who": "기관",
+      "qty": 1241000,
+      "pct": 73.0
+     },
+     {
+      "who": "일반",
+      "qty": 425000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 5.51,
+    "count": 23586,
+    "equalAvg": 8.7,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 1241000,
+      "pct": 100.0
+     }
+    ],
+    "floatQty": 1899185,
+    "floatPct": 32.41,
+    "holdQty": 233185,
+    "holdPct": 3.98,
+    "holdBase": "listed",
+    "asOf": "2026-08-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814001904"
+   },
+   "seen": "7-20260814001904"
   },
   {
    "id": "d20260625000626",
@@ -151,6 +608,116 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1795,
+    "prices": [
+     {
+      "k": "over",
+      "n": 19,
+      "pct": 1.01
+     },
+     {
+      "k": "top",
+      "n": 1685,
+      "pct": 95.12
+     },
+     {
+      "k": "mid",
+      "n": 5,
+      "pct": 0.06
+     },
+     {
+      "k": "low",
+      "n": 57,
+      "pct": 1.98
+     },
+     {
+      "k": "under",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 28,
+      "pct": 1.83
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 70000,
+      "pct": 0.0138
+     },
+     {
+      "after": "3개월",
+      "qty": 1527000,
+      "pct": 0.3009
+     },
+     {
+      "after": "1개월",
+      "qty": 763500,
+      "pct": 0.1505
+     },
+     {
+      "after": "15일",
+      "qty": 4034000,
+      "pct": 0.795
+     },
+     {
+      "after": "없음",
+      "qty": 501039552,
+      "pct": 98.7398
+     }
+    ],
+    "value": 53402,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -529.1,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -378.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -113.3,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -47.5,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -10.2,
+      "est": true
+     }
+    ],
+    "peers": [
+     "LIG디펜스앤에어로스페이스",
+     "한화에어로스페이스",
+     "RTX",
+     "Lockheed Martin",
+     "Elbit Systems"
+    ],
+    "special": "기술성장기업",
+    "putback": true,
+    "putbackMonths": 3,
+    "brokerQty": [
+     {
+      "broker": "삼성",
+      "qty": 227500,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-08-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
+   },
    "check": {
     "rate": 743.49,
     "lockPct": 1.26,
@@ -159,7 +726,53 @@
     "asOf": "2026-08-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
    },
-   "seen": "6-20260818000030"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 682500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 227500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 529.99,
+    "count": 114564,
+    "equalAvg": 0.99,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 26282,
+      "pct": 3.85
+     },
+     {
+      "after": "3개월",
+      "qty": 136479,
+      "pct": 20.0
+     },
+     {
+      "after": "1개월",
+      "qty": 49202,
+      "pct": 7.21
+     },
+     {
+      "after": "15일",
+      "qty": 57049,
+      "pct": 8.36
+     },
+     {
+      "after": "없음",
+      "qty": 413488,
+      "pct": 60.58
+     }
+    ],
+    "asOf": "2026-08-18",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000030"
+   },
+   "seen": "7-20260818000030"
   },
   {
    "id": "d20260626000518",
@@ -177,6 +790,106 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 321,
+    "prices": [
+     {
+      "k": "over",
+      "n": 10,
+      "pct": 2.72
+     },
+     {
+      "k": "top",
+      "n": 137,
+      "pct": 48.29
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 93,
+      "pct": 14.63
+     },
+     {
+      "k": "under",
+      "n": 69,
+      "pct": 27.48
+     },
+     {
+      "k": "none",
+      "n": 11,
+      "pct": 6.88
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 8000,
+      "pct": 0.0105
+     },
+     {
+      "after": "15일",
+      "qty": 11519000,
+      "pct": 15.0702
+     },
+     {
+      "after": "없음",
+      "qty": 64908559,
+      "pct": 84.9193
+     }
+    ],
+    "listed": 5527150,
+    "value": 43360,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 13.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -0.3,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -57.0,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -1.7,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 13.7,
+      "est": true
+     }
+    ],
+    "peers": [
+     "어보브반도체",
+     "Analog Integrations Corp",
+     "Elmos Semiconductor SE",
+     "Melexis NV"
+    ],
+    "special": "기술성장기업",
+    "putback": true,
+    "putbackMonths": 6,
+    "brokerQty": [
+     {
+      "broker": "DB",
+      "qty": 250000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-08-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663"
+   },
    "lock": {
     "total": 5527150,
     "unlocks": [
@@ -215,7 +928,53 @@
     "asOf": "2026-08-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663"
    },
-   "seen": "6-20260818000023"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 710000,
+      "pct": 71.0
+     },
+     {
+      "who": "일반",
+      "qty": 250000,
+      "pct": 25.0
+     },
+     {
+      "who": "인수회사",
+      "qty": 40000,
+      "pct": 4.0
+     }
+    ],
+    "rate": 25.73,
+    "count": 20091,
+    "equalAvg": 6.22,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 8000,
+      "pct": 1.13
+     },
+     {
+      "after": "15일",
+      "qty": 32000,
+      "pct": 4.51
+     },
+     {
+      "after": "없음",
+      "qty": 670000,
+      "pct": 94.37
+     }
+    ],
+    "floatQty": 2079460,
+    "floatPct": 37.62,
+    "holdQty": 1119460,
+    "holdPct": 20.25,
+    "holdBase": "listed",
+    "asOf": "2026-08-18",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000023"
+   },
+   "seen": "7-20260818000023"
   },
   {
    "id": "d20260707000316",
@@ -233,6 +992,104 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 246,
+    "prices": [
+     {
+      "k": "over",
+      "n": 6,
+      "pct": 1.16
+     },
+     {
+      "k": "top",
+      "n": 67,
+      "pct": 25.09
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.03
+     },
+     {
+      "k": "low",
+      "n": 74,
+      "pct": 13.61
+     },
+     {
+      "k": "under",
+      "n": 96,
+      "pct": 60.11
+     },
+     {
+      "k": "none",
+      "n": 1,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "1개월",
+      "qty": 155000,
+      "pct": 0.163
+     },
+     {
+      "after": "15일",
+      "qty": 9000,
+      "pct": 0.0095
+     },
+     {
+      "after": "없음",
+      "qty": 94948000,
+      "pct": 99.8276
+     }
+    ],
+    "listed": 18761977,
+    "value": 24682,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -2352.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -309.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -793.8,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -148.7,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -54.0,
+      "est": true
+     }
+    ],
+    "peers": [
+     "인바디",
+     "씨어스",
+     "메디아나"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 500000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-08-25",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417"
+   },
    "lock": {
     "total": 18761977,
     "unlocks": [
@@ -270,13 +1127,54 @@
    },
    "check": {
     "rate": 63.41,
-    "lockPct": 0.17,
+    "lockPct": 0.1724,
     "floatPct": 27.26,
     "floatQty": 5115178,
     "asOf": "2026-08-25",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417"
    },
-   "seen": "6-20260831001467"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1500000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 500000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 2.85,
+    "count": 16152,
+    "equalAvg": 10.59,
+    "locks": [
+     {
+      "after": "1개월",
+      "qty": 155000,
+      "pct": 10.33
+     },
+     {
+      "after": "15일",
+      "qty": 9000,
+      "pct": 0.6
+     },
+     {
+      "after": "없음",
+      "qty": 1336000,
+      "pct": 89.07
+     }
+    ],
+    "floatQty": 4951178,
+    "floatPct": 26.39,
+    "holdQty": 3115178,
+    "holdPct": 16.6,
+    "holdBase": "listed",
+    "asOf": "2026-08-31",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831001467"
+   },
+   "seen": "7-20260831001467"
   },
   {
    "id": "d20260729000264",
@@ -294,7 +1192,58 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000881",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20260904000037"
+   "demand": {
+    "brokerQty": [
+     {
+      "broker": "NH",
+      "qty": 2125000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-08-28",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000881"
+   },
+   "check": {
+    "rate": 1160.7,
+    "lockPct": null,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-08-28",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000881"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 6375000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 2125000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 357.0,
+    "count": 46782,
+    "equalAvg": 22.71,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 350000,
+      "pct": 5.49
+     },
+     {
+      "after": "없음",
+      "qty": 6025000,
+      "pct": 94.51
+     }
+    ],
+    "asOf": "2026-09-04",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260904000037"
+   },
+   "seen": "7-20260904000037"
   },
   {
    "id": "d20260723000660",
@@ -312,6 +1261,98 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1045,
+    "prices": [
+     {
+      "k": "over",
+      "n": 3,
+      "pct": 0.14
+     },
+     {
+      "k": "top",
+      "n": 65,
+      "pct": 5.92
+     },
+     {
+      "k": "mid",
+      "n": 5,
+      "pct": 0.02
+     },
+     {
+      "k": "low",
+      "n": 426,
+      "pct": 50.77
+     },
+     {
+      "k": "under",
+      "n": 546,
+      "pct": 43.15
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 29569000,
+      "pct": 8.9782
+     },
+     {
+      "after": "없음",
+      "qty": 299772000,
+      "pct": 91.0218
+     }
+    ],
+    "listed": 12215845,
+    "value": 22539,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -171.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -230.5,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -65.7,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -9.8,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 16.8,
+      "est": true
+     }
+    ],
+    "peers": [
+     "폴라리스오피스",
+     "와이즈넛",
+     "RINGCENTRAL INC",
+     "FIVE9 INC"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 500000
+     }
+    ],
+    "asOf": "2026-09-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307"
+   },
    "lock": {
     "total": 12215845,
     "unlocks": [
@@ -350,7 +1391,43 @@
     "asOf": "2026-09-09",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307"
    },
-   "seen": "6-20260915000379"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1500000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 500000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1047.78,
+    "count": 107233,
+    "equalAvg": 2.33,
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 660322,
+      "pct": 44.02
+     },
+     {
+      "after": "없음",
+      "qty": 839678,
+      "pct": 55.98
+     }
+    ],
+    "floatQty": 2834773,
+    "floatPct": 23.21,
+    "holdQty": 1495095,
+    "holdPct": 12.24,
+    "holdBase": "listed",
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000379"
+   },
+   "seen": "7-20260915000379"
   },
   {
    "id": "d20260813001038",
@@ -368,7 +1445,71 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000181",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20260915000376"
+   "demand": {
+    "count": 2001,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 505000,
+      "pct": 0.0078
+     },
+     {
+      "after": "없음",
+      "qty": 6470197000,
+      "pct": 99.9922
+     }
+    ],
+    "brokerQty": [
+     {
+      "broker": "KB",
+      "qty": 1750000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-09-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000181"
+   },
+   "check": {
+    "rate": 1232.51,
+    "lockPct": 0.0078,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-09-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000181"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 5250000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1750000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 397.33,
+    "count": 102589,
+    "equalAvg": 8.53,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 500848,
+      "pct": 9.54
+     },
+     {
+      "after": "없음",
+      "qty": 4749152,
+      "pct": 90.46
+     }
+    ],
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000376"
+   },
+   "seen": "7-20260915000376"
   },
   {
    "id": "d20260814004091",
@@ -386,7 +1527,56 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000276",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20260915000160"
+   "demand": {
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 1750000
+     }
+    ],
+    "asOf": "2026-09-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000276"
+   },
+   "check": {
+    "rate": 1270.51,
+    "lockPct": null,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-09-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000276"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 5250000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1750000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 494.62,
+    "count": 104394,
+    "equalAvg": 8.38,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 5000,
+      "pct": 0.1
+     },
+     {
+      "after": "없음",
+      "qty": 5245000,
+      "pct": 99.9
+     }
+    ],
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000160"
+   },
+   "seen": "7-20260915000160"
   },
   {
    "id": "d20260729000302",
@@ -404,6 +1594,96 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2323,
+    "prices": [
+     {
+      "k": "over",
+      "n": 22,
+      "pct": 1.01
+     },
+     {
+      "k": "top",
+      "n": 2277,
+      "pct": 98.74
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 4,
+      "pct": 0.07
+     },
+     {
+      "k": "under",
+      "n": 16,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 4,
+      "pct": 0.18
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 7003000,
+      "pct": 0.4674
+     },
+     {
+      "after": "3개월",
+      "qty": 1621000,
+      "pct": 0.1082
+     },
+     {
+      "after": "1개월",
+      "qty": 4378000,
+      "pct": 0.2922
+     },
+     {
+      "after": "15일",
+      "qty": 41709000,
+      "pct": 2.784
+     },
+     {
+      "after": "없음",
+      "qty": 1443451000,
+      "pct": 96.3481
+     }
+    ],
+    "listed": 10020030,
+    "value": 23240,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 11.2,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 14.5,
+      "est": false
+     }
+    ],
+    "peers": [
+     "아로마티카",
+     "달바글로벌"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 400000
+     }
+    ],
+    "asOf": "2026-09-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209"
+   },
    "lock": {
     "total": 10020030,
     "unlocks": [
@@ -432,7 +1712,58 @@
     "asOf": "2026-09-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209"
    },
-   "seen": "6-20260917000071"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1200000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 400000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1477.65,
+    "count": 165616,
+    "equalAvg": 1.21,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 104252,
+      "pct": 8.69
+     },
+     {
+      "after": "3개월",
+      "qty": 12413,
+      "pct": 1.03
+     },
+     {
+      "after": "1개월",
+      "qty": 7223,
+      "pct": 0.6
+     },
+     {
+      "after": "15일",
+      "qty": 543406,
+      "pct": 45.28
+     },
+     {
+      "after": "없음",
+      "qty": 532706,
+      "pct": 44.39
+     }
+    ],
+    "floatQty": 1445356,
+    "floatPct": 14.42,
+    "holdQty": 512650,
+    "holdPct": 5.12,
+    "holdBase": "listed",
+    "asOf": "2026-09-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917000071"
+   },
+   "seen": "7-20260917000071"
   },
   {
    "id": "d20260504000390",
@@ -450,6 +1781,121 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2255,
+    "prices": [
+     {
+      "k": "over",
+      "n": 77,
+      "pct": 2.41
+     },
+     {
+      "k": "top",
+      "n": 2068,
+      "pct": 91.42
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.09
+     },
+     {
+      "k": "low",
+      "n": 4,
+      "pct": 0.01
+     },
+     {
+      "k": "under",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 104,
+      "pct": 6.07
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 14817000,
+      "pct": 1.2809
+     },
+     {
+      "after": "3개월",
+      "qty": 29859000,
+      "pct": 2.5813
+     },
+     {
+      "after": "1개월",
+      "qty": 30686000,
+      "pct": 2.6528
+     },
+     {
+      "after": "15일",
+      "qty": 134410000,
+      "pct": 11.6199
+     },
+     {
+      "after": "없음",
+      "qty": 946952000,
+      "pct": 81.865
+     }
+    ],
+    "listed": 10270411,
+    "value": 22526,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -105.0,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -42.3,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 3.9,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 7.4,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 9.8,
+      "est": true
+     }
+    ],
+    "peers": [
+     "유일로보틱스",
+     "라온로보틱스",
+     "유진로봇",
+     "피앤에스로보틱스",
+     "휴림로봇"
+    ],
+    "special": "기술성장기업",
+    "putback": true,
+    "brokerQty": [
+     {
+      "broker": "유진",
+      "qty": 204000,
+      "min": 10
+     },
+     {
+      "broker": "미래",
+      "qty": 196000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-09-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379"
+   },
    "lock": {
     "total": 10270411,
     "unlocks": [
@@ -477,13 +1923,69 @@
    },
    "check": {
     "rate": null,
-    "lockPct": null,
+    "lockPct": 18.14,
     "floatPct": 26.76,
     "floatQty": 2748793,
     "asOf": "2026-09-14",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379"
    },
-   "seen": "6-20260918000412"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 97074,
+      "pct": 6.07
+     },
+     {
+      "who": "기관",
+      "qty": 1102926,
+      "pct": 68.93
+     },
+     {
+      "who": "일반",
+      "qty": 400000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1307.78,
+    "count": 248338,
+    "equalAvg": 0.81,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 159800,
+      "pct": 14.49
+     },
+     {
+      "after": "3개월",
+      "qty": 218700,
+      "pct": 19.83
+     },
+     {
+      "after": "1개월",
+      "qty": 174440,
+      "pct": 15.82
+     },
+     {
+      "after": "15일",
+      "qty": 311650,
+      "pct": 28.26
+     },
+     {
+      "after": "없음",
+      "qty": 238336,
+      "pct": 21.61
+     }
+    ],
+    "floatQty": 1944445,
+    "floatPct": 18.93,
+    "holdQty": 1306109,
+    "holdPct": 12.72,
+    "holdBase": "listed",
+    "asOf": "2026-09-18",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000412"
+   },
+   "seen": "7-20260918000412"
   },
   {
    "id": "d20260724000342",
@@ -501,6 +2003,112 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2269,
+    "prices": [
+     {
+      "k": "over",
+      "n": 19,
+      "pct": 0.61
+     },
+     {
+      "k": "top",
+      "n": 2185,
+      "pct": 95.93
+     },
+     {
+      "k": "mid",
+      "n": 3,
+      "pct": 0.12
+     },
+     {
+      "k": "low",
+      "n": 40,
+      "pct": 2.47
+     },
+     {
+      "k": "under",
+      "n": 14,
+      "pct": 0.28
+     },
+     {
+      "k": "none",
+      "n": 8,
+      "pct": 0.58
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 25481000,
+      "pct": 1.3038
+     },
+     {
+      "after": "3개월",
+      "qty": 12226000,
+      "pct": 0.6256
+     },
+     {
+      "after": "1개월",
+      "qty": 10945000,
+      "pct": 0.56
+     },
+     {
+      "after": "15일",
+      "qty": 30504000,
+      "pct": 1.5608
+     },
+     {
+      "after": "없음",
+      "qty": 1875278000,
+      "pct": 95.9499
+     }
+    ],
+    "listed": 18893889,
+    "value": 19544,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -14.7,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 3.0,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 7.6,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 8.1,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 12.0,
+      "est": true
+     }
+    ],
+    "peers": [
+     "퍼스텍",
+     "한화에어로스페이스",
+     "LIG디펜스앤에어로스페이스"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 750000
+     }
+    ],
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085"
+   },
    "lock": {
     "total": 18893889,
     "unlocks": [
@@ -544,7 +2152,58 @@
     "asOf": "2026-09-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085"
    },
-   "seen": "6-20260921000143"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 2250000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 750000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 332.82,
+    "count": 132911,
+    "equalAvg": 2.82,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 261647,
+      "pct": 11.63
+     },
+     {
+      "after": "3개월",
+      "qty": 272781,
+      "pct": 12.12
+     },
+     {
+      "after": "1개월",
+      "qty": 115708,
+      "pct": 5.14
+     },
+     {
+      "after": "15일",
+      "qty": 638253,
+      "pct": 28.37
+     },
+     {
+      "after": "없음",
+      "qty": 961611,
+      "pct": 42.74
+     }
+    ],
+    "floatQty": 6289515,
+    "floatPct": 33.29,
+    "holdQty": 4577904,
+    "holdPct": 24.23,
+    "holdBase": "listed",
+    "asOf": "2026-09-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000143"
+   },
+   "seen": "7-20260921000143"
   },
   {
    "id": "d20260728000487",
@@ -562,6 +2221,101 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 961,
+    "prices": [
+     {
+      "k": "over",
+      "n": 3,
+      "pct": 0.0
+     },
+     {
+      "k": "top",
+      "n": 65,
+      "pct": 16.01
+     },
+     {
+      "k": "mid",
+      "n": 4,
+      "pct": 0.02
+     },
+     {
+      "k": "low",
+      "n": 55,
+      "pct": 3.41
+     },
+     {
+      "k": "under",
+      "n": 829,
+      "pct": 80.45
+     },
+     {
+      "k": "none",
+      "n": 5,
+      "pct": 0.12
+     }
+    ],
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 990000,
+      "pct": 0.2679
+     },
+     {
+      "after": "없음",
+      "qty": 368568000,
+      "pct": 99.7321
+     }
+    ],
+    "listed": 19646144,
+    "value": 17557,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 22.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -24.8,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -87.2,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 6.6,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 11.7,
+      "est": true
+     }
+    ],
+    "peers": [
+     "LX세미콘",
+     "NOVATEK MICROELECTRONICS CORP",
+     "SITRONIX TECHNOLOGY CORP",
+     "FITIPOWER INTEGRATED TECH",
+     "ITH CORP"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 1000000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-09-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237"
+   },
    "lock": {
     "total": 19646144,
     "unlocks": [
@@ -604,13 +2358,49 @@
    },
    "check": {
     "rate": 123.19,
-    "lockPct": 0.27,
+    "lockPct": 0.2679,
     "floatPct": 22.19,
     "floatQty": 4359571,
     "asOf": "2026-09-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237"
    },
-   "seen": "6-20260921000349"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 3000000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1000000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 57.15,
+    "count": 77278,
+    "equalAvg": 6.47,
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 990000,
+      "pct": 33.0
+     },
+     {
+      "after": "없음",
+      "qty": 2010000,
+      "pct": 67.0
+     }
+    ],
+    "floatQty": 3369571,
+    "floatPct": 17.15,
+    "holdQty": 359571,
+    "holdPct": 1.83,
+    "holdBase": "listed",
+    "asOf": "2026-09-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000349"
+   },
+   "seen": "7-20260921000349"
   },
   {
    "id": "d20260713000275",
@@ -628,6 +2418,101 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2181,
+    "prices": [
+     {
+      "k": "over",
+      "n": 25,
+      "pct": 1.29
+     },
+     {
+      "k": "top",
+      "n": 2130,
+      "pct": 97.64
+     },
+     {
+      "k": "mid",
+      "n": 6,
+      "pct": 0.08
+     },
+     {
+      "k": "low",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 18,
+      "pct": 0.98
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 9029000,
+      "pct": 1.0558
+     },
+     {
+      "after": "3개월",
+      "qty": 5471000,
+      "pct": 0.6398
+     },
+     {
+      "after": "1개월",
+      "qty": 36284000,
+      "pct": 4.2429
+     },
+     {
+      "after": "15일",
+      "qty": 135191000,
+      "pct": 15.8087
+     },
+     {
+      "after": "없음",
+      "qty": 669196000,
+      "pct": 78.2529
+     }
+    ],
+    "listed": 11363649,
+    "value": 27837,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 14.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -17.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 7.3,
+      "est": false
+     }
+    ],
+    "peers": [
+     "라온로보틱스",
+     "유일로보틱스",
+     "씨메스로보틱스"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "IBK",
+      "qty": 300000
+     }
+    ],
+    "asOf": "2026-09-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234"
+   },
    "lock": {
     "total": 11363649,
     "unlocks": [
@@ -666,7 +2551,63 @@
     "asOf": "2026-09-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234"
    },
-   "seen": "6-20260922000214"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 180000,
+      "pct": 15.0
+     },
+     {
+      "who": "기관",
+      "qty": 720000,
+      "pct": 60.0
+     },
+     {
+      "who": "일반",
+      "qty": 300000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1676.26,
+    "count": 113800,
+    "equalAvg": 1.32,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 114822,
+      "pct": 15.95
+     },
+     {
+      "after": "3개월",
+      "qty": 34715,
+      "pct": 4.82
+     },
+     {
+      "after": "1개월",
+      "qty": 144506,
+      "pct": 20.07
+     },
+     {
+      "after": "15일",
+      "qty": 320765,
+      "pct": 44.55
+     },
+     {
+      "after": "없음",
+      "qty": 105192,
+      "pct": 14.61
+     }
+    ],
+    "floatQty": 2387255,
+    "floatPct": 21.01,
+    "holdQty": 1982063,
+    "holdPct": 17.44,
+    "holdBase": "listed",
+    "asOf": "2026-09-22",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260922000214"
+   },
+   "seen": "7-20260922000214"
   },
   {
    "id": "d20260821000368",
@@ -684,6 +2625,100 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2405,
+    "prices": [
+     {
+      "k": "over",
+      "n": 36,
+      "pct": 1.75
+     },
+     {
+      "k": "top",
+      "n": 2359,
+      "pct": 97.69
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 3,
+      "pct": 0.11
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 7,
+      "pct": 0.45
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 44996000,
+      "pct": 2.1688
+     },
+     {
+      "after": "3개월",
+      "qty": 89848000,
+      "pct": 4.3306
+     },
+     {
+      "after": "1개월",
+      "qty": 138080000,
+      "pct": 6.6553
+     },
+     {
+      "after": "15일",
+      "qty": 475465000,
+      "pct": 22.9168
+     },
+     {
+      "after": "없음",
+      "qty": 1326353000,
+      "pct": 63.9286
+     }
+    ],
+    "listed": 12600000,
+    "value": 14173,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 11.3,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 19.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 10.7,
+      "est": false
+     }
+    ],
+    "peers": [
+     "HPSP",
+     "워트"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 625000
+     }
+    ],
+    "asOf": "2026-09-29",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191"
+   },
    "lock": {
     "total": 12600000,
     "unlocks": [
@@ -717,7 +2752,63 @@
     "asOf": "2026-09-29",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191"
    },
-   "seen": "6-20261007000189"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 50000,
+      "pct": 2.0
+     },
+     {
+      "who": "기관",
+      "qty": 1825000,
+      "pct": 73.0
+     },
+     {
+      "who": "일반",
+      "qty": 625000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1741.48,
+    "count": 254009,
+    "equalAvg": 1.23,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 118138,
+      "pct": 6.47
+     },
+     {
+      "after": "3개월",
+      "qty": 221616,
+      "pct": 12.14
+     },
+     {
+      "after": "1개월",
+      "qty": 255768,
+      "pct": 14.01
+     },
+     {
+      "after": "15일",
+      "qty": 753847,
+      "pct": 41.31
+     },
+     {
+      "after": "없음",
+      "qty": 475631,
+      "pct": 26.06
+     }
+    ],
+    "floatQty": 2997311,
+    "floatPct": 23.79,
+    "holdQty": 1896680,
+    "holdPct": 15.05,
+    "holdBase": "listed",
+    "asOf": "2026-10-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000189"
+   },
+   "seen": "7-20261007000189"
   },
   {
    "id": "d20260821000670",
@@ -735,6 +2826,114 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2367,
+    "prices": [
+     {
+      "k": "over",
+      "n": 32,
+      "pct": 1.34
+     },
+     {
+      "k": "top",
+      "n": 2287,
+      "pct": 96.48
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.26
+     },
+     {
+      "k": "low",
+      "n": 13,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 33,
+      "pct": 1.92
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 8698200,
+      "pct": 1.3423
+     },
+     {
+      "after": "3개월",
+      "qty": 5487400,
+      "pct": 0.8468
+     },
+     {
+      "after": "1개월",
+      "qty": 8179800,
+      "pct": 1.2623
+     },
+     {
+      "after": "15일",
+      "qty": 66391400,
+      "pct": 10.2456
+     },
+     {
+      "after": "없음",
+      "qty": 559241900,
+      "pct": 86.3029
+     }
+    ],
+    "listed": 11128864,
+    "value": 106109,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 0.1,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 19.3,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 39.6,
+      "est": false
+     }
+    ],
+    "peers": [
+     "CoreWeave",
+     "DigitalOcean",
+     "Equinix",
+     "Digital Realty",
+     "GDS Holdings",
+     "Vnet Group Inc",
+     "Vertiv Holdings",
+     "Schneider Electric"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "미래",
+      "qty": 444400,
+      "min": 20
+     },
+     {
+      "broker": "삼성",
+      "qty": 111100,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-06",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447"
+   },
    "lock": {
     "total": 11128864,
     "unlocks": [
@@ -773,7 +2972,58 @@
     "asOf": "2026-10-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447"
    },
-   "seen": "6-20261013000356"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1666500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 555500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 408.17,
+    "count": 289054,
+    "equalAvg": 0.96,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 95302,
+      "pct": 5.72
+     },
+     {
+      "after": "3개월",
+      "qty": 53771,
+      "pct": 3.23
+     },
+     {
+      "after": "1개월",
+      "qty": 35654,
+      "pct": 2.14
+     },
+     {
+      "after": "15일",
+      "qty": 337383,
+      "pct": 20.25
+     },
+     {
+      "after": "없음",
+      "qty": 1144390,
+      "pct": 68.67
+     }
+    ],
+    "floatQty": 1789770,
+    "floatPct": 16.08,
+    "holdQty": 89880,
+    "holdPct": 0.81,
+    "holdBase": "listed",
+    "asOf": "2026-10-13",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013000356"
+   },
+   "seen": "7-20261013000356"
   },
   {
    "id": "d20260907000305",
@@ -791,6 +3041,102 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2269,
+    "prices": [
+     {
+      "k": "over",
+      "n": 53,
+      "pct": 1.84
+     },
+     {
+      "k": "top",
+      "n": 2191,
+      "pct": 96.9
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 25,
+      "pct": 1.26
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 81080000,
+      "pct": 2.6035
+     },
+     {
+      "after": "3개월",
+      "qty": 47924000,
+      "pct": 1.5389
+     },
+     {
+      "after": "1개월",
+      "qty": 283795000,
+      "pct": 9.1128
+     },
+     {
+      "after": "15일",
+      "qty": 540631000,
+      "pct": 17.36
+     },
+     {
+      "after": "없음",
+      "qty": 2160811000,
+      "pct": 69.3848
+     }
+    ],
+    "listed": 27202650,
+    "value": 9347,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 28.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 29.6,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 30.6,
+      "est": false
+     }
+    ],
+    "peers": [
+     "녹십자웰빙",
+     "메디톡스"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "KB",
+      "qty": 1000000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-10-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327"
+   },
    "lock": {
     "total": 27202650,
     "unlocks": [
@@ -824,7 +3170,63 @@
     "asOf": "2026-10-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327"
    },
-   "seen": "6-20261015000326"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 157500,
+      "pct": 3.94
+     },
+     {
+      "who": "기관",
+      "qty": 2840000,
+      "pct": 71.0
+     },
+     {
+      "who": "일반",
+      "qty": 1002500,
+      "pct": 25.06
+     }
+    ],
+    "rate": 1538.51,
+    "count": 286498,
+    "equalAvg": 1.75,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 471287,
+      "pct": 16.59
+     },
+     {
+      "after": "3개월",
+      "qty": 154660,
+      "pct": 5.45
+     },
+     {
+      "after": "1개월",
+      "qty": 996974,
+      "pct": 35.1
+     },
+     {
+      "after": "15일",
+      "qty": 720765,
+      "pct": 25.38
+     },
+     {
+      "after": "없음",
+      "qty": 496314,
+      "pct": 17.48
+     }
+    ],
+    "floatQty": 4006124,
+    "floatPct": 14.73,
+    "holdQty": 2507310,
+    "holdPct": 9.22,
+    "holdBase": "listed",
+    "asOf": "2026-10-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015000326"
+   },
+   "seen": "7-20261015000326"
   },
   {
    "id": "d20260911000314",
@@ -842,15 +3244,201 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308",
    "updated": "2026-12-23",
    "notes": [],
-   "check": {
-    "rate": 983.98,
-    "lockPct": 13.31,
-    "floatPct": null,
-    "floatQty": null,
+   "demand": {
+    "count": 2381,
+    "prices": [
+     {
+      "k": "over",
+      "n": 28,
+      "pct": 1.24
+     },
+     {
+      "k": "top",
+      "n": 2279,
+      "pct": 95.15
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.1
+     },
+     {
+      "k": "low",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 73,
+      "pct": 3.51
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 16471000,
+      "pct": 1.0013
+     },
+     {
+      "after": "3개월",
+      "qty": 26663000,
+      "pct": 1.6209
+     },
+     {
+      "after": "1개월",
+      "qty": 37526000,
+      "pct": 2.2813
+     },
+     {
+      "after": "15일",
+      "qty": 138211000,
+      "pct": 8.4023
+     },
+     {
+      "after": "없음",
+      "qty": 1426042000,
+      "pct": 86.6941
+     }
+    ],
+    "listed": 14881735,
+    "value": 26380,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 16.5,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 13.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 13.1,
+      "est": false
+     }
+    ],
+    "peers": [
+     "SNT에너지",
+     "비에이치아이",
+     "한텍"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 501507
+     },
+     {
+      "broker": "유진",
+      "qty": 55723
+     }
+    ],
     "asOf": "2026-10-12",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308"
    },
-   "seen": "6-20261016000472"
+   "lock": {
+    "total": 14881735,
+    "unlocks": [
+     {
+      "months": 3,
+      "qty": 1018606,
+      "pct": 6.84
+     },
+     {
+      "months": 6,
+      "qty": 3814038,
+      "pct": 25.63
+     },
+     {
+      "months": 8,
+      "qty": 343660,
+      "pct": 2.31
+     },
+     {
+      "months": 10,
+      "qty": 343660,
+      "pct": 2.31
+     },
+     {
+      "months": 12,
+      "qty": 515489,
+      "pct": 3.46
+     },
+     {
+      "months": 30,
+      "qty": 6573765,
+      "pct": 44.17
+     }
+    ]
+   },
+   "check": {
+    "rate": 983.98,
+    "lockPct": 13.31,
+    "floatPct": 15.12,
+    "floatQty": 2250787,
+    "asOf": "2026-10-12",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1671687,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 557230,
+      "pct": 25.0
+     }
+    ],
+    "rate": 986.89,
+    "count": 240989,
+    "equalAvg": 1.16,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 71475,
+      "pct": 4.28
+     },
+     {
+      "after": "3개월",
+      "qty": 132106,
+      "pct": 7.9
+     },
+     {
+      "after": "1개월",
+      "qty": 187752,
+      "pct": 11.23
+     },
+     {
+      "after": "15일",
+      "qty": 628360,
+      "pct": 37.59
+     },
+     {
+      "after": "없음",
+      "qty": 651994,
+      "pct": 39.0
+     }
+    ],
+    "floatQty": 1231094,
+    "floatPct": 8.27,
+    "holdQty": 21870,
+    "holdPct": 0.15,
+    "holdBase": "listed",
+    "asOf": "2026-10-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000472"
+   },
+   "seen": "7-20261016000472"
   },
   {
    "id": "d20260826000506",
@@ -868,7 +3456,63 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000196",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261020000380"
+   "demand": {
+    "count": 1945,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 14625000,
+      "pct": 0.2442
+     },
+     {
+      "after": "없음",
+      "qty": 5973705000,
+      "pct": 99.7558
+     }
+    ],
+    "asOf": "2026-10-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000196"
+   },
+   "check": {
+    "rate": 1228.38,
+    "lockPct": 0.2442,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-10-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000196"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 4875000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1625000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1.0,
+    "count": 69844,
+    "equalAvg": 11.63,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 723023,
+      "pct": 14.83
+     },
+     {
+      "after": "없음",
+      "qty": 4151977,
+      "pct": 85.17
+     }
+    ],
+    "asOf": "2026-10-20",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000380"
+   },
+   "seen": "7-20261020000380"
   },
   {
    "id": "d20260903000275",
@@ -886,6 +3530,88 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2274,
+    "prices": [
+     {
+      "k": "over",
+      "n": 27,
+      "pct": 1.37
+     },
+     {
+      "k": "top",
+      "n": 2233,
+      "pct": 97.79
+     },
+     {
+      "k": "mid",
+      "n": 3,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 11,
+      "pct": 0.84
+     }
+    ],
+    "listed": 11351096,
+    "value": 21304,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -1.3,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -36.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -31.7,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -0.6,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 16.1,
+      "est": true
+     }
+    ],
+    "peers": [
+     "성광벤드",
+     "비엠티",
+     "비에이치아이",
+     "코세스"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "신한",
+      "qty": 600000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158"
+   },
    "lock": {
     "total": 11351096,
     "unlocks": [
@@ -919,7 +3645,58 @@
     "asOf": "2026-10-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158"
    },
-   "seen": "6-20261023000136"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1800000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 600000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1253.39,
+    "count": 208413,
+    "equalAvg": 1.44,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 613426,
+      "pct": 34.08
+     },
+     {
+      "after": "3개월",
+      "qty": 189808,
+      "pct": 10.54
+     },
+     {
+      "after": "1개월",
+      "qty": 233924,
+      "pct": 13.0
+     },
+     {
+      "after": "15일",
+      "qty": 585550,
+      "pct": 32.53
+     },
+     {
+      "after": "없음",
+      "qty": 177292,
+      "pct": 9.85
+     }
+    ],
+    "floatQty": 1929148,
+    "floatPct": 17.0,
+    "holdQty": 1151856,
+    "holdPct": 10.15,
+    "holdBase": "listed",
+    "asOf": "2026-10-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000136"
+   },
+   "seen": "7-20261023000136"
   },
   {
    "id": "d20260904000286",
@@ -937,6 +3714,88 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 831,
+    "prices": [
+     {
+      "k": "over",
+      "n": 2,
+      "pct": 0.01
+     },
+     {
+      "k": "top",
+      "n": 183,
+      "pct": 31.72
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 207,
+      "pct": 15.38
+     },
+     {
+      "k": "under",
+      "n": 434,
+      "pct": 52.06
+     },
+     {
+      "k": "none",
+      "n": 5,
+      "pct": 0.83
+     }
+    ],
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 5000,
+      "pct": 0.002
+     },
+     {
+      "after": "없음",
+      "qty": 252480853,
+      "pct": 99.998
+     }
+    ],
+    "listed": 13130380,
+    "value": 35278,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 8.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -3.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 20.8,
+      "est": false
+     }
+    ],
+    "peers": [
+     "골프존",
+     "Garmin",
+     "Technogym"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "삼성",
+      "qty": 350000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-19",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283"
+   },
    "lock": {
     "total": 13130380,
     "unlocks": [
@@ -969,13 +3828,49 @@
    },
    "check": {
     "rate": 240.46,
-    "lockPct": 0.0,
+    "lockPct": 0.002,
     "floatPct": 39.43,
     "floatQty": 5176832,
     "asOf": "2026-10-19",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283"
    },
-   "seen": "6-20261023000137"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1050000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 350000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 6.92,
+    "count": 20048,
+    "equalAvg": 8.73,
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 5000,
+      "pct": 0.48
+     },
+     {
+      "after": "없음",
+      "qty": 1045000,
+      "pct": 99.52
+     }
+    ],
+    "floatQty": 5171832,
+    "floatPct": 39.39,
+    "holdQty": 3776832,
+    "holdPct": 28.76,
+    "holdBase": "listed",
+    "asOf": "2026-10-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000137"
+   },
+   "seen": "7-20261023000137"
   },
   {
    "id": "d20260917000365",
@@ -993,7 +3888,58 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000182",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261023000488"
+   "demand": {
+    "count": 1927,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 5654158000,
+      "pct": 100.0
+     }
+    ],
+    "brokerQty": [
+     {
+      "broker": "한화",
+      "qty": 1500000
+     }
+    ],
+    "asOf": "2026-10-19",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000182"
+   },
+   "check": {
+    "rate": 1256.48,
+    "lockPct": 0.0,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-10-19",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000182"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 4500000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1500000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 185.75,
+    "count": 54473,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 4500000,
+      "pct": 100.0
+     }
+    ],
+    "asOf": "2026-10-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000488"
+   },
+   "seen": "7-20261023000488"
   },
   {
    "id": "d20260916000544",
@@ -1011,6 +3957,104 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2357,
+    "prices": [
+     {
+      "k": "over",
+      "n": 28,
+      "pct": 1.13
+     },
+     {
+      "k": "top",
+      "n": 2304,
+      "pct": 97.37
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 25,
+      "pct": 1.5
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 21397000,
+      "pct": 0.9245
+     },
+     {
+      "after": "3개월",
+      "qty": 2805000,
+      "pct": 0.1212
+     },
+     {
+      "after": "1개월",
+      "qty": 15340000,
+      "pct": 0.6628
+     },
+     {
+      "after": "15일",
+      "qty": 102635000,
+      "pct": 4.4348
+     },
+     {
+      "after": "없음",
+      "qty": 2172139000,
+      "pct": 93.8566
+     }
+    ],
+    "listed": 11335408,
+    "value": 10145,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 9.0,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 8.3,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 11.5,
+      "est": false
+     }
+    ],
+    "peers": [
+     "슈어소프트테크",
+     "와이즈넛",
+     "아이쓰리시스템"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "미래",
+      "qty": 625000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-20",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360"
+   },
    "lock": {
     "total": 11335408,
     "unlocks": [
@@ -1044,7 +4088,58 @@
     "asOf": "2026-10-20",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360"
    },
-   "seen": "6-20261026000059"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1875000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 625000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1410.88,
+    "count": 237356,
+    "equalAvg": 1.32,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 321360,
+      "pct": 17.14
+     },
+     {
+      "after": "3개월",
+      "qty": 21980,
+      "pct": 1.17
+     },
+     {
+      "after": "1개월",
+      "qty": 173890,
+      "pct": 9.27
+     },
+     {
+      "after": "15일",
+      "qty": 853824,
+      "pct": 45.54
+     },
+     {
+      "after": "없음",
+      "qty": 503946,
+      "pct": 26.88
+     }
+    ],
+    "floatQty": 1344013,
+    "floatPct": 11.86,
+    "holdQty": 215067,
+    "holdPct": 1.9,
+    "holdBase": "listed",
+    "asOf": "2026-10-26",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000059"
+   },
+   "seen": "7-20261026000059"
   },
   {
    "id": "d20260825000318",
@@ -1062,6 +4157,101 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1129,
+    "prices": [
+     {
+      "k": "over",
+      "n": 11,
+      "pct": 1.44
+     },
+     {
+      "k": "top",
+      "n": 270,
+      "pct": 37.69
+     },
+     {
+      "k": "mid",
+      "n": 4,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 290,
+      "pct": 10.88
+     },
+     {
+      "k": "under",
+      "n": 553,
+      "pct": 49.94
+     },
+     {
+      "k": "none",
+      "n": 1,
+      "pct": 0.04
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 3472000,
+      "pct": 0.7774
+     },
+     {
+      "after": "3개월",
+      "qty": 1473000,
+      "pct": 0.3298
+     },
+     {
+      "after": "15일",
+      "qty": 4383000,
+      "pct": 0.9814
+     },
+     {
+      "after": "없음",
+      "qty": 437265000,
+      "pct": 97.9113
+     }
+    ],
+    "listed": 14565939,
+    "value": 29551,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -23.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -7.1,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -22.6,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -21.9,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 28.6,
+      "est": true
+     }
+    ],
+    "peers": [
+     "와이즈넛",
+     "슈어소프트테크",
+     "NUTANIX"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334"
+   },
    "lock": {
     "total": 14565939,
     "unlocks": [
@@ -1099,13 +4289,59 @@
    },
    "check": {
     "rate": 284.53,
-    "lockPct": null,
+    "lockPct": 2.09,
     "floatPct": 35.51,
     "floatQty": 5172746,
     "asOf": "2026-10-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334"
    },
-   "seen": "6-20261027000261"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 57570,
+      "pct": 2.64
+     },
+     {
+      "who": "기관",
+      "qty": 1577430,
+      "pct": 72.36
+     },
+     {
+      "who": "일반",
+      "qty": 545000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 3.55,
+    "count": 21128,
+    "equalAvg": 12.9,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 41000,
+      "pct": 2.6
+     },
+     {
+      "after": "15일",
+      "qty": 160000,
+      "pct": 10.14
+     },
+     {
+      "after": "없음",
+      "qty": 1376430,
+      "pct": 87.26
+     }
+    ],
+    "floatQty": 4979576,
+    "floatPct": 34.19,
+    "holdQty": 3058146,
+    "holdPct": 21.0,
+    "holdBase": "listed",
+    "asOf": "2026-10-27",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000261"
+   },
+   "seen": "7-20261027000261"
   },
   {
    "id": "d20260921000211",
@@ -1123,6 +4359,98 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1571,
+    "prices": [
+     {
+      "k": "over",
+      "n": 18,
+      "pct": 1.52
+     },
+     {
+      "k": "top",
+      "n": 1226,
+      "pct": 80.47
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 234,
+      "pct": 14.02
+     },
+     {
+      "k": "under",
+      "n": 93,
+      "pct": 3.99
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 818000,
+      "pct": 0.0787
+     },
+     {
+      "after": "3개월",
+      "qty": 21000,
+      "pct": 0.002
+     },
+     {
+      "after": "15일",
+      "qty": 1650000,
+      "pct": 0.1587
+     },
+     {
+      "after": "없음",
+      "qty": 1037170000,
+      "pct": 99.7606
+     }
+    ],
+    "listed": 13936200,
+    "value": 16649,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -12.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -25.5,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 5.5,
+      "est": false
+     }
+    ],
+    "peers": [
+     "코미코",
+     "비씨엔씨",
+     "위지트",
+     "티씨케이"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 550000
+     }
+    ],
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363"
+   },
    "lock": {
     "total": 13936200,
     "unlocks": [
@@ -1160,13 +4488,59 @@
    },
    "check": {
     "rate": 630.1,
-    "lockPct": 0.24,
+    "lockPct": 0.2394,
     "floatPct": 37.62,
     "floatQty": 5243400,
     "asOf": "2026-10-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363"
    },
-   "seen": "6-20261027000044"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1650000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 550000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 28.95,
+    "count": 50437,
+    "equalAvg": 5.45,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 207126,
+      "pct": 12.55
+     },
+     {
+      "after": "3개월",
+      "qty": 21000,
+      "pct": 1.27
+     },
+     {
+      "after": "15일",
+      "qty": 3149,
+      "pct": 0.19
+     },
+     {
+      "after": "없음",
+      "qty": 1418725,
+      "pct": 85.98
+     }
+    ],
+    "floatQty": 5012125,
+    "floatPct": 35.96,
+    "holdQty": 3043400,
+    "holdPct": 21.84,
+    "holdBase": "listed",
+    "asOf": "2026-10-27",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000044"
+   },
+   "seen": "7-20261027000044"
   },
   {
    "id": "d20260921000332",
@@ -1184,6 +4558,101 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2276,
+    "prices": [
+     {
+      "k": "over",
+      "n": 28,
+      "pct": 1.12
+     },
+     {
+      "k": "top",
+      "n": 2210,
+      "pct": 96.63
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 20,
+      "pct": 1.15
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 17,
+      "pct": 1.11
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 10630000,
+      "pct": 0.6271
+     },
+     {
+      "after": "3개월",
+      "qty": 1197000,
+      "pct": 0.0706
+     },
+     {
+      "after": "15일",
+      "qty": 2889000,
+      "pct": 0.1704
+     },
+     {
+      "after": "없음",
+      "qty": 1680401000,
+      "pct": 99.1319
+     }
+    ],
+    "listed": 9056463,
+    "value": 21960,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 1.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 6.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 9.1,
+      "est": false
+     }
+    ],
+    "peers": [
+     "세진중공업",
+     "현대힘스",
+     "한라IMS",
+     "HD현대마린솔루션",
+     "에스엔시스"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 565000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239"
+   },
    "lock": {
     "total": 9056463,
     "unlocks": [
@@ -1206,13 +4675,59 @@
    },
    "check": {
     "rate": 1000.07,
-    "lockPct": 0.87,
+    "lockPct": 0.8681,
     "floatPct": 31.7,
     "floatQty": 2870800,
     "asOf": "2026-10-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239"
    },
-   "seen": "6-20261027000139"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1695000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 565000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 684.73,
+    "count": 174010,
+    "equalAvg": 1.62,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 227391,
+      "pct": 13.42
+     },
+     {
+      "after": "3개월",
+      "qty": 179855,
+      "pct": 10.61
+     },
+     {
+      "after": "15일",
+      "qty": 222850,
+      "pct": 13.15
+     },
+     {
+      "after": "없음",
+      "qty": 1064904,
+      "pct": 62.83
+     }
+    ],
+    "floatQty": 2240704,
+    "floatPct": 24.74,
+    "holdQty": 610800,
+    "holdPct": 6.74,
+    "holdBase": "listed",
+    "asOf": "2026-10-27",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000139"
+   },
+   "seen": "7-20261027000139"
   },
   {
    "id": "d20260917000220",
@@ -1230,7 +4745,51 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000373",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261029000155"
+   "demand": {
+    "brokerQty": [
+     {
+      "broker": "iM",
+      "qty": 1250000
+     }
+    ],
+    "asOf": "2026-10-22",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000373"
+   },
+   "check": {
+    "rate": 1266.52,
+    "lockPct": null,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-10-22",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000373"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 3750000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1250000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1112.73,
+    "count": 46581,
+    "equalAvg": 13.42,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 3750000,
+      "pct": 100.0
+     }
+    ],
+    "asOf": "2026-10-29",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000155"
+   },
+   "seen": "7-20261029000155"
   },
   {
    "id": "d20260908000417",
@@ -1248,6 +4807,79 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 814,
+    "prices": [
+     {
+      "k": "over",
+      "n": 7,
+      "pct": 0.35
+     },
+     {
+      "k": "top",
+      "n": 74,
+      "pct": 19.68
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.08
+     },
+     {
+      "k": "low",
+      "n": 285,
+      "pct": 30.82
+     },
+     {
+      "k": "under",
+      "n": 444,
+      "pct": 48.37
+     },
+     {
+      "k": "none",
+      "n": 2,
+      "pct": 0.7
+     }
+    ],
+    "listed": 11965617,
+    "value": 26547,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -61.3,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -38.5,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -10.0,
+      "est": false
+     }
+    ],
+    "peers": [
+     "M3 Inc",
+     "Doximity Inc",
+     "Galenica AG",
+     "한미사이언스"
+    ],
+    "special": "이익미실현",
+    "putback": true,
+    "putbackMonths": 3,
+    "brokerQty": [
+     {
+      "broker": "미래",
+      "qty": 445000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396"
+   },
    "lock": {
     "total": 11965617,
     "unlocks": [
@@ -1291,7 +4923,43 @@
     "asOf": "2026-10-30",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396"
    },
-   "seen": "6-20261105000006"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1335000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 445000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 19.27,
+    "count": 52856,
+    "equalAvg": 4.21,
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 5360,
+      "pct": 0.4
+     },
+     {
+      "after": "없음",
+      "qty": 1329640,
+      "pct": 99.6
+     }
+    ],
+    "floatQty": 3624356,
+    "floatPct": 30.29,
+    "holdQty": 1849716,
+    "holdPct": 15.46,
+    "holdBase": "listed",
+    "asOf": "2026-11-05",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000006"
+   },
+   "seen": "7-20261105000006"
   },
   {
    "id": "d20261001000579",
@@ -1309,6 +4977,103 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2236,
+    "prices": [
+     {
+      "k": "over",
+      "n": 28,
+      "pct": 1.16
+     },
+     {
+      "k": "top",
+      "n": 2165,
+      "pct": 96.16
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.16
+     },
+     {
+      "k": "low",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 40,
+      "pct": 2.52
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 14459500,
+      "pct": 1.1295
+     },
+     {
+      "after": "3개월",
+      "qty": 30407300,
+      "pct": 2.3752
+     },
+     {
+      "after": "1개월",
+      "qty": 28818000,
+      "pct": 2.251
+     },
+     {
+      "after": "15일",
+      "qty": 138900200,
+      "pct": 10.8498
+     },
+     {
+      "after": "없음",
+      "qty": 1067624493,
+      "pct": 83.3945
+     }
+    ],
+    "listed": 9271015,
+    "value": 32783,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 0.2,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -9.4,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 3.7,
+      "est": false
+     }
+    ],
+    "peers": [
+     "티씨케이",
+     "하나머티리얼즈",
+     "한솔아이원스"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "삼성",
+      "qty": 507500,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113"
+   },
    "lock": {
     "total": 9271015,
     "unlocks": [
@@ -1357,7 +5122,58 @@
     "asOf": "2026-10-30",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113"
    },
-   "seen": "6-20261105000056"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1522500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 507500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1219.37,
+    "count": 238550,
+    "equalAvg": 1.06,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 153928,
+      "pct": 10.11
+     },
+     {
+      "after": "3개월",
+      "qty": 269386,
+      "pct": 17.69
+     },
+     {
+      "after": "1개월",
+      "qty": 208446,
+      "pct": 13.69
+     },
+     {
+      "after": "15일",
+      "qty": 478593,
+      "pct": 31.43
+     },
+     {
+      "after": "없음",
+      "qty": 412147,
+      "pct": 27.07
+     }
+    ],
+    "floatQty": 1623848,
+    "floatPct": 17.52,
+    "holdQty": 704201,
+    "holdPct": 7.6,
+    "holdBase": "listed",
+    "asOf": "2026-11-05",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000056"
+   },
+   "seen": "7-20261105000056"
   },
   {
    "id": "d20260928000260",
@@ -1375,6 +5191,100 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 506,
+    "prices": [
+     {
+      "k": "over",
+      "n": 6,
+      "pct": 0.55
+     },
+     {
+      "k": "top",
+      "n": 90,
+      "pct": 43.52
+     },
+     {
+      "k": "mid",
+      "n": 3,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 119,
+      "pct": 7.78
+     },
+     {
+      "k": "under",
+      "n": 288,
+      "pct": 48.15
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 7000,
+      "pct": 0.0028
+     },
+     {
+      "after": "15일",
+      "qty": 155000,
+      "pct": 0.0621
+     },
+     {
+      "after": "없음",
+      "qty": 249527000,
+      "pct": 99.9351
+     }
+    ],
+    "listed": 45845239,
+    "value": 17729,
+    "margins": [
+     {
+      "year": 2024,
+      "pct": -64.5,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -1033.5,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -377.9,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -403.4,
+      "est": true
+     }
+    ],
+    "peers": [
+     "유한양행",
+     "한미약품",
+     "종근당",
+     "HK이노엔"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 1250000,
+      "min": 10
+     }
+    ],
+    "minQty": 10,
+    "asOf": "2026-10-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467"
+   },
    "lock": {
     "total": 45845239,
     "unlocks": [
@@ -1412,13 +5322,54 @@
    },
    "check": {
     "rate": 66.58,
-    "lockPct": 0.06,
+    "lockPct": 0.0649,
     "floatPct": 36.97,
     "floatQty": 16947525,
     "asOf": "2026-10-30",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467"
    },
-   "seen": "6-20261106000215"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 3750000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1250000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 13.26,
+    "count": 56990,
+    "equalAvg": 8.87,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 7000,
+      "pct": 0.19
+     },
+     {
+      "after": "15일",
+      "qty": 155000,
+      "pct": 4.13
+     },
+     {
+      "after": "없음",
+      "qty": 3588000,
+      "pct": 95.68
+     }
+    ],
+    "floatQty": 16785525,
+    "floatPct": 36.61,
+    "holdQty": 11947525,
+    "holdPct": 26.06,
+    "holdBase": "listed",
+    "asOf": "2026-11-06",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000215"
+   },
+   "seen": "7-20261106000215"
   },
   {
    "id": "d20261008000649",
@@ -1436,15 +5387,207 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312",
    "updated": "2026-12-23",
    "notes": [],
-   "check": {
-    "rate": 1163.35,
-    "lockPct": 7.21,
-    "floatPct": null,
-    "floatQty": null,
+   "demand": {
+    "count": 2376,
+    "prices": [
+     {
+      "k": "over",
+      "n": 25,
+      "pct": 1.03
+     },
+     {
+      "k": "top",
+      "n": 2346,
+      "pct": 98.76
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 1,
+      "pct": 0.02
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 4,
+      "pct": 0.19
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 16851000,
+      "pct": 0.8546
+     },
+     {
+      "after": "3개월",
+      "qty": 11131000,
+      "pct": 0.5645
+     },
+     {
+      "after": "1개월",
+      "qty": 7513000,
+      "pct": 0.381
+     },
+     {
+      "after": "15일",
+      "qty": 106630000,
+      "pct": 5.408
+     },
+     {
+      "after": "없음",
+      "qty": 1829566000,
+      "pct": 92.7917
+     }
+    ],
+    "listed": 14482531,
+    "value": 15254,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -27.2,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -21.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 5.2,
+      "est": false
+     }
+    ],
+    "peers": [
+     "한솔아이원스",
+     "원익QnC",
+     "코미코",
+     "하나머티리얼즈"
+    ],
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 575000
+     }
+    ],
     "asOf": "2026-11-03",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312"
    },
-   "seen": "6-20261109000183"
+   "lock": {
+    "total": 14482531,
+    "unlocks": [
+     {
+      "months": 1,
+      "qty": 1782853,
+      "pct": 12.31
+     },
+     {
+      "months": 2,
+      "qty": 686861,
+      "pct": 4.74
+     },
+     {
+      "months": 3,
+      "qty": 139640,
+      "pct": 0.96
+     },
+     {
+      "months": 6,
+      "qty": 186039,
+      "pct": 1.28
+     },
+     {
+      "months": 12,
+      "qty": 30160,
+      "pct": 0.21
+     },
+     {
+      "months": 18,
+      "qty": 140000,
+      "pct": 0.97
+     },
+     {
+      "months": 30,
+      "qty": 6398051,
+      "pct": 44.18
+     }
+    ]
+   },
+   "check": {
+    "rate": 1163.35,
+    "lockPct": 7.21,
+    "floatPct": 34.81,
+    "floatQty": 5041041,
+    "asOf": "2026-11-03",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 30160,
+      "pct": 1.31
+     },
+     {
+      "who": "기관",
+      "qty": 1694840,
+      "pct": 73.69
+     },
+     {
+      "who": "일반",
+      "qty": 575000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1342.66,
+    "count": 215502,
+    "equalAvg": 1.33,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 127290,
+      "pct": 7.51
+     },
+     {
+      "after": "3개월",
+      "qty": 49399,
+      "pct": 2.91
+     },
+     {
+      "after": "1개월",
+      "qty": 27351,
+      "pct": 1.61
+     },
+     {
+      "after": "15일",
+      "qty": 789085,
+      "pct": 46.56
+     },
+     {
+      "after": "없음",
+      "qty": 701715,
+      "pct": 41.4
+     }
+    ],
+    "floatQty": 4047916,
+    "floatPct": 27.95,
+    "holdQty": 2771201,
+    "holdPct": 19.13,
+    "holdBase": "listed",
+    "asOf": "2026-11-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000183"
+   },
+   "seen": "7-20261109000183"
   },
   {
    "id": "d20260929000347",
@@ -1462,6 +5605,113 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2317,
+    "prices": [
+     {
+      "k": "over",
+      "n": 34,
+      "pct": 0.93
+     },
+     {
+      "k": "top",
+      "n": 2267,
+      "pct": 98.21
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "under",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 14,
+      "pct": 0.86
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 10691000,
+      "pct": 0.5657
+     },
+     {
+      "after": "3개월",
+      "qty": 2570000,
+      "pct": 0.136
+     },
+     {
+      "after": "1개월",
+      "qty": 5176000,
+      "pct": 0.2739
+     },
+     {
+      "after": "15일",
+      "qty": 87759000,
+      "pct": 4.6437
+     },
+     {
+      "after": "없음",
+      "qty": 1783646000,
+      "pct": 94.3807
+     }
+    ],
+    "listed": 9566000,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 25.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 10.0,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 11.3,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 13.9,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 23.1,
+      "est": true
+     }
+    ],
+    "peers": [
+     "LIG디펜스앤에어로스페이스",
+     "파이버프로",
+     "그린광학"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 550000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-10-29",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504"
+   },
    "lock": {
     "total": 9566000,
     "unlocks": [
@@ -1505,7 +5755,63 @@
     "asOf": "2026-10-29",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504"
    },
-   "seen": "6-20261110000258"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 77510,
+      "pct": 3.52
+     },
+     {
+      "who": "기관",
+      "qty": 1572490,
+      "pct": 71.48
+     },
+     {
+      "who": "일반",
+      "qty": 550000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1343.32,
+    "count": 244228,
+    "equalAvg": 1.13,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 328067,
+      "pct": 20.86
+     },
+     {
+      "after": "3개월",
+      "qty": 37016,
+      "pct": 2.35
+     },
+     {
+      "after": "1개월",
+      "qty": 276024,
+      "pct": 17.55
+     },
+     {
+      "after": "15일",
+      "qty": 597678,
+      "pct": 38.01
+     },
+     {
+      "after": "없음",
+      "qty": 333705,
+      "pct": 21.22
+     }
+    ],
+    "floatQty": 934105,
+    "floatPct": 9.76,
+    "holdQty": 50400,
+    "holdPct": 0.53,
+    "holdBase": "listed",
+    "asOf": "2026-11-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000258"
+   },
+   "seen": "7-20261110000258"
   },
   {
    "id": "d20260921000209",
@@ -1523,6 +5829,114 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2227,
+    "prices": [
+     {
+      "k": "over",
+      "n": 25,
+      "pct": 0.97
+     },
+     {
+      "k": "top",
+      "n": 2164,
+      "pct": 98.24
+     },
+     {
+      "k": "mid",
+      "n": 3,
+      "pct": 0.16
+     },
+     {
+      "k": "low",
+      "n": 5,
+      "pct": 0.05
+     },
+     {
+      "k": "under",
+      "n": 26,
+      "pct": 0.35
+     },
+     {
+      "k": "none",
+      "n": 4,
+      "pct": 0.23
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 4128000,
+      "pct": 0.2631
+     },
+     {
+      "after": "3개월",
+      "qty": 222000,
+      "pct": 0.0141
+     },
+     {
+      "after": "1개월",
+      "qty": 99000,
+      "pct": 0.0063
+     },
+     {
+      "after": "15일",
+      "qty": 13218000,
+      "pct": 0.8424
+     },
+     {
+      "after": "없음",
+      "qty": 1551472000,
+      "pct": 98.8741
+     }
+    ],
+    "listed": 12065688,
+    "value": 23076,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 1.3,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 8.1,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -146.1,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 1.1,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 10.8,
+      "est": true
+     }
+    ],
+    "peers": [
+     "고영",
+     "큐렉소",
+     "씨피시스템",
+     "아진엑스텍",
+     "라온로보틱스"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 600000
+     }
+    ],
+    "asOf": "2026-11-04",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314"
+   },
    "lock": {
     "total": 12065688,
     "unlocks": [
@@ -1571,7 +5985,58 @@
     "asOf": "2026-11-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314"
    },
-   "seen": "6-20261111000281"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1800000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 600000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 834.73,
+    "count": 178689,
+    "equalAvg": 1.68,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 31387,
+      "pct": 1.74
+     },
+     {
+      "after": "3개월",
+      "qty": 16918,
+      "pct": 0.94
+     },
+     {
+      "after": "1개월",
+      "qty": 3008,
+      "pct": 0.17
+     },
+     {
+      "after": "15일",
+      "qty": 269294,
+      "pct": 14.96
+     },
+     {
+      "after": "없음",
+      "qty": 1479393,
+      "pct": 82.19
+     }
+    ],
+    "floatQty": 3897753,
+    "floatPct": 32.3,
+    "holdQty": 1818360,
+    "holdPct": 15.07,
+    "holdBase": "listed",
+    "asOf": "2026-11-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000281"
+   },
+   "seen": "7-20261111000281"
   },
   {
    "id": "d20260921000405",
@@ -1589,6 +6054,101 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 2152,
+    "prices": [
+     {
+      "k": "over",
+      "n": 21,
+      "pct": 0.86
+     },
+     {
+      "k": "top",
+      "n": 2109,
+      "pct": 98.13
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.09
+     },
+     {
+      "k": "low",
+      "n": 4,
+      "pct": 0.01
+     },
+     {
+      "k": "under",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 17,
+      "pct": 0.91
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 27605000,
+      "pct": 0.7956
+     },
+     {
+      "after": "3개월",
+      "qty": 376000,
+      "pct": 0.0108
+     },
+     {
+      "after": "1개월",
+      "qty": 5825000,
+      "pct": 0.1679
+     },
+     {
+      "after": "15일",
+      "qty": 110595000,
+      "pct": 3.1876
+     },
+     {
+      "after": "없음",
+      "qty": 3325160000,
+      "pct": 95.8381
+     }
+    ],
+    "listed": 17729964,
+    "value": 6950,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 1.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 3.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 7.3,
+      "est": false
+     }
+    ],
+    "peers": [
+     "한화에어로스페이스",
+     "신화프리텍"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "IBK",
+      "qty": 1100000
+     }
+    ],
+    "asOf": "2026-11-09",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163"
+   },
    "lock": {
     "total": 17729964,
     "unlocks": [
@@ -1621,13 +6181,63 @@
    },
    "check": {
     "rate": 1051.38,
-    "lockPct": null,
+    "lockPct": 4.16,
     "floatPct": 30.83,
     "floatQty": 5465381,
     "asOf": "2026-11-09",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163"
    },
-   "seen": "6-20261113000458"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 3300000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1100000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1851.14,
+    "count": 129620,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 597478,
+      "pct": 18.11
+     },
+     {
+      "after": "3개월",
+      "qty": 15824,
+      "pct": 0.48
+     },
+     {
+      "after": "1개월",
+      "qty": 91275,
+      "pct": 2.77
+     },
+     {
+      "after": "15일",
+      "qty": 1694200,
+      "pct": 51.34
+     },
+     {
+      "after": "없음",
+      "qty": 901223,
+      "pct": 27.31
+     }
+    ],
+    "floatQty": 3066604,
+    "floatPct": 17.3,
+    "holdQty": 1065381,
+    "holdPct": 6.01,
+    "holdBase": "listed",
+    "asOf": "2026-11-13",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000458"
+   },
+   "seen": "7-20261113000458"
   },
   {
    "id": "d20260828001853",
@@ -1645,6 +6255,95 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 925,
+    "prices": [
+     {
+      "k": "over",
+      "n": 4,
+      "pct": 0.0
+     },
+     {
+      "k": "top",
+      "n": 57,
+      "pct": 11.37
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.53
+     },
+     {
+      "k": "low",
+      "n": 113,
+      "pct": 9.94
+     },
+     {
+      "k": "under",
+      "n": 743,
+      "pct": 76.34
+     },
+     {
+      "k": "none",
+      "n": 7,
+      "pct": 1.81
+     }
+    ],
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 280648000,
+      "pct": 100.0
+     }
+    ],
+    "listed": 14342238,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -859.2,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -4557.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -139.4,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 1258.2,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -109.0,
+      "est": true
+     }
+    ],
+    "peers": [
+     "나노엔텍",
+     "프로티아",
+     "METTLER-TOLEDO INTERNATIONAL",
+     "ILLUMINA INC",
+     "SARTORIUS AG"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "하나",
+      "qty": 500000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-11-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253"
+   },
    "lock": {
     "total": 14342238,
     "unlocks": [
@@ -1682,13 +6381,44 @@
    },
    "check": {
     "rate": 187.1,
-    "lockPct": null,
+    "lockPct": 0.0,
     "floatPct": 34.01,
     "floatQty": 4878263,
     "asOf": "2026-11-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253"
    },
-   "seen": "6-20261117000038"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1500000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 500000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 172.92,
+    "count": 37635,
+    "equalAvg": 6.64,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 1500000,
+      "pct": 100.0
+     }
+    ],
+    "floatQty": 4878263,
+    "floatPct": 34.01,
+    "holdQty": 2878263,
+    "holdPct": 20.07,
+    "holdBase": "listed",
+    "asOf": "2026-11-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000038"
+   },
+   "seen": "7-20261117000038"
   },
   {
    "id": "d20261016000412",
@@ -1706,7 +6436,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000363",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261111000246"
+   "seen": "7-20261111000246"
   },
   {
    "id": "d20261016000426",
@@ -1724,7 +6454,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000145",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261111000314"
+   "seen": "7-20261111000314"
   },
   {
    "id": "d20260909000378",
@@ -1742,6 +6472,109 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 715,
+    "prices": [
+     {
+      "k": "over",
+      "n": 2,
+      "pct": 0.57
+     },
+     {
+      "k": "top",
+      "n": 79,
+      "pct": 17.01
+     },
+     {
+      "k": "mid",
+      "n": 15,
+      "pct": 1.6
+     },
+     {
+      "k": "low",
+      "n": 173,
+      "pct": 21.01
+     },
+     {
+      "k": "under",
+      "n": 432,
+      "pct": 56.17
+     },
+     {
+      "k": "none",
+      "n": 14,
+      "pct": 3.65
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 587000,
+      "pct": 0.5642
+     },
+     {
+      "after": "15일",
+      "qty": 10000,
+      "pct": 0.0096
+     },
+     {
+      "after": "없음",
+      "qty": 103452000,
+      "pct": 99.4262
+     }
+    ],
+    "listed": 5896910,
+    "value": 31286,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -97.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -79.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -59.9,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -15.3,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 33.2,
+      "est": true
+     }
+    ],
+    "peers": [
+     "알에프에이치아이씨",
+     "쏠리드",
+     "인텔리안테크놀로지스",
+     "와이어블"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "유진",
+      "qty": 160000,
+      "min": 10
+     },
+     {
+      "broker": "신영",
+      "qty": 40000,
+      "min": 50
+     }
+    ],
+    "asOf": "2026-11-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109"
+   },
    "lock": {
     "total": 5896910,
     "unlocks": [
@@ -1789,13 +6622,59 @@
    },
    "check": {
     "rate": null,
-    "lockPct": null,
+    "lockPct": 0.5738,
     "floatPct": 36.76,
     "floatQty": 2167869,
     "asOf": "2026-11-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109"
    },
-   "seen": "6-20261123000249"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 600000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 88553,
+      "pct": 11.07
+     },
+     {
+      "who": "인수회사",
+      "qty": 111447,
+      "pct": 13.93
+     }
+    ],
+    "rate": 0.89,
+    "count": 3160,
+    "equalAvg": 20.14,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 235434,
+      "pct": 39.24
+     },
+     {
+      "after": "15일",
+      "qty": 10,
+      "pct": 0.0
+     },
+     {
+      "after": "없음",
+      "qty": 364556,
+      "pct": 60.76
+     }
+    ],
+    "floatQty": 1932425,
+    "floatPct": 32.77,
+    "holdQty": 1367869,
+    "holdPct": 23.2,
+    "holdBase": "listed",
+    "asOf": "2026-11-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000249"
+   },
+   "seen": "7-20261123000249"
   },
   {
    "id": "d20261019000368",
@@ -1813,7 +6692,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000099",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261117000119"
+   "seen": "7-20261117000119"
   },
   {
    "id": "d20261012000445",
@@ -1831,7 +6710,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000327",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261120000119"
+   "seen": "7-20261120000119"
   },
   {
    "id": "d20261002000390",
@@ -1849,7 +6728,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000388",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261123000066"
+   "seen": "7-20261123000066"
   },
   {
    "id": "d20261028000471",
@@ -1867,7 +6746,71 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000371",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261127001899"
+   "demand": {
+    "count": 1983,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 9374000,
+      "pct": 0.1567
+     },
+     {
+      "after": "없음",
+      "qty": 5970928000,
+      "pct": 99.8433
+     }
+    ],
+    "brokerQty": [
+     {
+      "broker": "신영",
+      "qty": 1562500,
+      "min": 50
+     }
+    ],
+    "minQty": 50,
+    "asOf": "2026-11-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000371"
+   },
+   "check": {
+    "rate": 1275.8,
+    "lockPct": 0.1567,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-11-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000371"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 4687500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1562500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 253.25,
+    "count": 40962,
+    "equalAvg": 19.07,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 634461,
+      "pct": 13.54
+     },
+     {
+      "after": "없음",
+      "qty": 4053039,
+      "pct": 86.46
+     }
+    ],
+    "asOf": "2026-11-27",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001899"
+   },
+   "seen": "7-20261127001899"
   },
   {
    "id": "d20261020000375",
@@ -1885,7 +6828,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000106",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261126000470"
+   "seen": "7-20261126000470"
   },
   {
    "id": "d20261008000660",
@@ -1903,6 +6846,109 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1920,
+    "prices": [
+     {
+      "k": "over",
+      "n": 11,
+      "pct": 0.55
+     },
+     {
+      "k": "top",
+      "n": 1878,
+      "pct": 98.71
+     },
+     {
+      "k": "mid",
+      "n": 2,
+      "pct": 0.02
+     },
+     {
+      "k": "low",
+      "n": 21,
+      "pct": 0.62
+     },
+     {
+      "k": "under",
+      "n": 7,
+      "pct": 0.0
+     },
+     {
+      "k": "none",
+      "n": 1,
+      "pct": 0.11
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 6610000,
+      "pct": 0.5628
+     },
+     {
+      "after": "3개월",
+      "qty": 1589000,
+      "pct": 0.1353
+     },
+     {
+      "after": "1개월",
+      "qty": 273000,
+      "pct": 0.0232
+     },
+     {
+      "after": "15일",
+      "qty": 12470000,
+      "pct": 1.0618
+     },
+     {
+      "after": "없음",
+      "qty": 1153493000,
+      "pct": 98.2168
+     }
+    ],
+    "listed": 10598414,
+    "value": 21661,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 13.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -0.4,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -22.7,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 16.7,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 21.0,
+      "est": true
+     }
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "신영",
+      "qty": 425000,
+      "min": 50
+     }
+    ],
+    "minQty": 50,
+    "asOf": "2026-11-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191"
+   },
    "lock": {
     "total": 10598414,
     "unlocks": [
@@ -1941,7 +6987,63 @@
     "asOf": "2026-11-30",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191"
    },
-   "seen": "6-20261204000207"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 8781,
+      "pct": 0.52
+     },
+     {
+      "who": "기관",
+      "qty": 1266219,
+      "pct": 74.48
+     },
+     {
+      "who": "일반",
+      "qty": 425000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 523.63,
+    "count": 76590,
+    "equalAvg": 2.77,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 246970,
+      "pct": 19.5
+     },
+     {
+      "after": "3개월",
+      "qty": 252881,
+      "pct": 19.97
+     },
+     {
+      "after": "1개월",
+      "qty": 53687,
+      "pct": 4.24
+     },
+     {
+      "after": "15일",
+      "qty": 364904,
+      "pct": 28.82
+     },
+     {
+      "after": "없음",
+      "qty": 347777,
+      "pct": 27.47
+     }
+    ],
+    "floatQty": 3111664,
+    "floatPct": 29.36,
+    "holdQty": 2338887,
+    "holdPct": 22.07,
+    "holdBase": "listed",
+    "asOf": "2026-12-04",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000207"
+   },
+   "seen": "7-20261204000207"
   },
   {
    "id": "d20261026000285",
@@ -1959,7 +7061,59 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001296",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261207000343"
+   "demand": {
+    "count": 1930,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 5606920000,
+      "pct": 100.0
+     }
+    ],
+    "brokerQty": [
+     {
+      "broker": "우리투자",
+      "qty": 1625000
+     }
+    ],
+    "asOf": "2026-11-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001296"
+   },
+   "check": {
+    "rate": 1150.14,
+    "lockPct": 0.0,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-11-30",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001296"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 4875000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 1625000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 145.33,
+    "count": 19387,
+    "equalAvg": 41.91,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 4875000,
+      "pct": 100.0
+     }
+    ],
+    "asOf": "2026-12-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000343"
+   },
+   "seen": "7-20261207000343"
   },
   {
    "id": "d20261021000153",
@@ -1977,7 +7131,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000160",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261204000043"
+   "seen": "7-20261204000043"
   },
   {
    "id": "d20261110000330",
@@ -1995,7 +7149,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000378",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261207000029"
+   "seen": "7-20261207000029"
   },
   {
    "id": "d20260915000390",
@@ -2013,6 +7167,102 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 317,
+    "prices": [
+     {
+      "k": "over",
+      "n": 3,
+      "pct": 0.01
+     },
+     {
+      "k": "top",
+      "n": 46,
+      "pct": 26.67
+     },
+     {
+      "k": "mid",
+      "n": 4,
+      "pct": 0.16
+     },
+     {
+      "k": "low",
+      "n": 44,
+      "pct": 8.33
+     },
+     {
+      "k": "under",
+      "n": 220,
+      "pct": 64.83
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 2000,
+      "pct": 0.0042
+     },
+     {
+      "after": "15일",
+      "qty": 3000,
+      "pct": 0.0063
+     },
+     {
+      "after": "없음",
+      "qty": 47350000,
+      "pct": 99.9894
+     }
+    ],
+    "listed": 8401071,
+    "value": 18867,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -45.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -129.5,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -37.7,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -65.3,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -4.7,
+      "est": true
+     }
+    ],
+    "peers": [
+     "비아이매트릭스",
+     "슈어소프트테크",
+     "와이즈넛"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "대신",
+      "qty": 212500
+     }
+    ],
+    "asOf": "2026-12-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291"
+   },
    "lock": {
     "total": 8401071,
     "unlocks": [
@@ -2055,13 +7305,49 @@
    },
    "check": {
     "rate": 74.28,
-    "lockPct": 0.01,
+    "lockPct": 0.0106,
     "floatPct": 37.77,
     "floatQty": 3172710,
     "asOf": "2026-12-08",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291"
    },
-   "seen": "6-20261214000447"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 637500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 212500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 5.22,
+    "count": 7948,
+    "equalAvg": 13.37,
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 3000,
+      "pct": 0.47
+     },
+     {
+      "after": "없음",
+      "qty": 634500,
+      "pct": 99.53
+     }
+    ],
+    "floatQty": 3169710,
+    "floatPct": 37.73,
+    "holdQty": 2322710,
+    "holdPct": 27.65,
+    "holdBase": "listed",
+    "asOf": "2026-12-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000447"
+   },
+   "seen": "7-20261214000447"
   },
   {
    "id": "d20261022000478",
@@ -2079,6 +7365,108 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 386,
+    "prices": [
+     {
+      "k": "over",
+      "n": 4,
+      "pct": 0.02
+     },
+     {
+      "k": "top",
+      "n": 52,
+      "pct": 26.38
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 72,
+      "pct": 16.43
+     },
+     {
+      "k": "under",
+      "n": 258,
+      "pct": 57.17
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 122000,
+      "pct": 0.0809
+     },
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.0007
+     },
+     {
+      "after": "없음",
+      "qty": 150729500,
+      "pct": 99.9185
+     }
+    ],
+    "listed": 14004955,
+    "value": 16339,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -53.5,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -83.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -234.5,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -66.5,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": -4.8,
+      "est": true
+     }
+    ],
+    "peers": [
+     "엠아이큐브솔루션",
+     "슈어소프트테크",
+     "와이즈넛"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 540000,
+      "min": 20
+     },
+     {
+      "broker": "BNK",
+      "qty": 60000,
+      "min": 50
+     }
+    ],
+    "asOf": "2026-12-08",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137"
+   },
    "lock": {
     "total": 14004955,
     "unlocks": [
@@ -2116,13 +7504,59 @@
    },
    "check": {
     "rate": 83.81,
-    "lockPct": 0.08,
+    "lockPct": 0.0815,
     "floatPct": 34.81,
     "floatQty": 4874628,
     "asOf": "2026-12-08",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137"
    },
-   "seen": "6-20261214000462"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1800000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 498752,
+      "pct": 20.78
+     },
+     {
+      "who": "인수회사",
+      "qty": 101248,
+      "pct": 4.22
+     }
+    ],
+    "rate": 1.61,
+    "count": 8102,
+    "equalAvg": 22.77,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 122000,
+      "pct": 6.78
+     },
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.06
+     },
+     {
+      "after": "없음",
+      "qty": 1677000,
+      "pct": 93.17
+     }
+    ],
+    "floatQty": 4751628,
+    "floatPct": 33.93,
+    "holdQty": 2474628,
+    "holdPct": 17.67,
+    "holdBase": "listed",
+    "asOf": "2026-12-14",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000462"
+   },
+   "seen": "7-20261214000462"
   },
   {
    "id": "d20261028000434",
@@ -2140,6 +7574,108 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 817,
+    "prices": [
+     {
+      "k": "over",
+      "n": 2,
+      "pct": 0.0
+     },
+     {
+      "k": "top",
+      "n": 77,
+      "pct": 13.15
+     },
+     {
+      "k": "mid",
+      "n": 1,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 115,
+      "pct": 14.39
+     },
+     {
+      "k": "under",
+      "n": 621,
+      "pct": 71.95
+     },
+     {
+      "k": "none",
+      "n": 1,
+      "pct": 0.51
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 3496000,
+      "pct": 1.0739
+     },
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.0003
+     },
+     {
+      "after": "15일",
+      "qty": 2529000,
+      "pct": 0.7769
+     },
+     {
+      "after": "없음",
+      "qty": 319510500,
+      "pct": 98.1489
+     }
+    ],
+    "listed": 14373425,
+    "value": 13742,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -14.3,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -35.8,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 19.6,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -7.1,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 13.1,
+      "est": true
+     }
+    ],
+    "peers": [
+     "코세스",
+     "지투파워"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "한국",
+      "qty": 500000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-12-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521"
+   },
    "lock": {
     "total": 14373425,
     "unlocks": [
@@ -2188,7 +7724,53 @@
     "asOf": "2026-12-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521"
    },
-   "seen": "6-20261216000247"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1500000,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 500000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 41.38,
+    "count": 31646,
+    "equalAvg": 7.9,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 228359,
+      "pct": 15.22
+     },
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.07
+     },
+     {
+      "after": "15일",
+      "qty": 414610,
+      "pct": 27.64
+     },
+     {
+      "after": "없음",
+      "qty": 856031,
+      "pct": 57.07
+     }
+    ],
+    "floatQty": 4997671,
+    "floatPct": 34.77,
+    "holdQty": 3641640,
+    "holdPct": 25.34,
+    "holdBase": "listed",
+    "asOf": "2026-12-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000247"
+   },
+   "seen": "7-20261216000247"
   },
   {
    "id": "d20261007000505",
@@ -2206,6 +7788,94 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 431,
+    "prices": [
+     {
+      "k": "over",
+      "n": 3,
+      "pct": 0.0
+     },
+     {
+      "k": "top",
+      "n": 31,
+      "pct": 4.73
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 53,
+      "pct": 9.37
+     },
+     {
+      "k": "under",
+      "n": 344,
+      "pct": 85.89
+     },
+     {
+      "k": "none",
+      "n": 0,
+      "pct": 0.0
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.0013
+     },
+     {
+      "after": "15일",
+      "qty": 1000,
+      "pct": 0.0013
+     },
+     {
+      "after": "없음",
+      "qty": 79927600,
+      "pct": 99.9975
+     }
+    ],
+    "listed": 13896900,
+    "value": 14244,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -47.2,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 11.6,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 9.7,
+      "est": false
+     }
+    ],
+    "peers": [
+     "비아이매트릭스",
+     "와이즈넛",
+     "Brains Technology Inc"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "삼성",
+      "qty": 440000,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-12-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401"
+   },
    "lock": {
     "total": 13896900,
     "unlocks": [
@@ -2238,13 +7908,59 @@
    },
    "check": {
     "rate": 65.52,
-    "lockPct": 0.0,
+    "lockPct": 0.0025,
     "floatPct": 26.81,
     "floatQty": 3726180,
     "asOf": "2026-12-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401"
    },
-   "seen": "6-20261217000319"
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 100000,
+      "pct": 5.68
+     },
+     {
+      "who": "기관",
+      "qty": 1220000,
+      "pct": 69.32
+     },
+     {
+      "who": "일반",
+      "qty": 440000,
+      "pct": 25.0
+     }
+    ],
+    "rate": 123.88,
+    "count": 41756,
+    "equalAvg": 5.27,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 1000,
+      "pct": 0.08
+     },
+     {
+      "after": "15일",
+      "qty": 1000,
+      "pct": 0.08
+     },
+     {
+      "after": "없음",
+      "qty": 1218000,
+      "pct": 99.84
+     }
+    ],
+    "floatQty": 3724180,
+    "floatPct": 26.8,
+    "holdQty": 2066180,
+    "holdPct": 14.87,
+    "holdBase": "listed",
+    "asOf": "2026-12-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000319"
+   },
+   "seen": "7-20261217000319"
   },
   {
    "id": "d20261028000336",
@@ -2262,7 +7978,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000690",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261210000199"
+   "seen": "7-20261210000199"
   },
   {
    "id": "d20261117000221",
@@ -2280,6 +7996,99 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "count": 1962,
+    "prices": [
+     {
+      "k": "over",
+      "n": 24,
+      "pct": 0.86
+     },
+     {
+      "k": "top",
+      "n": 1854,
+      "pct": 95.17
+     },
+     {
+      "k": "mid",
+      "n": 6,
+      "pct": 0.38
+     },
+     {
+      "k": "low",
+      "n": 52,
+      "pct": 2.3
+     },
+     {
+      "k": "under",
+      "n": 10,
+      "pct": 0.17
+     },
+     {
+      "k": "none",
+      "n": 16,
+      "pct": 1.13
+     }
+    ],
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 10814000,
+      "pct": 0.7283
+     },
+     {
+      "after": "3개월",
+      "qty": 2000,
+      "pct": 0.0001
+     },
+     {
+      "after": "15일",
+      "qty": 5082100,
+      "pct": 0.3423
+     },
+     {
+      "after": "없음",
+      "qty": 1468970800,
+      "pct": 98.9293
+     }
+    ],
+    "listed": 7090000,
+    "value": 13648,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 5.8,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 7.0,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 6.6,
+      "est": false
+     }
+    ],
+    "peers": [
+     "삼양식품",
+     "농심",
+     "삼진식품"
+    ],
+    "special": "",
+    "putback": false,
+    "brokerQty": [
+     {
+      "broker": "미래",
+      "qty": 562500,
+      "min": 20
+     }
+    ],
+    "minQty": 20,
+    "asOf": "2026-12-11",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512"
+   },
    "lock": {
     "total": 7090000,
     "unlocks": [
@@ -2308,7 +8117,53 @@
     "asOf": "2026-12-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512"
    },
-   "seen": "6-20261217000189"
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 1687500,
+      "pct": 75.0
+     },
+     {
+      "who": "일반",
+      "qty": 562500,
+      "pct": 25.0
+     }
+    ],
+    "rate": 1795.57,
+    "count": 169781,
+    "equalAvg": 1.66,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 151250,
+      "pct": 8.96
+     },
+     {
+      "after": "3개월",
+      "qty": 1550,
+      "pct": 0.09
+     },
+     {
+      "after": "15일",
+      "qty": 25745,
+      "pct": 1.53
+     },
+     {
+      "after": "없음",
+      "qty": 1508955,
+      "pct": 89.42
+     }
+    ],
+    "floatQty": 2071455,
+    "floatPct": 29.22,
+    "holdQty": 0,
+    "holdPct": 0.0,
+    "holdBase": "listed",
+    "asOf": "2026-12-17",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000189"
+   },
+   "seen": "7-20261217000189"
   },
   {
    "id": "d20261202000422",
@@ -2326,7 +8181,7 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000422",
    "updated": "2026-12-23",
    "notes": [],
-   "seen": "6-20261202000422"
+   "seen": "7-20261202000422"
   },
   {
    "id": "d20261215000498",
@@ -2344,6 +8199,36 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 18488515,
+    "value": 39473,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 6.7,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -47.4,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 13.7,
+      "est": false
+     }
+    ],
+    "peers": [
+     "아모그린텍",
+     "상아프론테크",
+     "나노신소재"
+    ],
+    "special": "",
+    "putback": false,
+    "asOf": "2026-12-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498"
+   },
    "lock": {
     "total": 18488515,
     "unlocks": [
@@ -2382,7 +8267,7 @@
     "asOf": "2026-12-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498"
    },
-   "seen": "6-20261215000498"
+   "seen": "7-20261215000498"
   },
   {
    "id": "d20261112000748",
@@ -2402,6 +8287,35 @@
    "notes": [
     "가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요"
    ],
+   "demand": {
+    "listed": 8321118,
+    "value": 22104,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 15.1,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 8.0,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 7.4,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 7.8,
+      "est": true
+     }
+    ],
+    "putback": false,
+    "asOf": "2026-12-15",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000287"
+   },
    "lock": {
     "total": 8321118,
     "unlocks": [
@@ -2435,7 +8349,7 @@
     "asOf": "2026-12-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000440"
    },
-   "seen": "6-20261215000440"
+   "seen": "7-20261215000440"
   },
   {
    "id": "d20261117000140",
@@ -2453,6 +8367,35 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 24120388,
+    "value": 11800,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 29.6,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 31.2,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": 30.3,
+      "est": false
+     }
+    ],
+    "peers": [
+     "갤럭시아머니트리",
+     "헥토파이낸셜"
+    ],
+    "special": "",
+    "putback": false,
+    "asOf": "2026-12-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229"
+   },
    "lock": {
     "total": 24120388,
     "unlocks": [
@@ -2481,7 +8424,7 @@
     "asOf": "2026-12-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229"
    },
-   "seen": "6-20261221000229"
+   "seen": "7-20261221000229"
   },
   {
    "id": "d20261019000343",
@@ -2499,6 +8442,36 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 30916595,
+    "value": 8186,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -14.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -64.9,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -71.6,
+      "est": false
+     }
+    ],
+    "peers": [
+     "나노신소재",
+     "신흥에스이씨",
+     "성우"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "asOf": "2026-12-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154"
+   },
    "lock": {
     "total": 30916595,
     "unlocks": [
@@ -2537,7 +8510,7 @@
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154"
    },
-   "seen": "6-20261216000154"
+   "seen": "7-20261216000154"
   },
   {
    "id": "d20261223000712",
@@ -2555,6 +8528,27 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 6218586,
+    "value": 83069,
+    "margins": [
+     {
+      "year": 2025,
+      "pct": 17.0,
+      "est": false
+     }
+    ],
+    "peers": [
+     "코스맥스",
+     "한국콜마",
+     "한국화장품제조",
+     "코스메카코리아"
+    ],
+    "special": "",
+    "putback": false,
+    "asOf": "2026-12-23",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712"
+   },
    "lock": {
     "total": 6218586,
     "unlocks": [
@@ -2578,7 +8572,7 @@
     "asOf": "2026-12-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712"
    },
-   "seen": "6-20261223000712"
+   "seen": "7-20261223000712"
   },
   {
    "id": "d20261124000540",
@@ -2596,6 +8590,34 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 32450929,
+    "value": 35005,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 2.9,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 3.7,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -3.1,
+      "est": false
+     }
+    ],
+    "peers": [
+     "두산에너빌리티",
+     "비에이치아이"
+    ],
+    "special": "이익미실현",
+    "asOf": "2026-12-07",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209"
+   },
    "lock": {
     "total": 32450929,
     "unlocks": [
@@ -2629,7 +8651,7 @@
     "asOf": "2026-12-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209"
    },
-   "seen": "6-20261207000209"
+   "seen": "7-20261207000209"
   },
   {
    "id": "d20261120000538",
@@ -2647,6 +8669,47 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 13749097,
+    "value": 20688,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -3.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": -13.8,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -173.7,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 4.3,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 7.0,
+      "est": true
+     }
+    ],
+    "peers": [
+     "미원상사",
+     "한솔케미칼",
+     "후성",
+     "솔브레인"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "asOf": "2026-12-16",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
+   },
    "lock": {
     "total": 13749097,
     "unlocks": [
@@ -2685,7 +8748,7 @@
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
    },
-   "seen": "6-20261216000283"
+   "seen": "7-20261216000283"
   },
   {
    "id": "d20261221000270",
@@ -2703,6 +8766,45 @@
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270",
    "updated": "2026-12-23",
    "notes": [],
+   "demand": {
+    "listed": 16148992,
+    "value": 11556,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": 19.4,
+      "est": false
+     },
+     {
+      "year": 2024,
+      "pct": 8.0,
+      "est": false
+     },
+     {
+      "year": 2025,
+      "pct": -27.4,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": -13.3,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 20.7,
+      "est": true
+     }
+    ],
+    "peers": [
+     "HL만도",
+     "아이쓰리시스템",
+     "RF시스템즈"
+    ],
+    "special": "기술성장기업",
+    "asOf": "2026-12-21",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270"
+   },
    "lock": {
     "total": 16148992,
     "unlocks": [
@@ -2736,7 +8838,7 @@
     "asOf": "2026-12-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270"
    },
-   "seen": "6-20261221000270"
+   "seen": "7-20261221000270"
   }
  ],
  "notIpo": [
