@@ -110,12 +110,14 @@ const Logic = (() => {
       deposit: r.deposit ?? (offer && r.qty ? Math.round(offer * r.qty / 2) : null) };
   }
 
-  /* 지금 청약 중이거나 가장 먼저 시작할 종목들, 그리고 오늘부터 가까운 상장. */
+  /* 다음 일정. 청약은 지금 진행 중인 종목이 먼저다. now: 가장 가까운 날의 종목들, days: 남은 날(0이면 오늘 또는 진행 중), later: 그다음 2종목. */
   function upcoming(stocks, now) {
-    const l = stocks.filter(s => !s.withdrawn && s.subStart && (s.subEnd || s.subStart) >= now).sort((a, b) => a.subStart < b.subStart ? -1 : a.subStart > b.subStart ? 1 : (a.seq || 0) - (b.seq || 0));
-    const live = l.filter(s => s.subStart <= now), subs = live.length ? live : l.filter(s => s.subStart === l[0].subStart);
-    return { subs, days: subs.length && !live.length ? Math.round((parse(subs[0].subStart) - parse(now)) / 864e5) : 0,
-      lists: stocks.filter(s => !s.withdrawn && s.listing && s.listing >= now).sort((a, b) => a.listing < b.listing ? -1 : 1).slice(0, 3) };
+    const pick = (f, end) => {
+      const l = stocks.filter(s => !s.withdrawn && s[f] && end(s) >= now).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0));
+      const live = l.filter(s => s[f] <= now), first = live.length ? live : l.filter(s => s[f] === l[0][f]);
+      return { first, days: first.length && !live.length ? Math.round((parse(first[0][f]) - parse(now)) / 864e5) : 0, later: l.filter(s => !first.includes(s)).slice(0, 2) };
+    };
+    return { sub: pick('subStart', s => s.subEnd || s.subStart), list: pick('listing', s => s.listing) };
   }
 
   /* 가계부에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */

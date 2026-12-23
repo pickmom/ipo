@@ -46,9 +46,11 @@ function calendar() {
   const stocks = S.mine ? S.stocks.filter(s => mineIds.has(s.id)) : S.stocks, sum = L.summary(S.month, stocks);
   const sells = R().flatMap(r => (r.sells || []).map(x => ({ id: r.id, name: r.name, date: x.date, qty: x.qty, price: x.price, owner: r.owner })));
   const wks = L.layout(S.month, stocks, isHol, { only: S.only, sells });
-  /* 다음 청약 */
+  /* 다음 청약 | 다음 상장 */
   const up = L.upcoming(S.stocks, now), when = s => md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '');
-  const next = !S.ok ? '' : `<section class="next"><div><p>${up.subs.length ? `다음 청약, ${up.days ? up.days + '일 뒤' : '지금 청약 중'}` : '다음 청약'}</p>${up.subs.map(s => `<button class="lk big" data-a="stock" data-v="${esc(s.id)}">${esc(s.name)}</button><p>${[when(s), s.price ? won(s.price) + '원 확정' : s.low ? `${won(s.low)}~${won(s.high)}원` : '', esc(L.brokers(s).join(', '))].filter(Boolean).join(' · ')}</p>`).join('') || '<b class="big">아직 등록된 일정이 없어요</b>'}</div>${up.lists.length ? `<ul aria-label="다가오는 상장">${up.lists.map(s => `<li><button class="ev list" data-a="stock" data-v="${esc(s.id)}">${s.listing === now ? '오늘' : md(s.listing)} 상장 ${esc(s.name)}</button></li>`).join('')}</ul>` : ''}</section>`;
+  const cost = s => s.price ? `공모가 ${won(s.price)}원` : s.low ? `희망가 ${won(s.low)}~${won(s.high)}원` : '';
+  const panel = (k, t, o, date, live) => `<section class="${k}"><h2>${t}${o.first.length ? ` <b>${o.days === 1 ? '내일' : o.days ? o.days + '일 뒤' : live}</b>` : ''}</h2>${o.first.map(s => `<button data-a="stock" data-v="${esc(s.id)}"><strong>${esc(s.name)}</strong><span>${date(s)}</span><small>${[cost(s), esc(L.brokers(s).join(', '))].filter(Boolean).join(' · ')}</small></button>`).join('') || '<p>아직 등록된 일정이 없어요.</p>'}${o.later.length ? `<ul>${o.later.map(s => `<li><button data-a="stock" data-v="${esc(s.id)}"><span>${md(k === 'n-sub' ? s.subStart : s.listing)}</span> ${esc(s.name)}</button></li>`).join('')}</ul>` : ''}</section>`;
+  const next = !S.ok ? '' : `<div class="next">${panel('n-sub', '다음 청약', up.sub, when, '지금 청약 중')}${panel('n-list', '다음 상장', up.list, s => md(s.listing), '오늘')}</div>`;
   const tabs = [['sub', '청약'], ['refund', '환불'], ['list', '상장'], ['sell', '내 매도']];
   const bar = `<div class="bar"><button class="btn" data-a="mon" data-v="-1">이전 달</button><button class="btn" data-a="mon" data-v="0">오늘</button><button class="btn" data-a="mon" data-v="1">다음 달</button><span class="sp"></span>${S.editor ? '<button class="btn" data-a="newstock">일정 추가</button>' : ''}</div>
   <div class="bar"><div class="tabs" role="group" aria-label="일정 종류">${tabs.map(([k, t]) => `<button class="btn ${k}" data-a="only" data-v="${k}" aria-pressed="${S.only === k}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label></div>`;
@@ -232,6 +234,9 @@ function table() {
 }
 async function download(filename, text, type) {
   if (Store.local) {
+    /* 아이폰 홈 화면 앱에서는 내려받기 대신 공유 창으로 '파일에 저장'한다. */
+    const file = new File([text], filename, { type });
+    if (APP.ios && APP.on && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('파일을 저장하지 못했어요.'); } return; }
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type }));
     a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); return;
   }
@@ -320,6 +325,35 @@ main.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.
 main.addEventListener('compositionend', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
 main.addEventListener('change', e => { const t = e.target; if (['ly', 'owner', 'broker'].includes(t.id)) { S[t.id] = t.value; render(); } if (t.id === 'mine') { S.mine = t.checked; render(); } if (t.id === 'file' && t.files[0]) { restore(t.files[0]); t.value = ''; } });
 addEventListener('hashchange', () => { render(); location.hash === '#backup' ? $('#backup')?.scrollIntoView() : scrollTo(0, 0); });
+
+/* ---------- 홈 화면 앱 (공개 사이트에서만) ---------- */
+const APP = {
+  on: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
+  ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
+  android: /Android/.test(navigator.userAgent), ask: null, born: Date.now()
+};
+const seen = v => { try { return v ? localStorage.setItem('gongmoju.install', v) : localStorage.getItem('gongmoju.install'); } catch { return '1'; } };
+ACT.install = async () => {
+  if (APP.ask) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
+  const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b> 버튼(네모에 위쪽 화살표)을 눌러요. 안 보이면 <b>···</b> 메뉴 안에 있어요.</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 눌러요. "웹 앱으로 열기"가 보이면 켜 두세요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. Safari에 쓴 기록이 있다면 가계부 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
+  const and = `<section><h2>안드로이드</h2><ol><li><b>Chrome</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Chrome에 붙여 넣어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르고 <b>설치</b>를 눌러요.</li></ol><p class="soft">Chrome에 쓴 기록은 설치한 앱에서도 그대로 보여요.</p></section>`;
+  openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${APP.ios ? ios : APP.android ? and : and + ios}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
+};
+ACT.noinstall = () => { seen('1'); $('#inst').hidden = true; };
+ACT.link = async () => { const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast('주소를 복사했어요.'); } catch { toast(u); } };
+if (Store.local) {
+  $('#getapp').hidden = APP.on; $('#inst').hidden = APP.on || !(APP.ios || APP.android) || !!seen();
+  addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.ask = e; });
+  addEventListener('appinstalled', () => ACT.noinstall());
+  const guide = () => location.hash === '#install' && !APP.on && ACT.install();
+  addEventListener('hashchange', guide); setTimeout(guide);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', e => { if (!('offline' in (e.data || {}))) return; const d = new Date(e.data.offline || NaN); $('#note').hidden = false; $('#note p').textContent = `인터넷에 연결되지 않아 ${isNaN(d) ? '예전에' : md(L.ymd(d)) + '에'} 받아 둔 일정을 보여 드려요. 그 뒤에 바뀐 일정이 있을 수 있어요.`; });
+    navigator.serviceWorker.startMessages(); navigator.serviceWorker.register('sw.js').catch(e => console.error(e));
+  }
+  /* 앱은 며칠씩 켜져 있기 쉬우므로, 30분 넘게 지나 다시 열면 일정을 새로 받는다. */
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - APP.born > 18e5 && navigator.onLine && !dlg.open) location.reload(); });
+}
 
 const typing = () => ['r-tax', 'r-fee'].includes(document.activeElement?.id);
 const upd = o => { Object.assign(S, o); if (!typing()) render(); };

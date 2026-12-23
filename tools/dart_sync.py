@@ -17,6 +17,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://opendart.fss.or.kr/api/'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
@@ -105,6 +106,8 @@ def explain(rcept_no, text):
         for p, n in ((r'희망\s*공모\s*가', 4), (r'상장\s*(?:예정)?\s*일|매매\s*개시', 6), (r'환불', 4), (r'청약\s*기일', 2), (r'상장예비심사', 1), (r'확정\s*공모\s*가', 2)):
             for m in list(re.finditer(p, text))[:n]:
                 f.write(f'[{m[0]}] {text[max(0, m.start() - 80):m.end() + 160]}\n')
+        for m in list(re.finditer(r'유통\s*(?:가능|제한)|의무\s*보유|보호\s*예수', text))[:60:6]:
+            f.write(f'<<{m[0]}>> {text[max(0, m.start() - 200):m.end() + 1500]}\n')
 
 
 def dates(s):
@@ -292,22 +295,30 @@ def main():
 
     since = (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
     new, failed = dict(old), []
-    for corp, cname in sorted(corps.items()):
+
+    def one(item):
+        corp, cname = item
+        got, no = [], []
         try:
             for o in offerings(filings(corp_code=corp, pblntf_ty='C', bgn_de=since, end_de=today.strftime('%Y%m%d'))):
                 rid = o['reg'][0]['rcept_no']
                 if rid in skip:
                     continue
                 s = build(o, corp, old.get('d' + rid))
-                if s:
-                    new[s['id']] = s
-                else:
-                    skip.add(rid)
+                (got if s else no).append(s or rid)
+            return cname, got, no, ''
         except (DartError, KeyError, ValueError, zipfile.BadZipFile) as e:
             if re.search(r'응답 (01[0-2]|020|800|901)', str(e)):
                 raise
-            failed.append(cname)
-            print(f'읽지 못함: {cname}: {e}', file=sys.stderr)
+            return cname, got, no, str(e)
+
+    with ThreadPoolExecutor(6) as pool:
+        for i, (cname, got, no, err) in enumerate(pool.map(one, sorted(corps.items())), 1):
+            new.update((s['id'], s) for s in got)
+            skip.update(no)
+            print(f'{i}/{len(corps)} {cname}: 공모주 {len(got)}, 제외 {len(no)} {err}', flush=True)
+            if err:
+                failed.append(cname)
     if len(failed) > max(3, len(corps) // 4):
         raise DartError(f'{len(corps)}곳 중 {len(failed)}곳을 읽지 못해 저장하지 않았어요')
 
