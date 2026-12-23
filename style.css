@@ -58,3 +58,4 @@ input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;min-heigh
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .ck input{width:20px!important;flex:none!important}label.ck{white-space:nowrap}.ev .up,.ev .down,.ev .mid{white-space:nowrap}nav .btn{margin:0 0 6px 8px}
 @media(max-width:600px){.fig{grid-template-columns:1fr 1fr}.fig b{font-size:22px}}
+.how ol{margin:0 0 12px;padding-left:22px}.how li{padding:4px 0}.how section{margin-top:16px}
