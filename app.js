@@ -188,7 +188,7 @@ function demand(s) {
   if (!has(s)) return '';
   const c = s.check || {}, m = s.demand || {}, done = isN(c.rate) || isN(c.lockPct) || isN(m.count) || !!m.prices?.length, amt = isN(c.floatQty) && (s.price || s.high) ? c.floatQty * (s.price || s.high) : null;
   const dist = (Array.isArray(m.prices) ? m.prices : []).filter(x => AT[x.k] && x.pct > 0).map(x => [AT[x.k], x.pct, isN(x.n) ? `${won(x.n)}건` : '']);
-  const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
+  const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~<wbr>${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
     fig('기관 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, isN(m.count) && `${won(m.count)}건 참여`) +
     fig('의무보유 확약', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
     fig('상장일 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && `${eok(amt)}${s.price ? '' : ' (희망가 상단)'}`, isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>'));
