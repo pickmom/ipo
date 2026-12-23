@@ -62,7 +62,7 @@ function calendar() {
   const [y, m] = S.month.split('-').map(Number), now = L.today(), mineIds = new Set(R().map(r => r.stockId).filter(Boolean));
   const stocks = S.mine ? S.stocks.filter(s => mineIds.has(s.id)) : S.stocks, sum = L.summary(S.month, stocks);
   const sells = R().flatMap(r => (r.sells || []).map(x => ({ id: r.id, name: r.name, date: x.date, qty: x.qty, price: x.price, owner: r.owner })));
-  const wks = L.layout(S.month, stocks, isHol, { only: S.only, sells, locks: true });
+  const wks = L.layout(S.month, stocks, isHol, { only: S.only, sells, locks: s => S.only === 'lock' || mineIds.has(s.id) });
   /* 다음 청약 | 다음 상장 */
   const up = L.upcoming(S.stocks, now), when = s => md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '');
   const cost = s => s.price ? `공모가 ${won(s.price)}원` : s.low ? `희망가 ${won(s.low)}~${won(s.high)}원` : '';
@@ -88,7 +88,7 @@ function calendar() {
   const part = (t, l) => `<section><h2>${t} <small>${l.length}</small></h2>${l.length ? `<ul class="rows">${l.join('')}</ul>` : `<p class="soft">${S.ok ? '이 달에는 없어요.' : '불러오는 중이에요.'}</p>`}</section>`;
   const mySells = () => part('이달 내 매도', sells.filter(x => x.date.startsWith(S.month)).sort((a, b) => a.date < b.date ? -1 : 1).map(x => line(x.date, 'sell', 'rec', x.id, x.name, [esc(x.owner), `${won(x.price)}원 × ${won(x.qty)}주`].filter(Boolean).join(' · '))));
   const lists = { '': () => group('sub', 'subStart', '청약') + group('list', 'listing', '상장'), sub: () => group('sub', 'subStart', '청약'), refund: () => group('refund', 'refund', '환불'), list: () => group('list', 'listing', '상장'), lock: () => part('이달 보호예수 해제', stocks.flatMap(s => s.withdrawn ? [] : (s.lockups || []).filter(u => u.date?.startsWith(S.month)).map(u => ({ s, u }))).sort((a, b) => a.u.date < b.u.date ? -1 : 1).map(({ s, u }) => line(u.date, 'lock', 'stock', s.id, s.name, lockText(u)))), sell: mySells }[S.only]();
-  return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제 · ' : ''}매 내 매도. 종목을 누르면 자세한 내용이 나와요.${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div><div class="two lists">${lists}</div>`;
+  return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제(내가 기록한 종목) · ' : ''}매 내 매도. 종목을 누르면 자세한 내용이 나와요.${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div><div class="two lists">${lists}</div>`;
 }
 
 /* ---------- 가계부 ---------- */
@@ -159,7 +159,7 @@ const opinion = s => { const u = postUrl(s.post); return s.opinion || u ? `<sect
 /* 청약 전 체크. 공시에서 확인된 값만 보여 준다. */
 function check(c) {
   const n = v => typeof v === 'number' && isFinite(v), f = v => v.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
-  const rows = !c ? [] : [n(c.rate) && ['기관 경쟁률', `${f(c.rate)} 대 1`, '기관이 얼마나 많이 신청했는지'], n(c.lockPct) && ['의무보유 확약', `${f(c.lockPct)}%`, '기관이 일정 기간 팔지 않겠다고 약속한 비율'], (n(c.floatPct) || n(c.floatQty)) && ['상장일 유통 물량', [n(c.floatPct) && `${f(c.floatPct)}%`, n(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join(', '), '상장 첫날 팔 수 있는 주식']].filter(Boolean);
+  const rows = !c ? [] : [n(c.rate) && ['기관 경쟁률', `${f(c.rate)} 대 1`, '기관이 얼마나 많이 신청했는지'], n(c.lockPct) && ['의무보유 확약', `${f(c.lockPct)}%`, '수요예측 참여 물량 중 의무보유 확약'], (n(c.floatPct) || n(c.floatQty)) && ['상장일 유통 물량', [n(c.floatPct) && `${f(c.floatPct)}%`, n(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join(', '), '상장 첫날 팔 수 있는 주식']].filter(Boolean);
   return rows.length ? `<section class="chk"><h3>청약 전 체크</h3><ul>${rows.map(([k, v, h]) => `<li><span>${k}<small>${h}</small></span><b>${v}</b></li>`).join('')}</ul>${L.isDate(c.asOf) || /^https:\/\/dart\.fss\.or\.kr\//.test(c.url || '') ? `<p class="soft">${L.isDate(c.asOf) ? `${md(c.asOf)} 공시 기준 ` : ''}${/^https:\/\/dart\.fss\.or\.kr\//.test(c.url || '') ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">근거 공시 보기</a>` : ''}</p>` : ''}</section>` : '';
 }
 function showDay(d) {
@@ -185,14 +185,21 @@ function openForm(kind, o, isNew) {
   }
   S.form = { kind, id: o.id || null, isNew: !!isNew, d, dirty: false, err: '' }; drawForm();
 }
+/* 종목 목록. 최근 종목부터 달마다 묶는다. */
+function pick(l, id, q = '') {
+  const t = q.replace(/\s/g, '').toLowerCase(), hit = l.filter(s => !t || s.name.replace(/\s/g, '').toLowerCase().includes(t)), g = new Map();
+  for (const s of hit) { const k = (s.subStart || s.listing || '').slice(0, 7); g.set(k, [...(g.get(k) || []), s]); }
+  return `<option value="">${t ? hit.length ? `${hit.length}종목 찾음, 여기서 고르세요` : '찾는 종목이 없어요, 직접 입력' : '목록에 없음, 직접 입력'}</option>` + [...g].map(([k, a]) => `<optgroup label="${k ? `${k.slice(0, 4)}년 ${+k.slice(5)}월` : '날짜 미정'}">${a.map(s => `<option value="${esc(s.id)}"${s.id === id ? ' selected' : ''}>${esc(L.label(s))}</option>`).join('')}</optgroup>`).join('');
+}
+const pickable = id => S.stocks.filter(s => !s.withdrawn || s.id === id).sort((a, b) => (b.subStart || b.listing || '').localeCompare(a.subStart || a.listing || ''));
 function drawForm() {
   const F = S.form, d = F.d; let h;
   if (F.kind === 'stock') h = `<h2>${F.isNew ? '일정 추가' : '일정 고치기'}</h2><form class="f" id="form" novalidate>${STOCK.map(x => fld(x, d)).join('')}`;
   else if (F.kind === 'plan') h = planForm(F, d);
   else {
-    const st = [...S.stocks].filter(s => !s.withdrawn || s.id === d.stockId).sort((a, b) => (b.subStart || b.listing || '').localeCompare(a.subStart || a.listing || ''));
+    const st = pickable(d.stockId);
     const list = (id, a) => `<datalist id="l-${id}">${[...new Set(a)].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`, s = stock(d.stockId);
-    h = `<h2>${F.isNew ? '기록 추가' : '기록 고치기'}</h2><form class="f" id="form" novalidate><label class="w">종목<select id="f-stockId" data-k="stockId"><option value="">목록에 없음, 직접 입력</option>${st.map(s => `<option value="${esc(s.id)}"${s.id === d.stockId ? ' selected' : ''}>${esc(L.label(s))}</option>`).join('')}</select></label>
+    h = `<h2>${F.isNew ? '기록 추가' : '기록 고치기'}</h2><form class="f" id="form" novalidate>${st.length > 20 ? `<label class="w">종목 찾기<input id="f-find" type="search" autocomplete="off" placeholder="종목명을 적으면 아래 목록이 줄어요"></label>` : ''}<label class="w">종목<select id="f-stockId" data-k="stockId">${pick(st, d.stockId)}</select></label>
     ${s ? '' : fld(['name', '종목명', 'text', 'w'], d) + fld(['subEnd', '청약 마감일', 'date'], d) + fld(['listing', '상장일', 'date'], d)}
     ${fld(['owner', '계좌 주인 (본인, 배우자 등)', 'text'], d)}${fld(['broker', '증권사', 'text'], d)}${list('owner', uniq('owner'))}${list('broker', [...(s ? L.brokers(s) : []), ...uniq('broker')])}
     ${fld(['offer', '공모가 (원)', 'num'], d)}${fld(['qty', '청약 수량 (주)', 'num'], d)}${fld(['deposit', '증거금 (비우면 50%로 계산)', 'num'], d)}${fld(['alloc', '배정 수량 (미배정은 0)', 'num'], d)}${fld(['subFee', '청약 수수료 (원)', 'num', 'w'], d)}
@@ -441,6 +448,7 @@ document.addEventListener('submit', async e => {
   tryDo(() => Store.saveSettings({ ...S.set, tax, fee }), '저장했어요.');
 });
 dlg.addEventListener('input', e => {
+  if (e.target.id === 'f-find' && S.form) { $('#f-stockId').innerHTML = pick(pickable(S.form.d.stockId), S.form.d.stockId, e.target.value); return; }
   const F = S.form, t = e.target, k = t.dataset.k; if (!F || !k) return;
   (t.dataset.s ? F.d.sells[t.dataset.s] : F.d)[k] = t.type === 'checkbox' ? t.checked : t.value; F.dirty = true; sumUp();
 });

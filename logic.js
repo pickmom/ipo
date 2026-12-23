@@ -47,8 +47,8 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     only: 'sub' | 'refund' | 'list' | 'lock' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. */
-  function layout(month, stocks, isHol, { only = '', sells = [], locks = false } = {}) {
+     only: 'sub' | 'refund' | 'list' | 'lock' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+  function layout(month, stocks, isHol, { only = '', sells = [], locks = null } = {}) {
     const on = k => !only || only === k;
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
@@ -63,7 +63,7 @@ const Logic = (() => {
         }
         if (s.withdrawn) continue;
         if (on('list') && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
-        if (locks && on('lock')) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
+        if (on('lock') && locks?.(s)) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
         if (on('refund') && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
       }
       if (on('sell')) for (const x of sells) if (at(x.date) >= 0) ev.push({ s: { name: x.name }, rec: x.id, qty: x.qty, kind: 'sell', col: at(x.date), span: 1, o: 4 });
