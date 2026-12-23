@@ -25,8 +25,8 @@ const Logic = (() => {
   const brokers = s => (s.brokers || '').split(/[\/,]/).map(x => x.trim()).filter(Boolean);
   /* 달력 표기: 스팩은 증권사를 괄호로 붙이지 않는다. */
   const label = s => s.name + (!s.spac && s.brokers ? `(${brokers(s).join('/')})` : '');
-  /* 확정가 색. 검정은 희망가 밴드에만 쓰므로 밴드 안이거나 밴드를 모르면 보라색. */
-  const priceClass = s => !s.price ? '' : s.high && s.price >= s.high ? 'up' : s.low && s.price < s.low ? 'down' : 'mid';
+  /* 확정가 색. 상단 이상 빨강, 하단 이하 파랑, 그 사이 초록. 스팩이나 밴드를 모르는 종목은 색을 넣지 않는다. */
+  const priceClass = s => !s.price || s.spac || !s.low || !s.high ? '' : s.price >= s.high ? 'up' : s.price <= s.low ? 'down' : 'mid';
 
   /* 청약 기간을 실제 영업일 기준으로 끊는다. 주말이나 휴일이 끼면 조각이 나뉜다. */
   function subRuns(s, isHol) {

@@ -1,7 +1,7 @@
 /* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 가계부 기록은 넣지 않는다. */
 const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#7a1fa2' };
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
@@ -51,7 +51,7 @@ const Picture = (() => {
         const p = e.kind === 'list' && s.price ? ' ' + won(s.price) : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
         text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
-        if (p) { const nw = g.measureText(name).width; font(14.5); text(p, x + 4 + nw, y0 + ROW / 2 + 1, PRICE[L.priceClass(s)]); }
+        if (p) { const nw = g.measureText(name).width; font(14.5); text(p, x + 4 + nw, y0 + ROW / 2 + 1, PRICE[L.priceClass(s)] || '#111'); }
         if (e.band) { font(14.5); text(`${won(s.low)}-${won(s.high)}`, x + CW - 4, y0 + ROW * 1.5 + 1, INK, 'right'); }
       }
       w.days.forEach((d, i) => { if (d) { font(15); text(d.slice(8), X + CW * (i + 1) - 23, yy + 13, isHol(d) ? '#e00000' : INK, 'right'); } });
