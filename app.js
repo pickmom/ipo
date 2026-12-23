@@ -144,22 +144,30 @@ function sample() {
 
 /* ---------- 종목 상세, 날짜 메뉴 ---------- */
 function openHTML(h) { S.form = null; dlg.innerHTML = h; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; }
+/* 최소 청약 수량과 증거금. 증권사마다 수량이 다르면 증권사별로 적고, 수량을 모르면 10주 기준으로 적는다. */
+const least = s => {
+  const p = s.price || s.high, m = s.demand || {}, each = isN(m.minQty) ? [] : (Array.isArray(m.brokerQty) ? m.brokerQty : []).filter(x => isN(x.min));
+  if (!p) return '';
+  const note = ` <small class="soft">증거금률 50%${s.price ? '' : ', 희망가 상단'}</small>`, one = n => `${won(n * p / 2)}원`;
+  const v = each.length ? each.map(x => `${esc(x.broker)} ${won(x.min)}주, ${one(x.min)}`).join('<br>') + '<br>' + note.trim() : isN(m.minQty) ? `${won(m.minQty)}주, ${one(m.minQty)}${note}` : one(10) + note;
+  return `<dt>${each.length || isN(m.minQty) ? '최소 청약' : '10주 증거금'}</dt><dd>${v}</dd>`;
+};
 function showStock(id) {
   const s = stock(id); if (!s) return;
   const mine = recs().filter(x => x.r.stockId === id), row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
   const q = encodeURIComponent(s.name + ' 공모주');
-  openHTML(`<h2>${esc(s.name)}</h2><p class="soft">${s.spac ? '스팩' : '일반공모'}${s.withdrawn ? ' · 철회' : ''}</p>${opinion(s)}<dl>${row('증권사', L.brokers(s).map(b => { const q = s.demand?.brokerQty?.find(x => x.broker === b)?.qty; return esc(b) + (isN(q) ? ` <small class="soft">일반 ${won(q)}주</small>` : ''); }).join('<br>'))}${row('온라인 계좌', esc(s.account))}${row('청약', s.subStart ? md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '') : '')}${s.withdrawn ? '' : row('환불', md(s.refund)) + row('상장', md(s.listing))}${has(s) ? '' : row('희망가', s.low ? `${won(s.low)} ~ ${won(s.high)}원` : '')}${has(s) ? '' : row('확정가', s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span>` : '')}${s.withdrawn ? '' : row(isN(s.demand?.minQty) ? '최소 청약' : '10주 증거금', (s.price || s.high) ? `${isN(s.demand?.minQty) ? `${won(s.demand.minQty)}주, ` : ''}${won((s.price || s.high) * (isN(s.demand?.minQty) ? s.demand.minQty : 10) / 2)}원 <small class="soft">증거금률 50%${s.price ? '' : ', 희망가 상단'}</small>` : '')}${row('메모', esc(s.memo))}${row('내 기록', mine.map(({ r, c }) => `<button class="lk" data-a="rec" data-v="${esc(r.id)}">${esc([r.owner, r.broker].filter(Boolean).join(' ') || '계좌 미입력')}</button> ${c.status}`).join('<br>'))}</dl>${demand(s)}${issue(s)}${locks(s)}${globalThis.Prices?.html(s) ?? ''}
+  openHTML(`<h2>${esc(s.name)}</h2><p class="soft">${s.spac ? '스팩' : '일반공모'}${s.withdrawn ? ' · 철회' : ''}</p>${opinion(s)}<dl>${row('증권사', L.brokers(s).map(b => { const q = s.demand?.brokerQty?.find(x => x.broker === b)?.qty; return esc(b) + (isN(q) ? ` <small class="soft">일반 ${won(q)}주</small>` : ''); }).join('<br>'))}${row('온라인 계좌', esc(s.account))}${row('청약', s.subStart ? md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '') : '')}${s.withdrawn ? '' : row('환불', md(s.refund)) + row('상장', md(s.listing))}${has(s) ? '' : row('희망가', s.low ? `${won(s.low)} ~ ${won(s.high)}원` : '')}${has(s) ? '' : row('확정가', s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span>` : '')}${s.withdrawn ? '' : least(s)}${row('메모', esc(s.memo))}${row('내 기록', mine.map(({ r, c }) => `<button class="lk" data-a="rec" data-v="${esc(r.id)}">${esc([r.owner, r.broker].filter(Boolean).join(' ') || '계좌 미입력')}</button> ${c.status}`).join('<br>'))}</dl>${demand(s)}${issue(s)}${locks(s)}${globalThis.Prices?.html(s) ?? ''}
   <p><a href="https://search.naver.com/search.naver?where=news&query=${q}" target="_blank" rel="noopener">네이버 뉴스 보기</a> · ${/^https:\/\/dart\.fss\.or\.kr\//.test(s.url || '') ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">DART 공시 보기</a>` : '<a href="https://dart.fss.or.kr/" target="_blank" rel="noopener">DART에서 회사명으로 공시 찾기</a>'}</p>
   <div class="bar" style="margin:0"><button class="btn go" data-a="newrec" data-v="${esc(id)}">내 기록 추가</button>${!s.withdrawn && (s.subEnd || s.subStart || '') >= L.today() ? `<button class="btn" data-a="newplan" data-v="${esc(id)}">계획에 넣기</button>` : ''}${S.editor ? `<button class="btn" data-a="editstock" data-v="${esc(id)}">일정 고치기</button>` : ''}<span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
 }
 /* 보호예수 한 건: { date, after, qty, pct } */
-const lockText = u => ['상장 ' + esc(u.after) + ' 뒤', typeof u.qty === 'number' ? won(u.qty) + '주' : '', typeof u.pct === 'number' ? `전체의 ${u.pct.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}%` : '', typeof u.inst === 'number' ? `그중 기관 확약 ${won(u.inst)}주` : ''].filter(Boolean).join(' · ');
+const lockText = u => ['상장 ' + esc(u.after) + ' 뒤', typeof u.qty === 'number' ? won(u.qty) + '주' : '', typeof u.pct === 'number' ? `전체의 ${pc(u.pct)}` : '', typeof u.inst === 'number' ? `그중 기관 확약 ${won(u.inst)}주` : ''].filter(Boolean).join(' · ');
 /* 운영자가 적은 의견. 방문자는 읽기만 한다. */
 const postUrl = v => { const t = String(v ?? '').trim(), u = !t || /^https?:\/\//i.test(t) ? t : 'https://' + t; if (!u) return ''; try { const x = new URL(u); return x.hostname.includes('.') && !/\s/.test(t) ? x.href.replace(/^http:/, 'https:') : null; } catch { return null; } };
 const opinion = s => { const u = postUrl(s.post); return s.opinion || u ? `<section class="say"><h3>픽맘의 한 줄 의견</h3>${s.opinion ? `<p>${esc(s.opinion)}</p>` : ''}${u ? `<p><a href="${esc(u)}" target="_blank" rel="noopener">블로그 글 보기</a></p>` : ''}<p class="soft">자산메이커 픽맘 개인의 의견이에요. 투자 판단은 직접 해 주세요.</p></section>` : ''; };
 /* ---------- 수요예측 결과, 발행실적 결과 ---------- */
 /* 공시에서 확인된 값만 보여 주고, 없는 칸은 숨긴다. 금액과 할인율은 공모가로 직접 계산한다. */
-const isN = v => typeof v === 'number' && isFinite(v), pc = v => (v && Math.abs(v) < .1 || v > 99.9 && v < 100 ? v.toFixed(3) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '%', eok = v => v >= 1e12 ? `${(v / 1e12).toFixed(2)}조원` : v >= 1e8 ? `${won(v / 1e8)}억원` : `${won(v / 1e4)}만원`;
+const isN = v => typeof v === 'number' && isFinite(v), pc = v => (v && Math.abs(v) < .1 ? v.toLocaleString('ko-KR', { maximumSignificantDigits: 2, maximumFractionDigits: 20 }) : v > 99.9 && v < 100 ? v.toFixed(3) : v.toLocaleString('ko-KR', { maximumFractionDigits: 2 })) + '%', eok = v => v >= 1e12 ? `${(v / 1e12).toFixed(2)}조원` : v >= 1e8 ? `${won(v / 1e8)}억원` : `${won(v / 1e4)}만원`;
 const fig = (k, v, sub) => v ? `<div><span>${k}</span><b>${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>` : '';
 const meter = (t, l) => l.length ? `<h4>${t}</h4><ul class="mt">${l.map(([k, p, x]) => `<li><span>${k}</span><div><i style="width:${Math.min(Math.max(p, .6), 100)}%"></i></div><b>${pc(p)}${x ? `<small>${x}</small>` : ''}</b></li>`).join('')}</ul>` : '';
 const src = c => { const u = /^https:\/\/dart\.fss\.or\.kr\//.test(c.url || ''); return L.isDate(c.asOf) || u ? `<p class="soft">${L.isDate(c.asOf) ? `${md(c.asOf)} 공시 기준 ` : ''}${u ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">근거 공시 보기</a>` : ''}</p>` : ''; };
@@ -171,7 +179,7 @@ const where = s => !s.price || !s.low ? '' : s.price > s.high ? '희망가 상�
 const has = s => ['rate', 'lockPct', 'floatPct', 'floatQty'].some(k => isN(s.check?.[k])) || !!s.demand;
 function demand(s) {
   if (!has(s)) return '';
-  const c = s.check || {}, m = s.demand || {}, done = isN(c.rate) || isN(c.lockPct) || !!m.prices?.length, amt = isN(c.floatQty) && (s.price || s.high) ? c.floatQty * (s.price || s.high) : null;
+  const c = s.check || {}, m = s.demand || {}, done = isN(c.rate) || isN(c.lockPct) || isN(m.count) || !!m.prices?.length, amt = isN(c.floatQty) && (s.price || s.high) ? c.floatQty * (s.price || s.high) : null;
   const dist = (Array.isArray(m.prices) ? m.prices : []).filter(x => AT[x.k] && x.pct > 0).map(x => [AT[x.k], x.pct, isN(x.n) ? `${won(x.n)}건` : '']);
   const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
     fig('기관 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, isN(m.count) && `${won(m.count)}건 참여`) +
@@ -199,13 +207,13 @@ function issue(s) {
     fig('기존 주주 물량', isN(c.holdPct) && pc(c.holdPct), [c.holdBase === 'float' ? '상장일 유통 물량 중' : c.holdBase === 'listed' ? '전체 상장 주식 중' : '', isN(c.holdQty) && `${won(c.holdQty)}주`].filter(Boolean).join('<br>'));
   const groups = (Array.isArray(c.alloc) ? c.alloc : []).filter(g => isN(g.pct)).map(g => [esc(g.who), g.pct, isN(g.qty) ? `${won(g.qty)}주` : '']);
   const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 확약', period(c.locks)) + meter('투자자별 배정', groups);
-  return body ? `<section class="rs"><h3>발행실적 결과</h3>${body}${isN(c.floatQty) ? '<p class="soft">최종 유통 가능 물량은 상장일에 팔 수 있는 주식에서 기관이 확약한 물량을 뺀 값이에요.</p>' : ''}${src(c)}</section>` : '';
+  return body ? `<section class="rs"><h3>발행실적 결과</h3>${body}${isN(c.floatQty) ? `<p class="soft">최종 유통 가능 물량은 공시의 유통 가능 주식에서 기관이 의무보유를 약속하고 받은 주식을 빼고, 최종 배정 결과에 맞춰 계산한 값이에요.${isN(c.holdQty) ? ' 기존 주주 물량은 그중 기존 주주가 가진 주식이에요.' : ''}</p>` : ''}${src(c)}</section>` : '';
 }
 /* 보호예수. 줄이 많아 접어 두고, 가장 가까운 해제일만 먼저 보여 준다. */
 function locks(s) {
   if (s.withdrawn || !s.lockups?.length) return '';
   const now = L.today(), next = s.lockups.find(u => u.date >= now), inst = s.lockups.some(u => isN(u.inst)), d = v => v ? (v.slice(0, 4) === now.slice(0, 4) ? '' : `${v.slice(0, 4)}년 `) + md(v) : '상장일 미정';
-  return `<details class="rs"><summary><h3>보호예수 해제</h3><span>${next ? `다음 ${d(next.date)}` : s.lockups.some(u => u.date) ? '모두 지났어요' : '상장일이 정해지면 계산해요'}</span></summary><ul class="lkup">${s.lockups.map(u => `<li><b>${d(u.date)}</b><span>${lockText(u)}</span></li>`).join('')}</ul><p class="soft">상장일 기준으로 계산한 날짜예요.${inst ? '' : ' 기관이 의무보유를 약속한 물량은 들어 있지 않아요.'}</p></details>`;
+  return `<details class="rs"><summary><h3>보호예수 해제${s.lockPartial ? ' (기관 물량만)' : ''}</h3><span>${next ? `다음 ${d(next.date)}` : s.lockups.some(u => u.date) ? '모두 지났어요' : '상장일이 정해지면 계산해요'}</span></summary><ul class="lkup">${s.lockups.map(u => `<li><b>${d(u.date)}</b><span>${lockText(u)}</span></li>`).join('')}</ul><p class="soft">${s.lockPartial ? '기관 물량만 확인됐어요. 최대주주 등 다른 주주의 해제 일정은 공시에서 읽지 못해 빠져 있어요. ' : ''}상장일 기준으로 계산한 날짜예요.${inst || s.lockPartial ? '' : ' 기관이 의무보유를 약속한 물량은 들어 있지 않아요.'}</p></details>`;
 }
 /* 달 고르기. 일정이 있는 첫 달부터 마지막 달까지, 최근 해부터 보여 준다. */
 function showMonths() {
@@ -427,6 +435,7 @@ function cleanStock(s) {
   const o = { id: s.id, seq: N(s.seq) || 0, updated: DT(s.updated) || L.today() };
   if (/^https:\/\/dart\.fss\.or\.kr\//.test(s.url || '')) o.url = s.url;
   for (const k of ['check', 'demand', 'result']) if (s[k] && typeof s[k] === 'object') o[k] = s[k];
+  if (s.lockPartial === true) o.lockPartial = true;
   if (Array.isArray(s.lockups)) o.lockups = s.lockups.map(u => ({ date: DT(u?.date), after: T(u?.after), ...(N(u?.inst) != null ? { inst: u.inst } : {}), qty: N(u?.qty), pct: N(u?.pct) }));
   STOCK.forEach(([k, , t]) => o[k] = t === 'check' ? !!s[k] : t === 'num' ? N(s[k]) : t === 'date' ? DT(s[k]) : T(s[k])); o.post = postUrl(o.post) || ''; return o;
 }
