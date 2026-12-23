@@ -83,6 +83,14 @@ const Logic = (() => {
     });
   }
 
+  /* 로고를 놓을 빈칸. 첫 주 앞의 빈칸이 먼저이고, 없으면 일정이 하나도 없는 날 칸을 찾는다. free(주, 칸)이 거짓인 칸은 건너뛴다. */
+  function logoSpot(weeks, free = () => true) {
+    const lead = weeks[0].days.filter(d => !d).length;
+    if (lead) return { week: 0, col: 0, span: lead, dated: false };
+    for (let w = 0; w < weeks.length; w++) for (let c = 0; c < 5; c++) if (free(w, c) && !weeks[w].ev.some(e => c >= e.col && c < e.col + e.span)) return { week: w, col: c, span: 1, dated: true };
+    return null;
+  }
+
   /* 그 달에 청약을 시작하는 종목 수와 증권사별 건수. 철회 종목은 뺀다. */
   function summary(month, stocks) {
     const on = stocks.filter(s => !s.withdrawn && s.subStart?.startsWith(month));
@@ -201,6 +209,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

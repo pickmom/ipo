@@ -73,11 +73,12 @@ function calendar() {
   <div class="bar"><div class="tabs" role="group" aria-label="일정 종류">${tabs.map(([k, t]) => `<button class="btn ${k}" data-a="only" data-v="${k}" aria-pressed="${S.only === k}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label></div>`;
   /* 달력 */
   const tally = l => l.map(([b, n]) => esc(b) + (n > 1 ? n : '')).join(', ');
+  const spot = L.logoSpot(wks);
   const sheet = `<div class="sheet"><div class="ttl"><i></i><h1><button data-a="months" title="다른 달 고르기">${y}년 ${m}월 공모주</button></h1><span>${sum.updated ? `${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트` : ''}</span></div><div class="cnt"><b>일반공모청약 ${sum.gen}종목</b><b>스팩공모청약 ${sum.spac}종목</b></div><div class="dow">${['월', '화', '수', '목', '금'].map(d => `<span>${d}<i>요일</i></span>`).join('')}</div>` + wks.map((w, i) => {
-    const lead = w.days.filter(d => !d).length, rows = Math.max(w.rows, 3);
+    const rows = Math.max(w.rows, 3);
     return `<div class="wk" style="grid-template-rows:28px repeat(${rows},minmax(var(--row),auto)) 12px">` +
       w.days.map((d, c) => `<div class="cell" style="grid-column:${c + 1}"></div>` + (d ? `<${S.editor ? 'button data-a="day" data-v="' + d + '"' : 'span'} class="day${isHol(d) ? ' hol' : ''}${d === now ? ' now' : ''}" style="grid-column:${c + 1}" ${S.editor ? `aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일 메뉴"` : ''}>${d.slice(8)}</${S.editor ? 'button' : 'span'}>` : '')).join('') +
-      (i === 0 && lead ? `<img class="mark" src="logo.png" alt="" style="grid-column:1/${lead + 1}">` : '') +
+      (spot?.week === i ? `<img class="mark${spot.dated ? ' in' : ''}" src="logo.png" alt="" style="grid-column:${spot.col + 1}/span ${spot.span}">` : '') +
       w.ev.map(e => `<button class="ev ${e.kind}" data-a="${e.rec ? 'rec' : 'stock'}" data-v="${esc(e.rec || e.s.id)}" style="grid-column:${e.col + 1}/span ${e.span};grid-row:${e.row + 2}">${evText(e)}</button>` + (e.band ? `<div class="band" style="grid-column:${e.col + 1};grid-row:${e.row + 3}">${won(e.s.low)}-${won(e.s.high)}</div>` : '')).join('') + '</div>';
   }).join('') + '</div>';
   const box = sum.brokers.length + sum.spacBrokers.length ? `<div class="box">&lt;증권사&gt;<b>${tally(sum.brokers)}</b>${sum.spacBrokers.length ? `<b>스팩 : ${tally(sum.spacBrokers)}</b>` : ''}</div>` : '';
@@ -465,7 +466,7 @@ const ACT = {
     const [y, m] = S.month.split('-').map(Number), name = `공모주달력_${S.month}.png`;
     openHTML('<p class="soft">이미지를 만드는 중이에요.</p>');
     try {
-      const c = await Picture.draw(S.month, S.stocks, isHol, 'By 자산메이커 (https://blog.naver.com/raphaelmom_22)'), url = c.toDataURL('image/png');
+      const c = await Picture.draw(S.month, S.stocks, isHol, 'By 자산메이커 (https://blog.naver.com/raphaelmom_22)', `출처: 자산메이커 픽맘 · ${SITE}  https://pickmom.github.io/ipo/`), url = c.toDataURL('image/png');
       IMG = { name, blob: await new Promise(r => c.toBlob(r, 'image/png')) };
       if (!dlg.open) return;
       openHTML(`<h2>${y}년 ${m}월 달력 이미지</h2><img class="shot" src="${url}" alt="${y}년 ${m}월 공모주 달력"><p class="soft">내 기록은 들어가지 않아요. 휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요.</p><div class="bar" style="margin:0"><button class="btn go" data-a="saveimg">이미지 받기</button><button class="btn" data-a="copyimg">이미지 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
