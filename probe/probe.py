@@ -9,18 +9,24 @@ fs = d.filings(pblntf_detail_ty='C001', bgn_de='20261004', end_de='20261223')
 g = {}
 for f in fs:
     g.setdefault(f['corp_code'], []).append(f)
-P = r'구\s*분\s*\|[^|]{0,30}(?:유통\s*가능|유통|주식\s*수)[^|]{0,30}\|'
+
 def one(kv):
     out = []
     for o in d.offerings(kv[1])[-1:]:
-        for f in ([x for x in o['reg'] if '발행조건' in x['nm']] + [x for x in o['reg'] if '발행조건' not in x['nm']][-1:]):
-            t = d.document(f['rcept_no'])
-            if not d.is_ipo(t) and '기업인수' not in f['corp_name']: return None
-            ms = [m for m in re.finditer(P, t) if re.search(r'1\s*개월', t[m.end():m.end() + 500]) and '유통' in t[m.start() - 300:m.end() + 50]]
-            out.append(f"## {f['corp_name']} {f['nm'][:9]} {len(t)} x{len(ms)} " + ' ~~ '.join(t[m.start() - 60:m.start() + 620] for m in ms[-1:]))
+        if o['off'] or '기업인수' in o['reg'][0]['corp_name'] or '스팩' in o['reg'][0]['corp_name']: return None
+        ds = [(x, d.document(x['rcept_no'])) for x in ([x for x in o['reg'] if '발행조건' in x['nm']] + [x for x in o['reg'] if '발행조건' not in x['nm']][-1:])]
+        if not ds or not d.is_ipo(ds[0][1]): return None
+        tb = next((x for x in (d.unlocks_of(t) for _, t in ds) if x), None)
+        out.append(f"## {ds[0][0]['corp_name']} {tb}")
+        if not tb:
+            for x, t in ds[-1:]:
+                ms = [m.start() for m in re.finditer(r'\|\s*(?:상장\s*(?:후|일로부터)?\s*)?1\s*개월[^|]{0,20}\|', t)]
+                ms = [a for a in ms if '유통' in t[a - 700:a + 200]]
+                out.append(f'   {len(ms)} ' + ' ~~ '.join(t[a - 350:a + 450] for a in (ms[:1] + ms[-1:])))
+        for f in o['res'][:1]:
+            t = d.document(f['rcept_no']); m = [m.start() for m in re.finditer(r'확약', t)]
+            if len(ds[0][0]['corp_name']) == 3 or '엠디' in ds[0][0]['corp_name'] or '데스' in ds[0][0]['corp_name']: out.append(f'   RES {len(m)} ' + (t[m[0] - 300:m[0] + 900] if m else ''))
     return '\n'.join(out)
 with ThreadPoolExecutor(8) as p:
     for x in p.map(one, g.items()):
         if x: print(x)
-r = d.document('20261207000209')
-print('== 범한', [r[m.start() - 150:m.end() + 120] for m in re.finditer('환불|반환', r)][:9])
