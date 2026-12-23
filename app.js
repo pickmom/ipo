@@ -49,7 +49,7 @@ function home() {
   const now = L.today(), up = L.upcoming(S.stocks, now, 5);
   const left = d => { const n = L.daysTo(d, now); return n > 1 ? `${n}일 뒤` : n === 1 ? '내일' : n === 0 ? '오늘' : ''; };
   const list = (k, t, o, f, none) => `<section class="${k}"><h2><span>${t}</span><button class="lk" data-a="goto" data-v="${f === 'subStart' ? 'sub' : 'list'}">달력에서 보기</button></h2>${o.first.length ? `<ul class="rows">${[...o.first, ...o.later].slice(0, 5).map(s => `<li><button data-a="stock" data-v="${esc(s.id)}"><b class="${f === 'listing' ? 'list' : s.spac ? 'spac' : 'sub'}">${+s[f].slice(5, 7)}/${+s[f].slice(8)}<small>${'일월화수목금토'[L.dow(s[f])]}요일</small></b><span><span class="ln">${lineUp(s, f === 'subStart' && s.subEnd && s.subEnd !== s.subStart ? `~ ${md(s.subEnd)}` : '')}</span>${s.opinion ? `<small class="op"><b>픽맘 의견</b> ${esc(s.opinion)}</small>` : ''}</span><em>${f === 'subStart' && s.subStart <= now ? '청약 중' : left(s[f])}</em></button></li>`).join('')}</ul>` : `<p>${S.ok ? none : '일정을 불러오는 중이에요.'}</p>`}</section>`;
-  const tab = (h, t, d, li, pic) => `<li><a href="#${h}"><div class="pic" aria-hidden="true">${pic}</div><h3>${t}</h3><p>${d}</p></a><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></li>`;
+  const tab = (h, t, d, li, pic) => `<li><a href="#${h}"><h3>${t}</h3><div class="pic" aria-hidden="true">${pic}</div><p>${d}</p></a><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></li>`;
   return `<section class="hero"><div><a class="who" href="https://blog.naver.com/raphaelmom_22" target="_blank" rel="noopener" aria-label="자산메이커 픽맘 블로그, 새 창"><img src="profile.png" width="408" height="408" alt=""><span>내 손으로 뚝딱 비상금 캐는<br><b>자산메이커 픽맘!</b> <em>블로그 가기</em></span></a><h1>${esc(SITE)}</h1><p>청약 일정을 확인하고, 가족 계좌까지 기록하고, 세금과 수수료를 뺀 진짜 수익을 봐요.</p><div class="bar"><a class="btn go" href="#calendar">달력 보기</a><button class="btn" data-a="newrec">내 청약 기록하기</button></div></div><img class="cover" src="cover.png" width="534" height="512" alt=""></section>
   <div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
   <section class="use"><h2>이렇게 써 보세요</h2><ol><li><h3>청약 전</h3><p>달력에서 청약일과 희망가, 증권사를 확인해요. 계획에 넣어 두면 증거금이 모자라지 않는지 미리 알 수 있어요.</p></li><li><h3>청약한 날</h3><p>종목 창에서 "내 기록 추가"를 눌러 계좌와 청약 수량을 적어요. 가족 계좌는 복제해서 한 번에 적을 수 있어요.</p></li><li><h3>배정 후</h3><p>배정받은 수량을 적어요. 받지 못했으면 0을 적으면 당첨 횟수까지 정리돼요.</p></li><li><h3>상장 후</h3><p>매도가와 수량을 적으면 세금과 수수료를 뺀 순수익을 바로 계산해요.</p></li></ol></section>
@@ -552,7 +552,16 @@ if (Store.local) {
     navigator.serviceWorker.startMessages(); navigator.serviceWorker.register('sw.js').catch(e => console.error(e));
   }
   /* 앱은 며칠씩 켜져 있기 쉬우므로, 30분 넘게 지나 다시 열면 일정을 새로 받는다. */
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - APP.born > 18e5 && navigator.onLine && !dlg.open) location.reload(); });
+  /* 새 버전이 올라오면 화면으로 돌아올 때나 다른 탭으로 옮길 때 새로 연다. 입력하는 중에는 건드리지 않는다. */
+  const mine = $('script[src*="app.js"]').getAttribute('src'), busy = () => dlg.open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  let asked = Date.now(), stale = false;
+  const check = async () => {
+    if (stale || !navigator.onLine || Date.now() - asked < 6e4) return; asked = Date.now();
+    try { const r = await fetch('./', { cache: 'no-cache' }), v = r.ok && (await r.text()).match(/app\.js\?v=[\w-]+/)?.[0]; stale = !!v && v !== mine; } catch { /* 다음에 다시 확인한다 */ }
+  };
+  document.addEventListener('visibilitychange', async () => { if (document.hidden) return; await check(); if ((stale || Date.now() - APP.born > 18e5) && navigator.onLine && !busy()) location.reload(); });
+  addEventListener('hashchange', () => { if (stale && navigator.onLine && !busy()) location.reload(); });
+  setInterval(() => { if (!document.hidden) check(); }, 3e5);
 }
 
 const typing = () => /^(r-tax|r-fee|cash-\d+)$/.test(document.activeElement?.id || '');

@@ -98,3 +98,4 @@ footer.soft{font-size:17px}footer p{max-width:none;word-break:keep-all;margin-bo
 .ln{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 11px;color:var(--ink)}.ln strong,.ln .d{font-size:var(--nm,22px)!important;line-height:1.35}.ln>*{flex:none!important;max-width:100%}.ln .d{font-weight:600!important}.ln strong{overflow-wrap:anywhere}.ln .d,.ln .p{white-space:nowrap}.ln .p,.ln .k{font-size:17px}.ln .p{position:relative}.ln .p i{font-style:normal;font-weight:700}.next li .ln{--nm:18px}.soon{--nm:20px}
 .ln .g{display:flex;flex-wrap:wrap;gap:0 11px}.ln .g>span{flex:none;max-width:100%}.ln .g:empty{display:none}
 @media(max-width:1000px){.soon .rows button{display:grid;grid-template-columns:58px minmax(0,1fr);gap:2px 12px;align-items:center}.soon .rows button>span{grid-column:2;grid-row:1/3}.soon .rows em{grid-column:1;grid-row:2;text-align:center;font-size:16px}}
+.tabs3 h3{margin:0 0 8px}.tabs3 .pic{margin-bottom:10px}.soon em{color:var(--up)}
