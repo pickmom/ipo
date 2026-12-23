@@ -1,0 +1,39 @@
+name: DART 공모주 일정 확인
+on:
+  schedule:
+    - cron: '17 22 * * 0-4'   # 평일 07:17 (한국 시간)
+    - cron: '47 9 * * 1-5'    # 평일 18:47 (한국 시간)
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-7ruq8j']
+    paths: ['tools/**', '.github/workflows/dart.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: dart
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 계산 규칙 시험
+        run: python3 tools/test_dart_sync.py && node tools/test_merge.js
+      - name: DART에서 일정 읽기
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/dart_sync.py
+      - name: 저장
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add dart.json
+          git commit -m 'DART 일정 확인'
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+      - name: 공개 사이트에 반영
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

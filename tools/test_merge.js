@@ -1,0 +1,18 @@
+const assert = require('node:assert'), { mergeDart } = require('../store.js');
+const auto = o => ({ id: 'd1', name: '인터엑스', spac: false, withdrawn: false, brokers: '한국/BNK', subStart: '2026-12-09', subEnd: '2026-12-10', refund: '2026-12-14', listing: '', low: 10000, high: 13000, price: 8000, url: 'u', updated: '2026-12-20', notes: [], ...o });
+const hand = o => ({ id: 'h1', name: '인터엑스', spac: false, withdrawn: false, brokers: '한국', subStart: '2026-12-09', subEnd: '2026-12-10', refund: '', listing: '2026-12-21', low: 10000, high: 13000, price: 8000, memo: '내 메모', seq: 1, updated: '2026-12-19', ...o });
+let [s, ...rest] = mergeDart([hand()], [auto()]);
+assert.equal(rest.length, 0); assert.equal(s.id, 'h1'); assert.equal(s.brokers, '한국'); assert.equal(s.listing, '2026-12-21');
+assert.equal(s.refund, '2026-12-14'); assert.equal(s.memo, '내 메모');
+[s] = mergeDart([hand()], [auto({ subStart: '2026-12-16', subEnd: '2026-12-17' })]);
+assert.equal(s.subStart, '2026-12-09'); assert.match(s.memo, /청약 시작일이 12월 16일로/);
+[s] = mergeDart([hand()], [auto({ withdrawn: true, refund: '', price: null })]);
+assert.equal(s.withdrawn, true); assert.equal(s.refund, ''); assert.match(s.memo, /철회신고서/);
+[s] = mergeDart([], [auto()]);
+assert.match(s.memo, /자동으로.*상장일은 아직/); assert.equal(s.listing, ''); assert.ok(!('notes' in s));
+assert.equal(mergeDart([], [auto({ subStart: '', subEnd: '' })]).length, 0);
+assert.equal(mergeDart([hand({ name: '우리투자제1호스팩' })], [auto({ name: '우리투자제1호기업인수목적(주)' })]).length, 1);
+assert.equal(mergeDart([hand({ subStart: '2026-03-02', subEnd: '2026-03-03', listing: '' })], [auto()]).length, 2);
+[s] = mergeDart([hand({ price: 9000 })], [auto()]); assert.equal(s.price, 9000); assert.match(s.memo, /공모가가 8,000원으로/);
+assert.deepEqual(mergeDart([hand()], []), [hand()]);
+console.log('합치기 시험 통과');

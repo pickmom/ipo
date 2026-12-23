@@ -34,7 +34,37 @@ const CloudStore = () => {
   };
 };
 
-/* 공개용: 일정은 함께 올린 schedule.json에서 읽고, 기록은 방문자 각자의 브라우저에만 남긴다. */
+/* 직접 만든 일정(hand)에 DART 자동 일정(auto)을 더한다. 직접 적은 값이 늘 먼저이고, DART는 빈칸만 채운다.
+   서로 다른 값은 바꾸지 않고 메모에 적어 보여 준다. 철회만은 공시가 나오면 바로 철회로 표시한다. */
+const mergeDart = (hand, auto) => {
+  const key = s => s.name.replace(/기업인수목적/g, '스팩').replace(/주식회사|\(주\)|㈜|\s/g, '').toLowerCase();
+  const near = (a, b) => { const x = a.subStart || a.listing, y = b.subStart || b.listing; return !x || !y || Math.abs(new Date(x) - new Date(y)) < 60 * 864e5; };
+  const F = { subStart: '청약 시작일이', subEnd: '청약 마감일이', refund: '환불일이', listing: '상장일이', low: '희망가 하단이', high: '희망가 상단이', price: '확정 공모가가' };
+  const say = v => typeof v === 'number' ? v.toLocaleString('ko-KR') + '원으' : `${+v.slice(5, 7)}월 ${+v.slice(8)}일`;
+  const memo = (s, notes) => [s.memo, ...notes].filter(Boolean).join(' · ');
+  const left = [...auto], out = hand.map(h => {
+    const same = left.filter(a => key(a) === key(h) && near(a, h));
+    if (!same.length) return h;
+    const a = same.find(x => x.subStart === h.subStart) || same[same.length - 1], s = { ...h, url: a.url }, diff = [];
+    left.splice(left.indexOf(a), 1);
+    if (a.withdrawn && !h.withdrawn) { s.withdrawn = true; diff.push('DART에 철회신고서가 올라왔어요'); }
+    for (const k in F) {
+      if (a[k] == null || a[k] === '') continue;
+      if (h[k] == null || h[k] === '') { if (!s.withdrawn || !['refund', 'listing', 'price'].includes(k)) s[k] = a[k]; }
+      else if (h[k] !== a[k]) diff.push(`DART 공시에는 ${F[k]} ${say(a[k])}로 나와요`);
+    }
+    if (!h.brokers && a.brokers) s.brokers = a.brokers;
+    s.memo = memo(h, diff); if (a.updated > (h.updated || '')) s.updated = a.updated;
+    return s;
+  });
+  left.forEach((a, i) => {
+    const { notes = [], ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
+    if (s.subStart) out.push({ ...s, seq: 1e6 + i, memo: memo(s, ['DART 공시에서 자동으로 가져온 일정이에요', ...wait, ...notes]) });
+  });
+  return out;
+};
+
+/* 공개용: 일정은 schedule.json(직접 만든 것)과 dart.json(자동)을 합쳐 읽고, 기록은 방문자 각자의 브라우저에만 남긴다. */
 const LocalStore = () => {
   const K = { recs: 'gongmoju.records', set: 'gongmoju.settings' };
   const read = (k, d) => { const t = localStorage.getItem(k); return t ? JSON.parse(t) : d; };
@@ -47,8 +77,9 @@ const LocalStore = () => {
     try { send(); } catch (e) { console.error(e); on.fail('이 브라우저에서는 가계부를 저장할 수 없어요. 시크릿 모드라면 일반 창에서 열어 주세요.'); on.records([], true); }
     addEventListener('storage', e => { if (e.key === null || Object.values(K).includes(e.key)) send(); });
     try {
-      const r = await fetch('schedule.json', { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); on.holidays(j.holidays || {}); on.stocks(j.stocks || [], true);
+      const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
+      const [j, auto] = await Promise.all([get('schedule.json'), get('dart.json').catch(e => { console.error(e); return {}; })]);
+      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], auto.stocks || []), true);
     } catch (e) { console.error(e); on.fail('공모주 일정을 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'); }
   }
   return {
@@ -60,3 +91,4 @@ const LocalStore = () => {
 };
 const Store = globalThis.claude?.use ? CloudStore() : LocalStore();
 Store.newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+if (typeof module !== 'undefined') module.exports = { mergeDart };
