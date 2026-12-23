@@ -92,7 +92,19 @@ def document(rcept_no):
             return ''
         raise DartError(f'document.xml 응답 {code}')
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        return ' '.join(to_text(z.read(n)) for n in sorted(z.namelist()))
+        text = ' '.join(to_text(z.read(n)) for n in sorted(z.namelist()))
+    if os.environ.get('DART_DEBUG'):
+        explain(rcept_no, text)
+    return text
+
+
+def explain(rcept_no, text):
+    """시험 가지에서만 쓴다. 판단에 쓴 문장 주변을 dart-debug.txt에 남긴다."""
+    with open(os.path.join(os.path.dirname(OUT), 'dart-debug.txt'), 'a', encoding='utf-8') as f:
+        f.write(f'\n##### {rcept_no} {len(text)}자 {text[:150]}\n')
+        for p, n in ((r'희망\s*공모\s*가', 4), (r'상장\s*(?:예정)?\s*일|매매\s*개시', 6), (r'환불', 4), (r'청약\s*기일', 2), (r'상장예비심사', 1), (r'확정\s*공모\s*가', 2)):
+            for m in list(re.finditer(p, text))[:n]:
+                f.write(f'[{m[0]}] {text[max(0, m.start() - 80):m.end() + 160]}\n')
 
 
 def dates(s):
