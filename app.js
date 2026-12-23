@@ -42,6 +42,16 @@ const evText = e => {
 };
 /* 종목 한 줄: 종목명, 날짜(종목명과 같은 크기), 공모가, 증권사. 좁으면 글씨를 줄이지 않고 다음 줄로 넘긴다. */
 const lineUp = (s, date) => `<strong>${esc(s.name)}</strong>${date ? `<span class="d">${date}</span>` : ''}<span class="g">${s.price ? `<span class="p"><span class="vh">공모가 </span><i class="${L.priceClass(s)}">${won(s.price)}원</i></span>` : s.low ? `<span class="p"><span class="vh">희망가 </span>${won(s.low)}~${won(s.high)}원</span>` : ''}${s.brokers ? `<span class="k">${esc(L.brokers(s).join(', '))}</span>` : ''}</span>`;
+/* 종목을 눌러 보도록 알려 주는 안내. 주가와 공시 자료는 공개 사이트에만 있다. */
+const TIP = `<p class="tip">${globalThis.Prices ? '종목을 누르면 수요예측 결과, 확약 비율, 유통 물량, 상장 후 주가를 볼 수 있어요.' : '종목을 누르면 자세한 내용을 볼 수 있어요.'}</p>`;
+const MORE = '<span class="more">자세히</span>';
+/* 목록에 미리 보여 주는 숫자 하나. 자료가 없으면 비워 둔다. */
+function keyFig(k, s) {
+  if (s.withdrawn) return '';
+  if (k === 'sub') return isN(s.check?.rate) && s.check.rate > 0 ? `기관 경쟁률 <b>${s.check.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1</b>` : '';
+  const d = k === 'list' && globalThis.Prices?.first?.(s); if (!d) return '';
+  return `첫날 종가, 공모가 대비 <b>${d.pct > 0 ? '+' : ''}${d.pct.toFixed(1)}%</b>`;
+}
 /* ---------- 메인 ---------- */
 /* 사이트 이름은 index.html의 <title> 한 곳에서만 바꾼다. */
 const SITE = document.title;
@@ -51,7 +61,7 @@ function home() {
   const list = (k, t, o, f, none) => `<section class="${k}"><h2><span>${t}</span><button class="lk" data-a="goto" data-v="${f === 'subStart' ? 'sub' : 'list'}">달력에서 보기</button></h2>${o.first.length ? `<ul class="rows">${[...o.first, ...o.later].slice(0, 5).map(s => `<li><button data-a="stock" data-v="${esc(s.id)}"><b class="${f === 'listing' ? 'list' : s.spac ? 'spac' : 'sub'}">${+s[f].slice(5, 7)}/${+s[f].slice(8)}<small>${'일월화수목금토'[L.dow(s[f])]}요일</small></b><span><span class="ln">${lineUp(s, f === 'subStart' && s.subEnd && s.subEnd !== s.subStart ? `~ ${md(s.subEnd)}` : '')}</span>${s.opinion ? `<small class="op"><b>픽맘 의견</b> ${esc(s.opinion)}</small>` : ''}</span><em>${f === 'subStart' && s.subStart <= now ? '청약 중' : left(s[f])}</em></button></li>`).join('')}</ul>` : `<p>${S.ok ? none : '일정을 불러오는 중이에요.'}</p>`}</section>`;
   const tab = (h, t, d, li, pic) => `<li><a href="#${h}"><h3>${t}</h3><div class="pic" aria-hidden="true">${pic}</div><p>${d}</p></a><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></li>`;
   return `<section class="hero"><div><a class="who" href="https://blog.naver.com/raphaelmom_22" target="_blank" rel="noopener" aria-label="자산메이커 픽맘 블로그, 새 창"><img src="profile.png" width="408" height="408" alt=""><span>내 손으로 뚝딱 비상금 캐는<br><b>자산메이커 픽맘!</b> <em>블로그 가기</em></span></a><h1>${esc(SITE)}</h1><p>청약 일정을 확인하고, 가족 계좌까지 기록하고, 세금과 수수료를 뺀 진짜 수익을 봐요.</p><div class="bar"><a class="btn go" href="#calendar">달력 보기</a><button class="btn" data-a="newrec">내 청약 기록하기</button></div></div><img class="cover" src="cover.png" width="534" height="512" alt=""></section>
-  <div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
+  ${up.sub.first.length || up.list.first.length ? TIP : ''}<div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
   <section class="use"><h2>이렇게 써 보세요</h2><ol>${[
     ['일정 확인', '달력에서 다가오는 청약을 보고, 계획에 넣어 증거금을 맞춰 봐요.', '<a href="#calendar">달력 보기</a> <a href="#plan">계획 세우기</a>'],
     ['수요예측 결과', '확정 공모가, 기관 경쟁률, 확약 비율을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
@@ -91,12 +101,12 @@ function calendar() {
   const box = sum.brokers.length + sum.spacBrokers.length ? `<div class="box">&lt;증권사&gt;<b>${tally(sum.brokers)}</b>${sum.spacBrokers.length ? `<b>스팩 : ${tally(sum.spacBrokers)}</b>` : ''}</div>` : '';
   /* 이달 목록 */
   const price = s => s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span> 확정` : s.low ? `희망가 ${won(s.low)}~${won(s.high)}원` : '';
-  const line = (d, k, a, id, name, sub) => `<li><button data-a="${a}" data-v="${esc(id)}"><b class="${k}">${+d.slice(8)}<small>${'일월화수목금토'[L.dow(d)]}요일</small></b><span><strong>${esc(name)}</strong><small>${sub}</small></span></button></li>`;
-  const group = (k, f, t) => { const l = stocks.filter(s => s[f]?.startsWith(S.month) && (k === 'sub' || !s.withdrawn)).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0)); return part(`이달 ${t} 종목`, l.map(s => line(s[f], s.withdrawn ? 'off' : k === 'sub' && s.spac ? 'spac' : k, 'stock', s.id, s.name, [s.withdrawn ? '공모 철회' : price(s), esc(L.brokers(s).join(', '))].filter(Boolean).join(' · ')))); };
+  const line = (d, k, a, id, name, sub, key) => `<li><button data-a="${a}" data-v="${esc(id)}"><b class="${k}">${+d.slice(8)}<small>${'일월화수목금토'[L.dow(d)]}요일</small></b><span><strong>${esc(name)}</strong><small>${sub}</small>${key ? `<small class="key">${key}</small>` : ''}</span>${a === 'stock' ? MORE : ''}</button></li>`;
+  const group = (k, f, t) => { const l = stocks.filter(s => s[f]?.startsWith(S.month) && (k === 'sub' || !s.withdrawn)).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0)); return part(`이달 ${t} 종목`, l.map(s => line(s[f], s.withdrawn ? 'off' : k === 'sub' && s.spac ? 'spac' : k, 'stock', s.id, s.name, [s.withdrawn ? '공모 철회' : price(s), esc(L.brokers(s).join(', '))].filter(Boolean).join(' · '), keyFig(k, s)))); };
   const part = (t, l) => `<section><h2>${t} <small>${l.length}</small></h2>${l.length ? `<ul class="rows">${l.join('')}</ul>` : `<p class="soft">${S.ok ? '이 달에는 없어요.' : '불러오는 중이에요.'}</p>`}</section>`;
   const mySells = () => part('이달 내 매도', sells.filter(x => x.date.startsWith(S.month)).sort((a, b) => a.date < b.date ? -1 : 1).map(x => line(x.date, 'sell', 'rec', x.id, x.name, [esc(x.owner), `${won(x.price)}원 × ${won(x.qty)}주`].filter(Boolean).join(' · '))));
   const lists = { '': () => group('sub', 'subStart', '청약') + group('list', 'listing', '상장'), sub: () => group('sub', 'subStart', '청약'), refund: () => group('refund', 'refund', '환불'), list: () => group('list', 'listing', '상장'), lock: () => part('이달 보호예수 해제', stocks.flatMap(s => s.withdrawn ? [] : (s.lockups || []).filter(u => u.date?.startsWith(S.month)).map(u => ({ s, u }))).sort((a, b) => a.u.date < b.u.date ? -1 : 1).map(({ s, u }) => line(u.date, 'lock', 'stock', s.id, s.name, lockText(u)))), sell: mySells }[S.only]();
-  return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제(내가 기록한 종목) · ' : ''}매 내 매도. 종목을 누르면 자세한 내용이 나와요.${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div><div class="two lists">${lists}</div>`;
+  return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제(내가 기록한 종목) · ' : ''}매 내 매도${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div>${lists.includes('data-a="stock"') ? TIP : ''}<div class="two lists">${lists}</div>`;
 }
 
 /* ---------- 가계부 ---------- */
@@ -573,6 +583,7 @@ if (Store.local) {
 }
 
 const typing = () => /^(r-tax|r-fee|cash-\d+)$/.test(document.activeElement?.id || '');
+globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
 const upd = o => { Object.assign(S, o); if (!typing()) render(); };
 function start(saved) {
   const keep = ['month', 'only', 'mine', 'q', 'ly', 'owner', 'broker', 'year', 'form'];

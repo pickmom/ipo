@@ -42,6 +42,11 @@ const Prices = (() => {
   let shown = null;
   const load = fetch('prices.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { data = j; state = 'ok'; }, e => { console.error(e); state = 'fail'; })
     .then(() => { const el = shown && document.querySelector('.px'); if (el && el.dataset.px === shown.id) el.lastElementChild.innerHTML = body(shown); });
-  return { load, html: s => { shown = s; return html(s); } };
+  /* 상장 당일 종가와 공모가 대비 등락률. 달력 아래 목록에 쓴다. */
+  const first = s => {
+    const p = s.withdrawn ? null : find(s), d = p?.days[0], offer = s.price || (p?.base > 0 ? p.base : null);
+    return d && !d.halt && d.date === s.listing && offer ? { close: d.close, pct: (d.close / offer - 1) * 100 } : null;
+  };
+  return { load, first, html: s => { shown = s; return html(s); } };
 })();
 globalThis.Prices = Prices;
