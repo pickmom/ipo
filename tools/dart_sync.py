@@ -589,6 +589,8 @@ def margins_of(text, filed):
         net = re.search(r'\|\s*(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIVX\d]+\s*\.?\s*)?(?:당\s*기|반\s*기|분\s*기)?\s*순\s*(?:이익|손실|손익)\s*(?:\([^|]*\))?\s*\|' + cell, body)
         if not rev or not net:
             continue
+        if re.search(r'반기|온기|분기|누적', body[:rev.start()]):
+            continue  # 한 해가 반기와 온기로 나뉜 표는 제목과 값의 칸이 어긋난다
         for c, r, n in zip(cols, rev[1].split('|'), net[1].split('|')):
             y = re.search(r'(20\d\d)', c)
             if re.search(r'반기|분기|\dQ|LTM|[1-9]\s*월|상반|누적', c) and not re.search(r'12\s*월', c):
