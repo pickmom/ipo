@@ -49,7 +49,7 @@ def fetch(**params):
         k = urllib.parse.unquote(k)
     q = urllib.parse.urlencode({'serviceKey': k, 'resultType': 'json', **params})
     why = ''
-    for wait in (0, 3, 10):
+    for wait in (0, 3, 10, 30):
         time.sleep(wait or 0.1)
         try:
             with urllib.request.urlopen(API + '?' + q, timeout=60) as r:
@@ -134,7 +134,29 @@ def read(name, default):
         return default
 
 
-def look(s):
+def by_facts(s, stocks):
+    """이름이 바뀌어 못 찾은 종목을 사실로 찾는다. (종목, 날짜별 시세) 또는 (None, None).
+    상장일에 처음 거래됐고, 그날 기준가가 확정 공모가와 같은(스팩은 호수가 같은) 종목이 하나뿐일 때만 인정한다."""
+    name, listing, price = s['name'], s['listing'], s.get('price')
+    spac = spac_of(name)
+    twins = {key_of(x['name']) for x in stocks if x.get('listing') == listing and not x.get('withdrawn') and x.get('price') == price and not spac_of(x['name'])}
+    if not spac and (not price or len(twins) > 1):  # 같은 날 같은 공모가로 상장한 종목이 또 있으면 가릴 수 없다
+        return None, None
+    a, out = dt.date.fromisoformat(listing), []
+    span = {'beginBasDt': (a - dt.timedelta(days=30)).strftime('%Y%m%d'), 'endBasDt': (a + dt.timedelta(days=SPAN)).strftime('%Y%m%d')}
+    for r in rows(basDt=listing.replace('-', '')):
+        other = spac_of(r['itmsNm'])
+        if r.get('mrktCtg') == 'KONEX' or bool(spac) != bool(other):
+            continue
+        if other[1] != spac[1] if spac else int(float(r['clpr'])) - int(float(r.get('vs') or 0)) != price:
+            continue
+        got = first_days([h for h in rows(likeSrtnCd=r['srtnCd'], **span) if h['srtnCd'] == r['srtnCd']], listing)
+        if got:
+            out.append((r, got))
+    return out[0] if len(out) == 1 else (None, None)
+
+
+def look(s, stocks=()):
     """(찾은 시세 또는 None, 기록할 말)"""
     name, listing = s['name'], s['listing']
     a, d = dt.date.fromisoformat(listing), listing.replace('-', '')
@@ -146,17 +168,21 @@ def look(s):
         r = pick([h for h in hist if h['basDt'] == d], name)
         if r:
             break
-    if not r:
-        first = {}
-        for h in hist:
-            first[(h['itmsNm'], h['srtnCd'])] = min(h['basDt'], first.get((h['itmsNm'], h['srtnCd']), '9'))
-        start = min(first.values(), default='')
-        new = [f'{n}({c}) {f}' for (n, c), f in first.items() if f > start]
-        return None, f'{listing}에 거래된 같은 이름의 종목이 없거나 여럿임. 앞 두 글자가 같고 그 무렵 처음 거래된 종목: {", ".join(new) or "없음"}'
-    # 이름이 도중에 바뀌었을 수 있으니 날짜별 시세는 종목코드로 다시 읽는다.
-    got = first_days([h for h in rows(likeSrtnCd=r['srtnCd'], **span) if h['srtnCd'] == r['srtnCd']], listing)
-    if not got:
-        return None, f'상장일 전에도 거래된 종목({r["srtnCd"]})이라 쓰지 않음'
+    if r:
+        # 이름이 도중에 바뀌었을 수 있으니 날짜별 시세는 종목코드로 다시 읽는다.
+        got = first_days([h for h in rows(likeSrtnCd=r['srtnCd'], **span) if h['srtnCd'] == r['srtnCd']], listing)
+        if not got:
+            return None, f'상장일 전에도 거래된 종목({r["srtnCd"]})이라 쓰지 않음'
+    else:
+        r, got = by_facts(s, stocks)
+        if not r:
+            first = {}
+            for h in hist:
+                first[(h['itmsNm'], h['srtnCd'])] = min(h['basDt'], first.get((h['itmsNm'], h['srtnCd']), '9'))
+            start = min(first.values(), default='')
+            new = [f'{n}({c}) {f}' for (n, c), f in first.items() if f > start]
+            return None, f'{listing}에 처음 거래된 이 종목을 확정하지 못함. 앞 두 글자가 같고 그 무렵 처음 거래된 종목: {", ".join(new) or "없음"}'
+        print(f'  이름은 다르지만 상장일과 공모가(스팩은 호수)가 맞음: {name} -> {r["itmsNm"]}({r["srtnCd"]})', flush=True)
     # 상장일의 대비는 공모가 기준이다. 어긋나도 막지는 않고 기록만 남긴다.
     base = int(float(r['clpr'])) - int(float(r.get('vs') or 0))
     note = f', 기준가 {base:,}원과 공모가 {s["price"]:,}원이 다름' if s.get('price') and base != s['price'] else ''
@@ -179,10 +205,10 @@ def main(past=False):
 
     def safe(s):
         try:
-            return look(s)
+            return look(s, stocks)
         except PriceError as e:
             return e, str(e)
-    with ThreadPoolExecutor(6) as ex:
+    with ThreadPoolExecutor(3) as ex:
         for s, (got, say) in zip(todo, ex.map(safe, todo)):
             tag = '실패' if isinstance(got, PriceError) else '찾음' if got else '없음'
             bad += tag == '실패'

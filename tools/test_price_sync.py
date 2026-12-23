@@ -45,4 +45,21 @@ def fake(**q):
 p.rows = fake
 assert p.look(S('가나해피제12호스팩', '2026-12-01'))[0]['code'] == '900001' and calls == ['가나', '900001']
 assert p.look(S('가나테크', '2026-12-01'))[0] is None
+
+# 이름이 바뀐 종목: 상장일, 첫 거래, 공모가(기준가 1000)가 맞고 하나뿐일 때만
+def market(day, extra=()):
+    def f(**q):
+        if 'likeItmsNm' in q: return []
+        if 'basDt' in q: return day
+        return [x for x in [*day, *extra] if x['srtnCd'] == q['likeSrtnCd']]
+    return f
+A, B, C = row('20261201', name='옛이름'), row('20261201', code='900002', name='다른곳'), {**row('20261201', code='900003', name='값다름'), 'vs': '50'}
+new = S('새이름', '2026-12-01', price=1000)
+p.rows = market([A, C]);  assert p.look(new, [new])[0]['code'] == '900001'
+p.rows = market([A, B]);  assert p.look(new, [new])[0] is None, '둘이면 비워 둔다'
+p.rows = market([A, B], [row('20261130', code='900002')]);  assert p.look(new, [new])[0]['code'] == '900001', '전부터 거래된 종목은 뺀다'
+p.rows = market([A]);  assert p.look(new, [new, S('쌍둥이', '2026-12-01', price=1000)])[0] is None
+assert p.look(S('새이름', '2026-12-01'), [])[0] is None, '공모가를 모르면 비워 둔다'
+p.rows = market([row('20261201', name='DB스팩12호')]);  assert p.look(S('디비제12호스팩', '2026-12-01'), [])[0]
+p.rows = market([row('20261201', name='DB스팩13호')]);  assert p.look(S('디비제12호스팩', '2026-12-01'), [])[0] is None
 print('ok')
