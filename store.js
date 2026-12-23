@@ -56,9 +56,23 @@ const mergeDart = (hand, auto, isHol = () => false) => {
     return day(t);
   };
   const after = n => n % 1 ? '15일' : [n >= 12 && `${Math.floor(n / 12)}년`, n % 12 && `${n % 12}개월`].filter(Boolean).join(' ');
+  /* 기관이 확약하고 받은 물량은 신고서의 해제 표에 들어 있지 않아 따로 더한다. 같은 날 풀리는 줄은 하나로 합치고 inst에 기관 몫을 남긴다. */
+  const term = t => { const m = /^(\d+)(일|개월|년)$/.exec(t) || []; return m[2] === '일' ? (+m[1] === 15 ? .5 : 0) : +m[1] * (m[2] === '년' ? 12 : 1) || 0; };
+  const locks = (s, a) => {
+    const total = a.lock?.total || a.demand?.listed, share = q => total ? Math.round(q / total * 1e4) / 100 : null;
+    const by = new Map((a.lock?.unlocks || []).map(u => [u.months, { months: u.months, qty: u.qty, pct: u.pct }]));
+    for (const l of a.result?.locks || []) {
+      const n = term(l.after); if (!n || !l.qty) continue;
+      const u = by.get(n) || { months: n, qty: 0 };
+      by.set(n, { ...u, qty: u.qty + l.qty, pct: share(u.qty + l.qty), inst: l.qty });
+    }
+    return [...by.values()].sort((x, y) => x.months - y.months).map(({ months, ...u }) => ({ date: release(s.listing, months), after: after(months), ...u }));
+  };
   const extra = (s, a) => {
-    if (!s.withdrawn && a.lock) s.lockups = a.lock.unlocks.map(u => ({ date: release(s.listing, u.months), after: after(u.months), qty: u.qty, pct: u.pct }));
-    if (!s.withdrawn && a.check) s.check = a.check;
+    if (s.withdrawn) return s;
+    const l = locks(s, a);
+    if (l.length) { s.lockups = l; if (!a.lock) s.lockPartial = true; }
+    for (const k of ['check', 'demand', 'result']) if (a[k]) s[k] = a[k];
     return s;
   };
   const left = [...auto], out = hand.map(h => {
@@ -77,7 +91,7 @@ const mergeDart = (hand, auto, isHol = () => false) => {
     return extra(s, a);
   });
   left.forEach((a, i) => {
-    const { notes = [], seen, lock, check, ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
+    const { notes = [], seen, lock, check, demand, result, ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
     if (s.subStart) out.push(extra({ ...s, seq: 1e6 + i, memo: memo(s, ['DART 공시에서 자동으로 가져온 일정이에요', ...wait, ...notes]) }, a));
   });
   return out;

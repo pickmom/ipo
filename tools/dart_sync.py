@@ -5,6 +5,7 @@ OpenDART 인증키는 환경변수 DART_API_KEY로만 받는다. 파일이나 �
 직접 만든 일정(schedule.json)은 읽지도 고치지도 않는다. 합치는 일은 store.js가 한다.
 """
 import datetime as dt
+import functools
 import html
 import io
 import json
@@ -25,7 +26,7 @@ OUT = os.path.join(ROOT, 'dart.json')
 PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 6  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 7  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -423,6 +424,157 @@ def bids_of(text, low, high):
     return best
 
 
+def won(s):
+    """'(1,607)', '(-)1,607', '△1,607', '-1,607(-48.5%)'도 읽는다. 못 읽으면 None."""
+    s = re.sub(r'\s', '', s)
+    m = re.match(r'(\(-\)|[-△▲(]|\(△\)?)?(\d[\d,]*(?:\.\d+)?)', s)
+    return None if not m else float(m[2].replace(',', '')) * (-1 if m[1] else 1)
+
+
+def value_of(texts, low, high):
+    """할인 전 주당 평가가액. 함께 적힌 할인율로 희망가 범위가 그대로 나오는 값만 쓴다."""
+    for text in texts:
+        for part in (' '.join(after_fix(text)), text):
+            rates = {tuple(sorted((float(a), float(b)))) for a, b in re.findall(r'(\d+(?:\.\d+)?)\s*%\s*[~∼〜-]\s*(\d+(?:\.\d+)?)\s*%', part)}
+            for v in reversed(re.findall(r'(?:평가\s*가\s*액|평가\s*가치|평가\s*가격|주당\s*가치|주당\s*가액)[^|\d]{0,20}\|?\s*([\d,]{4,})\s*(?:원|\|)', part)):
+                v = num(v)
+                if v and high and v >= high and any(abs((1 - high / v) * 100 - a) < 0.25 and abs((1 - low / v) * 100 - b) < 0.25 for a, b in rates):
+                    return v
+    return None
+
+
+def brokers_of(text):
+    """증권사별 일반청약자 배정 물량과 최소 청약 주식수. [{broker, qty, min}]"""
+    out, text = {}, ' '.join(after_fix(text))
+    for m in re.finditer(r'일반\s*(?:청약자|투자자)\s*(?:\(청약자\))?\s*배정\s*(?:물량|수량)\s*\|', text):
+        part = re.split(r'\|\s*주\s*\d*\s*\)\s*\||[\]】]|청약\s*주식\s*수', text[m.end():m.end() + 900].replace('| 주) |', '| - |').replace('| 주1) |', '| - |', 1))[0]
+        for name, qty in re.findall(r'([^|]*증권[^|]{0,14})\|\s*([\d,]+)\s*주?\s*\|', part):
+            out[broker(name)] = {'broker': broker(name), 'qty': num(qty)}
+    for m in re.finditer(r'([가-힣A-Za-z]+(?:투자)?증권)\s*(?:㈜|\(주\)|주식회사)?\s*(?:의)?\s*(?:일반\s*청약자)?\s*청약\s*(?:주식별|주식수별)?\s*(?:청약)?\s*단위\s*[\]】>][^|]*\|\s*청약\s*주식\s*수\s*\|\s*청약\s*단위\s*\|\s*([\d,]+)\s*주?\s*(?:이상|~)', text):
+        if broker(m[1]) in out:
+            out[broker(m[1])]['min'] = num(m[2])
+    return list(out.values())
+
+
+RULEBOOK = (  # 규정을 그대로 옮긴 글. 이 종목 이야기가 아니므로 지우고 읽는다.
+    r'환매청구권\s*행사\s*가능\s*기간\s*가\.\s*제1항.{0,200}?\d+\s*개월\s*까지\s*2\.',
+    r'상장규정」\s*제[^|]{0,60}?(?:에\s*따른|의\s*요건을\s*충족하는)\s*(?:기술성장\s*기업|기업\s*\(이하\s*["“\']?\s*이익\s*미실현\s*기업["”\']?\s*이라\s*한다\))의?\s*상장을\s*위하여\s*주식을\s*인수',
+    r'기술성장기업\s*(?:또는\s*제|:\s*모집)', r'상장법인\s*\([^)]*제외[^)]*\)', r'인수회사가\s*일반청약자에게\s*제1항의\s*환매청구권을\s*부여하는\s*경우',
+)
+
+
+def own_words(text):
+    for r in RULEBOOK:
+        text = re.sub(r, ' ', text)
+    return text
+
+
+def putback_of(texts):
+    """일반청약자 환매청구권. (있음/없음, 몇 개월). 부여한다는 말과 안 한다는 말이 함께 있으면 비운다."""
+    texts = list(texts)
+    for text in texts:
+        t = own_words(' '.join(after_fix(text)))
+        t = t if '환매청구권' in t else own_words(text)
+        no = re.search(r'환매\s*청구권[^.|]{0,80}(?:부여하지\s*(?:않|아니)|미\s*부여|부여되지\s*않)', t) or re.search(r'제10조의3\s*(?:\(환매청구권\))?\s*제\s*1\s*항[^.|]{0,60}(?:존재하지\s*않습|해당하지\s*않(?:습|으므로|아))', t)
+        yes = re.search(r'환매\s*청구권[^.|]{0,80}(?<!미)부여\s*(?:합니다|하였습|할\s*예정|하기로|하며)|제10조의3\s*(?:\(환매청구권\))?\s*제\s*1\s*항\s*제\s*\d\s*호에\s*해당하(?:며|는\s*사항이\s*존재하며)', t)
+        if yes and not no:
+            near = ' '.join(re.findall(r'[^.|]{0,140}환매\s*청구권[^.|]{0,140}', ' '.join([t] + [own_words(x) for x in texts])))
+            months = {int(x) for x in re.findall(r'상장일\s*(?:부터|로부터|이후)\s*(\d+)\s*개월', near)}
+            return True, months.pop() if len(months) == 1 else None
+        if no and not yes:
+            return False, None
+    return None, None
+
+
+SPECIAL = (('이익미실현', r'이익\s*미실현\s*(?:기업|요건|특례)'), ('성장성 추천', r'성장성\s*추천'), ('기술성장기업', r'기술성장\s*(?:기업|특례)|기술\s*(?:평가)?\s*특례'))
+
+
+def special_of(text):
+    """특례상장 종류. 회사가 스스로 그 요건으로 상장한다고 적은 문장이 있을 때만 쓴다. 특례라는 말이 규정 인용뿐이면 ''."""
+    text, own = own_words(text), {}
+    for m in re.finditer(r'(?:당사|동사|금번\s*공모)(?:는|의|가)[^.|]{0,260}', text):
+        s = m[0]
+        if re.search(r'해당하지\s*(?:않|아니)|아닌|않는\s*일반', s) or not re.search(r'상장|적용|해당', s):
+            continue
+        for name, pat in SPECIAL:
+            if re.search(pat, s):
+                own[name] = own.get(name, 0) + 1
+                break
+    if own and max(own.values()) > 1:
+        return max(own, key=own.get)
+    return None if own or sum(len(re.findall(p, text)) for _, p in SPECIAL) > 3 else ''
+
+
+CORP = r'㈜|\(주\)|주식회사'
+
+
+def names_in(s):
+    """쉼표로 늘어놓은 회사 이름들. 문장 앞머리가 섞이면 버린다."""
+    s = re.sub(r'\b((?:Co|Inc|Ltd|Corp|LLC|PLC)\.?)\s*,\s*((?:Ltd|Inc|LLC)\.?)', r'\1 \2', s)
+    s = re.sub(r',\s*((?:Inc|Ltd|LLC|Corp|Co|PLC|S\.A|N\.V)\b\.?)', r' \1', s)
+    names = [re.sub(r'\s+', ' ', re.sub(CORP + r'|^\s*[가-힣]{2,6}의\s|^.*상장(?:된|한)\s', ' ', n)).strip(' .\'"“”‘’·-') for n in re.split(r'\s*,\s*|\s+(?:및|와|과)\s+', s)]
+    return names if all(1 < len(n) <= 40 and not re.search(r'[|()[\]]|습니다|하여|으로|대한|기업|회사', n) for n in names) else []
+
+
+def peers_of(text):
+    """공모가를 매길 때 견준 비교회사. 'A, B, C 총 3개사를 비교기업으로 선정'처럼 이름 수가 적힌 수와 맞는 문장이나,
+    회사별 배수의 평균이 적용 배수와 맞는 표에서만 읽는다."""
+    votes = Counter()
+    for m in re.finditer(r'(?:(?:총|등|의|\s)\s*)*(\d{1,2})\s*개\s*(?:회사|기업|업체|사)', text):
+        n = int(m[1])
+        around = text[max(0, m.start() - 160):m.end() + 120]
+        if not 1 < n <= 12 or not re.search(r'(?:비교|유사)\s*(?:대상\s*)?(?:기업|회사)', around) or not re.search(r'선정|적용', text[m.end():m.end() + 90] + text[max(0, m.start() - 60):m.start()]):
+            continue
+        final = 3 if re.search(r'최종|공모가', around) else 1
+        head = re.split(r'(?<=다)\.\s*|[|:]|충족하는|결과|최종적으로|최종|고려하여|당사는|동사는|㈜는|기업은|회사는|회사인|기업인|회사로|기업으로', text[max(0, m.start() - 60 * n):m.start()])[-1]
+        inner = re.match(r'\s*[(\[]([^()\[\]]{4,300})[)\]]', text[m.end():m.end() + 320])
+        # 국내와 해외를 나눠 적은 글은 일부만 읽게 되고, 경쟁회사나 탈락한 회사를 적은 글은 비교회사가 아니다
+        if re.search(r'국내|해외|비상장', text[max(0, m.start() - 60 * n):m.end()]) or re.search(r'경쟁|제외', text[max(0, m.start() - 60):m.end() + 90]):
+            continue
+        for s in (inner[1] if inner else '', head):
+            names = names_in(s)
+            if len(names) == n and len(set(names)) == n:
+                votes[tuple(names)] += final
+                break
+    if votes:
+        best = max(votes, key=lambda k: votes[k])
+        if votes[best] >= 3:
+            return list(best)
+    return []
+
+
+def margins_of(text, filed):
+    """연간 순이익률. 매출과 당기순이익이 함께 있는 표에서 계산하고, 두 표 이상에서 같은 값이 나온 해만 쓴다."""
+    seen = {}
+    head = re.compile(r'(?:구\s*분|과\s*목|항\s*목|계정\s*과목|사업\s*연도)[^|]{0,20}\|((?:[^|]{0,40}20\d\d[^|]{0,40}\|){2,6})')
+    for m in head.finditer(text):
+        cols = [c.strip() for c in m[1].split('|')[:-1]]
+        body = text[m.end():m.end() + 5000]
+        stop = head.search(body)
+        body = body[:stop.start()] if stop else body
+        cell = r'((?:[^|]{0,40}\|){%d})' % len(cols)
+        rev = re.search(r'(?:^|\|)\s*(?:[ⅠI1]\s*\.?\s*)?(?:매출\s*액?|영업\s*수익|수익\s*\(매출액\))\s*(?:\([^|)]*\))?\s*\|' + cell, body)
+        net = re.search(r'\|\s*(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIVX\d]+\s*\.?\s*)?(?:당\s*기|반\s*기|분\s*기)?\s*순\s*(?:이익|손실|손익)\s*(?:\([^|]*\))?\s*\|' + cell, body)
+        if not rev or not net:
+            continue
+        for c, r, n in zip(cols, rev[1].split('|'), net[1].split('|')):
+            y = re.search(r'(20\d\d)', c)
+            if re.search(r'반기|분기|\dQ|LTM|[1-9]\s*월|상반|누적', c) and not re.search(r'12\s*월', c):
+                continue
+            r, n = won(r), won(n)
+            if r and n is not None and r > 0:
+                est = int(y[1]) >= filed or bool(re.search(r'\dE\b|\(E\)|추정|예상|전망|목표', c))
+                k = (int(y[1]), est)
+                seen.setdefault(k, {}).setdefault(round(n / r * 100, 1), []).append(r)
+    out = []
+    for (y, est), vs in sorted(seen.items()):
+        best = max(vs, key=lambda v: len(vs[v]))
+        if len(vs[best]) > 1 and sum(len(x) == len(vs[best]) for x in vs.values()) == 1:
+            out.append({'year': y, 'pct': best, 'est': est})
+    done = [x for x in out if not x['est']]
+    return done[-3:] + [x for x in out if x['est'] and (not done or x['year'] > done[-1]['year'])][:2]
+
+
 def result_of(text):
     """증권발행실적보고서의 청약·배정 결과와 기관 확약 배정. 표의 합계가 맞을 때만 쓴다."""
     out = {}
@@ -445,6 +597,7 @@ def result_of(text):
         for n, v in rows.items():
             got[who(n)] = got.get(who(n), 0) + v[7]
         gen = next((v for n, v in rows.items() if who(n) == '일반'), None)
+        out['planned'] = int(sum(v[0] for n, v in rows.items() if who(n) != '우리사주'))
         out['alloc'] = [{'who': k, 'qty': int(q), 'pct': round(q / total[7] * 100, 2)} for k, q in got.items() if q]
         # 청약 수량은 합계와 맞거나, 금액을 공모가(또는 증거금 절반)로 나눈 값과 맞을 때만 쓴다.
         price = total[8] / total[7]
@@ -463,6 +616,36 @@ def result_of(text):
                 if inst and len(sums) >= 2 and abs(got_all - inst) <= 2 and abs(sums[q] - inst) <= 2:
                     out['locks'] = [{'after': a, 'qty': int(v[q]), 'pct': round(v[q] / inst * 100, 2)} for a, v in by_term(held)]
     return out
+
+
+def floats(res, planned, s):
+    """상장일에 실제로 팔 수 있는 물량. 신고서의 유통가능 물량에서 기관이 확약하고 받은 물량을 뺀 값이다.
+    공모주 가운데 바로 팔 수 있는 몫(우리사주 밖의 물량)을 빼면 기존 주주 몫이 남는다."""
+    total, free = s.get('lock', {}).get('total'), (s.get('check') or {}).get('floatQty')
+    if not total or not free or not planned or 'locks' not in res:
+        return {}
+    hold = free - planned
+    qty = hold + sum(a['qty'] for a in res['alloc'] if a['who'] != '우리사주') - sum(a['qty'] for a in res['locks'] if a['after'] != '없음')
+    if hold < 0 or not 0 < qty <= total:
+        return {}
+    return {'floatQty': qty, 'floatPct': round(qty / total * 100, 2), 'holdQty': hold, 'holdPct': round(hold / total * 100, 2), 'holdBase': 'listed'}
+
+
+def facts_of(final, texts, s, table):
+    """청약 전에 함께 보는 값들. 확정 신고서를 먼저 보고, 없으면 앞선 신고서에서 읽는다."""
+    docs = [final] + [x for x in texts() if x != final]
+    full = max(docs, key=len)
+    out = {'listed': table[-1][1] if table else None}
+    if not s['spac']:
+        out['value'] = value_of(docs, s['low'], s['high'])
+        out['margins'] = margins_of(full, int(s['id'][1:5]))
+        out['peers'] = next((x for x in map(peers_of, reversed(docs)) if x), None)
+        out['special'] = special_of(full)
+        out['putback'], out['putbackMonths'] = putback_of(docs)
+    out['brokerQty'] = next((x for x in map(brokers_of, docs) if x), None)
+    mins = {b.get('min') for b in out['brokerQty'] or []}
+    out['minQty'] = mins.pop() if len(mins) == 1 else None
+    return {k: v for k, v in out.items() if v is not None and v != []}
 
 
 def groups(j):
@@ -499,6 +682,7 @@ def seen_key(o):
 
 
 def build(o, corp, old, doc=document, api=call):
+    doc = functools.lru_cache(None)(doc)  # 같은 신고서를 여러 규칙이 거듭 읽는다
     first, last = o['reg'][0], o['reg'][-1]
     name, spac, notes = short_name(last['corp_name']), is_spac(last['corp_name']), []
     text, used = '', last
@@ -561,21 +745,44 @@ def build(o, corp, old, doc=document, api=call):
             return None  # 이미 상장한 회사의 증자는 희망공모가액 범위가 없다
         else:
             notes.append('희망가를 공시에서 읽지 못했어요')
-        rate = held = None
-        fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
-        if fixed and not s['withdrawn']:
-            s['price'] = final_price(doc(fixed[-1]['rcept_no']))
-            rate, held = demand_of(doc(fixed[-1]['rcept_no']))
+    fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
+    link = lambda f: {'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
+    if fixed and not s['withdrawn']:
+        final = doc(fixed[-1]['rcept_no'])
+        if not spac:
+            s['price'] = final_price(final)
             if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
-    if not spac and not s['withdrawn']:
-        table = next((x for x in map(unlocks_of, texts()) if x), None)
+        rate, held = demand_of(final)
+        table = None if spac else next((x for x in map(unlocks_of, texts()) if x), None)
+        bids, pledges = bids_of(final, s['low'], s['high']), pledges_of(final)
+        if bids and pledges and bids[:2] != pledges[:2]:  # 같은 수요예측을 적은 두 표가 다르면 어느 쪽도 쓰지 않는다
+            bids = pledges = held = None
+        got = {}
+        if bids or pledges:
+            got['count'] = (bids or pledges)[0]
+        if bids:
+            got['prices'] = [{'k': k, 'n': bids[2][k][0], 'pct': round(bids[2][k][1] / bids[1] * 100, 2)} for k in ('over', 'top', 'mid', 'low', 'under', 'none') if k in bids[2]]
+        if pledges:
+            got['locks'] = [{'after': a, 'qty': q, 'pct': round(q / pledges[1] * 100, 4)} for a, q in pledges[2] if q]
+        got.update(facts_of(final, texts, s, table))
+        if got:
+            s['demand'] = {**got, **link(fixed[-1])}
+    elif not spac and not s['withdrawn']:  # 수요예측 전에는 신고서에 있는 값만 보여 준다
+        table, rate, held = next((x for x in map(unlocks_of, texts()) if x), None), None, None
+        got = facts_of(text, texts, s, table)
+        if got:
+            s['demand'] = {**got, **link(used)}
+    if not s['withdrawn'] and (fixed or not spac):
         if table:
             s['lock'] = lockups(table)
         if table or rate or held is not None:
-            f = fixed[-1] if fixed else last
-            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else None, 'floatQty': table[0][1] if table else None,
-                          'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
+            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else None, 'floatQty': table[0][1] if table else None, **link(fixed[-1] if fixed else last)}
+    if o['res'] and not s['withdrawn']:
+        res = result_of(doc(o['res'][-1]['rcept_no']))
+        planned = res.pop('planned', None)
+        if res:
+            s['result'] = {**res, **floats(res, planned, s), **link(o['res'][-1])}
     if o['res'] and not s['withdrawn']:
         for r in reversed(o['res']):
             s['listing'] = listing_of(doc(r['rcept_no']), pay[0] if pay else '')
