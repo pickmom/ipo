@@ -272,26 +272,197 @@ def cells_after(text, at):
     return [float(re.sub(r':\s*1$|,', '', c.strip()).strip() or 0) if c.strip() != '-' else 0.0 for c in m[0].split('|')[:-1]] if m else []
 
 
+def term(label):
+    """'6개월 확약' → '6개월'. 화면에 쓰는 기간 이름으로 맞춘다."""
+    m = re.search(r'(\d+)\s*(개월|년|주일?|일)', label)
+    if not m:
+        return ''
+    n, unit = int(m[1]), m[2]
+    if unit.startswith('주'):
+        n, unit = n * 7 + (n == 2), '일'  # 2주 확약은 15일 확약과 같은 칸이다
+    return f'{n}{unit}'
+
+
+CELLS = r'((?:\s*(?:[\d,.]+\s*%?|-|)\s*\|)+?)'
+HELD = r'(\d+\s*(?:개월|년|주일?|일)|미|확약\s*합계|소\s*계)[^|\d]{0,14}\|'
+
+
+def held_tables(text):
+    """기간별 확약 표들. [([(기간, 숫자 칸)], 합계 줄의 숫자 칸)]. 미확약은 '없음'이고 줄의 차례는 가리지 않는다."""
+    row = re.compile(r'\s*' + HELD + CELLS + r'(?=\s*(?:\d+\s*(?:개월|년|주일?|일)|[가-힣])|$)')
+    total = re.compile(r'\s*(?:총?\s*합\s*계|총\s*계|계)\s*\|((?:\s*(?:[\d,.]+\s*%?|-|)\s*\|)+)')
+    one = lambda c: 0.0 if c in ('-', '') else float(c) if re.fullmatch(r'\d+(\.\d+)?', c) else -1.0
+    nums = lambda s: [one(re.sub(r'[%,\s]', '', c)) for c in s.split('|')[:-1]]
+    out, at = [], 0
+    for m in re.finditer(r'(?:^|[|)\s])\s*(?=' + HELD + r')', text):
+        if m.end() < at:
+            continue
+        rows, end = [], m.end()
+        while True:
+            r = row.match(text, end)
+            if not r:
+                break
+            if '계' not in r[1]:
+                rows.append(('없음' if r[1] == '미' else term(r[1]), nums(r[2])))
+            end = r.end()
+        t = total.match(text, end)
+        if t and len(rows) > 1 and any(a == '없음' for a, _ in rows):
+            v = nums(t[1])
+            n = len(rows[0][1])
+            if all(len(x) == n for _, x in rows) and len(v) >= n:
+                out.append((rows, v[:n]))
+        at = max(end, m.end())
+    return out
+
+
+MONTHS = {'년': 12, '개월': 1, '일': 1 / 30}
+
+
+def by_term(rows):
+    """긴 기간부터, 미확약은 맨 뒤로."""
+    size = lambda a: -1 if a == '없음' else next(int(re.match(r'\d+', a)[0]) * v for k, v in MONTHS.items() if a.endswith(k))
+    return sorted(rows, key=lambda r: -size(r[0]))
+
+
+def pledges_of(text):
+    """의무보유 확약기간별 수요예측 참여내역. (참여 건수, 신청 수량, [(기간, 수량)])
+    기간별 숫자를 더한 값이 합계와 맞는 표만 쓰고, 여럿이면 신청 수량이 가장 큰 표를 쓴다."""
+    found = {}
+    for rows, total in held_tables(text):
+        for a, b, step in ((-3, -2, 3), (-2, -1, 2)):  # 마지막 묶음이 합계다: (건수, 수량, 신청가격) 또는 (건수, 수량)
+            if len(total) % step or len(total) < step * 2:
+                continue
+            n, q = total[a], total[b]
+            if q > 10000 and 0 < n < q and sum(v[a] for _, v in rows) == n and sum(v[b] for _, v in rows) == q and q >= max(total[1::step]):
+                found[q] = (int(n), int(q), by_term([(name, int(v[b])) for name, v in rows]))
+    return found[max(found)] if found else None
+
+
 def demand_of(text):
     """발행조건확정 신고서의 수요예측 결과. (기관 경쟁률, 의무보유 확약 비율 %)
     기관 유형별 숫자를 더한 값이 합계 칸과 맞을 때만 쓴다."""
-    rates, locks = set(), set()
+    rates = set()
     for m in re.finditer(r'경쟁률\s*(?:\([^)|]*\))?\s*\|', text):
         v = cells_after(text, m.end())
         if len(v) >= 5 and v[-1] > 0 and abs(sum(v[:-1]) - v[-1]) <= max(0.1, v[-1] * 0.002):
             rates.add(v[-1])
-    for m in re.finditer(r'미\s*확약\s*\|', text):
-        none = cells_after(text, m.end())
-        total = re.compile(r'(?:\s*[\d,.\-]+\s*\|)+\s*(?:합\s*계|총\s*계|계)\s*\|').match(text, m.end())
-        total = cells_after(text, total.end()) if total else []
-        kept = [cells_after(text, k.end()) for k in list(re.finditer(r'\d+\s*(?:개월|일)\s*(?:확약)?\s*\|', text[:m.start()]))[-4:]]
-        # 마지막 세 칸이 합계의 건수, 수량, 신청가격이다. 외국 기관과 합계가 함께 있는 표만 해당한다.
-        if len(none) >= 3 and len(total) == len(none) and all(len(k) == len(none) for k in kept):
-            n, q, held = total[-3], total[-2], sum(k[-2] for k in kept)
-            if q > 10000 and n < q and held + none[-2] == q and none[-3] + sum(k[-3] for k in kept) == n and q >= max(total[1::3]):
-                locks.add((q, round(held / q * 100, 2)))
-    lock = max(locks)[1] if locks else None
-    return (rates.pop() if len(rates) == 1 else None), lock
+    p = pledges_of(text)
+    return (rates.pop() if len(rates) == 1 else None), round((1 - p[2][-1][1] / p[1]) * 100, 2) if p else None
+
+
+def price_zone(label, low, high):
+    """신청가격 분포의 줄 이름을 희망가 범위와 견준 자리. over 상단 초과, top 상단, mid 사이, low 하단, under 하단 미만, none 미제시."""
+    s = re.sub(r'[\s,]', '', label)
+    if '미제시' in s:
+        return 'none'
+    ps = [int(x) for x in re.findall(r'(\d{3,7})원?', re.sub(r'\d+(?:\.\d+)?%', '', s))]
+    if ps:
+        lo, hi = min(ps), max(ps)
+        if len(ps) == 1:
+            if '초과' in s or '이상' in s:
+                return 'over' if lo > high or (lo == high and '초과' in s) else 'top' if lo == high else ''
+            if '미만' in s or '이하' in s:
+                return 'under' if hi < low or (hi == low and '미만' in s) else 'low' if hi == low else ''
+            return 'over' if lo > high else 'under' if hi < low else 'top' if lo == high else 'low' if lo == low else 'mid'
+        if lo >= high:
+            return 'over'
+        if hi <= low:
+            return 'under'
+        if lo < low or hi > high:
+            return ''
+        return 'top' if hi == high and '이하' in s else 'low' if lo == low and '이상' in s else 'mid'
+    if re.search(r'상단.*초과|상위.*100%초과', s) or s == '상단초과':
+        return 'over'
+    if re.search(r'하단.*미만|하위.*100%미만', s):
+        return 'under'
+    if '%' in s or '중간' in s:
+        return 'top' if '100%이하' in s and '상' in s else 'low' if '100%이상' in s and '하' in s else 'mid'
+    return 'top' if '상단' in s else 'low' if '하단' in s else 'mid' if re.search(r'밴드내|범위내|이내', s) else ''
+
+
+def bids_of(text, low, high):
+    """수요예측 신청가격 분포. (건수, 수량, {자리: [건수, 수량]}). 줄을 더해 합계와 맞는 표만 쓴다."""
+    if not low or not high:
+        return None
+    row = re.compile(r'\|?\s*([^|]{1,60}?)\s*\|((?:\s*(?:[\d,.]+\s*%?|-)\s*\|){2,})')
+    best = None
+    for at in re.finditer(r'(?:신청|제시)\s*가격\s*(?:별)?\s*분포', text):
+        part = text[at.end():at.end() + 12000]
+        zones, sums, end = {}, None, None
+        for m in row.finditer(part):
+            name = re.sub(r'\s', '', m[1])
+            vals = [0.0 if c.strip() == '-' else float(re.sub(r'[%,\s]', '', c) or 0) if re.fullmatch(r'\s*\d[\d,]*(\.\d+)?\s*%?\s*', c) else None for c in m[2].split('|')[:-1]]
+            share = ['%' in c for c in m[2].split('|')[:-1]]
+            if None in vals:
+                zones, end = {}, None
+                continue
+            if re.fullmatch(r'합계|총계|계|총합계', name):
+                sums = (vals, share)
+                if zones and all(len(v) == len(vals) for v, _ in zones.values()):
+                    for a, b in ((-2, -1), (-4, -2), (-3, -2)):  # (건수, 수량)이 놓이는 자리: 끝 두 칸, 비율이 끼어 있거나 수량 뒤에만 비율
+                        if len(vals) < -a:
+                            continue
+                        n, q = vals[a], vals[b]
+                        if q > 10000 and 0 < n < q and sum(v[a] for v, _ in zones.values()) == n and sum(v[b] for v, _ in zones.values()) == q:
+                            out = {}
+                            for v, z in zones.values():
+                                if not z and v[b]:
+                                    break
+                                if z:
+                                    c = out.setdefault(z, [0, 0]); c[0] += int(v[a]); c[1] += int(v[b])
+                            else:
+                                if not best or q > best[1]:
+                                    best = (int(n), int(q), out)
+                            break
+                zones, end = {}, None
+                continue
+            if end is not None and m.start() - end > 3:
+                zones = {}
+            zones[len(zones)] = (vals, price_zone(m[1], low, high))
+            end = m.end()
+    return best
+
+
+def result_of(text):
+    """증권발행실적보고서의 청약·배정 결과와 기관 확약 배정. 표의 합계가 맞을 때만 쓴다."""
+    out = {}
+    m = re.search(r'청약\s*및\s*배정\s*현황.{0,400}?최초\s*배정', text)
+    rows = {}
+    if m:
+        for r in re.finditer(r'\|\s*([가-힣][^|\d]{0,24}?)\s*\|(?=\s*(?:[\d,]+|-)\s*\|)', text[m.end():m.end() + 2500]):
+            v = cells_after(text, m.end() + r.end())
+            name = re.sub(r'\s', '', r[1])
+            if len(v) != 10:
+                break
+            if re.fullmatch(r'합계|총계|계', name):
+                rows['계'] = v
+                break
+            rows[name] = v
+    total = rows.pop('계', None)
+    if total and rows and sum(v[7] for v in rows.values()) == total[7] > 0:
+        who = lambda n: '우리사주' if '우리사주' in n else '기관' if '기관' in n else '일반' if '일반' in n else '인수회사'
+        got = {}
+        for n, v in rows.items():
+            got[who(n)] = got.get(who(n), 0) + v[7]
+        gen = next((v for n, v in rows.items() if who(n) == '일반'), None)
+        out['alloc'] = [{'who': k, 'qty': int(q), 'pct': round(q / total[7] * 100, 2)} for k, q in got.items() if q]
+        # 청약 수량은 합계와 맞거나, 금액을 공모가(또는 증거금 절반)로 나눈 값과 맞을 때만 쓴다.
+        price = total[8] / total[7]
+        sure = gen and gen[3] and (sum(v[3] for v in rows.values()) == total[3] or any(abs(gen[4] / gen[3] - p) < 1 for p in (price, price / 2)))
+        if sure and max(gen[0], gen[7]):
+            # 다른 쪽 물량이 넘어와 늘었으면 최종 물량으로, 미달이면 처음 물량으로 나눈다. 증권사가 발표하는 경쟁률과 같은 셈이다.
+            out['rate'] = round(gen[3] / max(gen[0], gen[7]), 2)
+            out['count'] = int(gen[2])
+            e = re.search(r'균등\s*방식\s*\|\s*([\d,]+)\s*\|[^|]*\|[^|]*\|\s*비례\s*방식\s*\|\s*([\d,]+)\s*\|', text[m.end():m.end() + 3500])
+            if e and gen[2] and num(e[1]) + num(e[2]) == gen[7]:
+                out['equalAvg'] = round(num(e[1]) / gen[2], 2)
+        inst = got.get('기관')
+        for held, sums in held_tables(text):
+            for q in (-2, -1):  # (수량, 비중) 또는 수량만
+                got_all = sum(v[q] for _, v in held)
+                if inst and len(sums) >= 2 and abs(got_all - inst) <= 2 and abs(sums[q] - inst) <= 2:
+                    out['locks'] = [{'after': a, 'qty': int(v[q]), 'pct': round(v[q] / inst * 100, 2)} for a, v in by_term(held)]
+    return out
 
 
 def groups(j):
