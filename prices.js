@@ -26,7 +26,7 @@ const Prices = (() => {
   function body(s) {
     if (state === 'wait') return '<p class="soft">주가를 불러오는 중이에요.</p>';
     if (state === 'fail') return '<p class="soft">주가를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>';
-    const p = find(s), src = '<a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>';
+    const p = find(s), src = '<a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a> (공공누리 제1유형)';
     if (!p) return `<p class="soft">아직 올라온 주가가 없어요. 그날 주가는 다음 영업일 오후에 나와요.</p><p class="soft">출처: ${src}</p>`;
     const days = p.days.slice(0, N), cols = Array.from({ length: N }, (_, i) => days[i]), offer = s.price || (p.base > 0 ? p.base : null), last = days.at(-1);
     const cell = (d, f) => `<td>${!d ? '' : d.halt ? '-' : f(d)}</td>`;
@@ -34,7 +34,7 @@ const Prices = (() => {
     const pct = d => { const r = (d.close / offer - 1) * 100; return `<span class="${r > 0 ? 'up' : r < 0 ? 'down' : ''}">${r > 0 ? '+' : ''}${r.toFixed(Math.abs(r) < 100 ? 1 : 0)}%</span>`; };
     return `${candles(days, offer)}<table><thead><tr><td></td>${cols.map((d, i) => `<th scope="col">${i ? `${i + 1}일차` : '상장일'}<small>${d ? md(d.date) : ''}</small></th>`).join('')}</tr></thead><tbody>
     ${row('시초가', d => won(d.open))}${row('고가', d => won(d.high))}${row('저가', d => won(d.low))}${row('장마감', d => `<b>${won(d.close)}</b>`)}${offer ? row('공모가 대비', pct) : ''}${row('거래량', d => big(d.volume))}${row('거래대금', d => big(d.value))}</tbody></table>
-    ${/^[0-9A-Z]{6}$/.test(p.code) ? `<p><a href="https://open.shinhansec.com/goodicyber/mk/1206.jsp?code=${p.code}" target="_blank" rel="noopener">개인·외국인·기관 매매동향 보기</a></p>` : ''}
+    ${/^[0-9A-Z]{6}$/.test(p.code) ? `<p><a href="https://finance.naver.com/item/frgn.naver?code=${p.code}" target="_blank" rel="noopener">네이버 증권에서 투자자별 매매동향 보기</a></p>` : ''}
     <p class="soft">빨강은 시초가보다 오른 날, 파랑은 내린 날이에요.${offer ? ` 점선은 공모가 ${won(offer)}원이에요.` : ''}${days.some(d => d.halt) ? ' -는 거래가 없던 날이에요.' : ''} 가격은 원, 거래량은 주 단위예요.</p>
     <p class="soft">${days.length < N ? `${md(last.date)}까지 나왔어요. ` : ''}실시간이 아닌 하루 단위 주가이고, 다음 영업일 오후에 올라와요. 출처: ${src}, 종목코드 ${esc(p.code)}</p>`;
   }
