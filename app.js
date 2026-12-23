@@ -82,13 +82,13 @@ function calendar() {
   /* 달력 */
   const tally = l => l.map(([b, n]) => esc(b) + (n > 1 ? n : '')).join(', ');
   const spot = L.logoSpot(wks);
-  const sheet = `<div class="sheet"><div class="ttl"><i></i><h1><button data-a="months" title="다른 달 고르기">${y}년 ${m}월 공모주</button></h1><span>${sum.updated ? `${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트` : ''}</span></div><div class="cnt"><b>일반공모청약 ${sum.gen}종목</b><b>스팩공모청약 ${sum.spac}종목</b></div><div class="dow">${['월', '화', '수', '목', '금'].map(d => `<span>${d}<i>요일</i></span>`).join('')}</div>` + wks.map((w, i) => {
+  const sheet = `<div class="sheet"><div class="ttl"><i></i><h1><button data-a="months" title="다른 달 고르기">${y}년 ${m}월 공모주</button></h1><span>${sum.updated ? `${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트` : ''}</span></div><div class="cnt"><b>일반공모청약 ${sum.gen}종목</b><b>스팩공모청약 ${sum.spac}종목</b></div><div class="dow">${['월', '화', '수', '목', '금'].map(d => `<span>${d}<i>요일</i></span>`).join('')}</div><div class="wks">` + wks.map((w, i) => {
     const rows = Math.max(w.rows, 3);
     return `<div class="wk" style="grid-template-rows:28px repeat(${rows},minmax(var(--row),auto)) 12px">` +
       w.days.map((d, c) => `<div class="cell" style="grid-column:${c + 1}"></div>` + (d ? `<${S.editor ? 'button data-a="day" data-v="' + d + '"' : 'span'} class="day${isHol(d) ? ' hol' : ''}${d === now ? ' now' : ''}" style="grid-column:${c + 1}" ${S.editor ? `aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일 메뉴"` : ''}>${d.slice(8)}</${S.editor ? 'button' : 'span'}>` : '')).join('') +
       (spot?.week === i ? `<img class="mark${spot.dated ? ' in' : ''}" src="logo.png" alt="" style="grid-column:${spot.col + 1}/span ${spot.span}">` : '') +
       w.ev.map(e => `<button class="ev ${e.kind}" data-a="${e.rec ? 'rec' : 'stock'}" data-v="${esc(e.rec || e.s.id)}" style="grid-column:${e.col + 1}/span ${e.span};grid-row:${e.row + 2}">${evText(e)}</button>` + (e.band ? `<div class="band" style="grid-column:${e.col + 1};grid-row:${e.row + 3}">${won(e.s.low)}-${won(e.s.high)}</div>` : '')).join('') + '</div>';
-  }).join('') + '</div>';
+  }).join('') + '</div></div>';
   const box = sum.brokers.length + sum.spacBrokers.length ? `<div class="box">&lt;증권사&gt;<b>${tally(sum.brokers)}</b>${sum.spacBrokers.length ? `<b>스팩 : ${tally(sum.spacBrokers)}</b>` : ''}</div>` : '';
   /* 이달 목록 */
   const price = s => s.price ? `<span class="${L.priceClass(s)}">${won(s.price)}원</span> 확정` : s.low ? `희망가 ${won(s.low)}~${won(s.high)}원` : '';
