@@ -1,7 +1,7 @@
 /* 공개 사이트를 앱처럼 쓰게 하는 서비스 워커.
    항상 인터넷에서 새 파일을 먼저 받고, 받지 못할 때만 마지막으로 받아 둔 파일을 쓴다. */
 const CACHE = 'gongmoju-v1';
-const CORE = ['./', 'style.css', 'logic.js', 'store.js', 'prices.js', 'image.js', 'app.js', 'logo.png', 'walk.png', 'schedule.json', 'dart.json', 'dart-past.json', 'prices.json', 'icon-192.png', 'manifest.webmanifest'];
+const CORE = ['./', 'style.css', 'logic.js', 'store.js', 'prices.js', 'image.js', 'app.js', 'logo.png', 'profile.png', 'schedule.json', 'dart.json', 'dart-past.json', 'prices.json', 'icon-192.png', 'manifest.webmanifest'];
 const key = u => { const x = new URL(u); x.search = ''; x.hash = ''; if (x.pathname.endsWith('/index.html')) x.pathname = x.pathname.slice(0, -10); return x.href; };
 
 self.addEventListener('install', e => {
