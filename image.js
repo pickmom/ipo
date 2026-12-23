@@ -35,11 +35,10 @@ const Picture = (() => {
     [['일반', sum.gen, BG.sub], ['스팩', sum.spac, BG.spac]].forEach(([t, n, col], i) => { const x = X + CW * (3 + i); rect(x, 63, CW, 23, col); g.strokeStyle = '#111'; g.lineWidth = 2; g.strokeRect(x, 63, CW, 23); font(14); text(`${t}공모청약 ${n}종목`, x + CW / 2, 75, INK, 'center'); });
     font(16); ['월', '화', '수', '목', '금'].forEach((d, i) => text(d + '요일', X + CW * (i + .5), 102, INK, 'center'));
 
-    /* 워터마크: 일정 막대보다 먼저 그려서 글자를 가리지 않는다. */
+    /* 워터마크: 달력 전체에 대각선으로 한 줄. 일정 막대보다 먼저 그려서 글자를 가리지 않는다. */
     const gridH = hs.reduce((a, b) => a + b, 0);
-    g.save(); g.beginPath(); g.rect(X, top, CW * 5, gridH); g.clip(); font(21);
-    for (let r = 0, y0 = top + 60; y0 < top + gridH + 60; y0 += 96, r++) for (let x0 = X + (r % 2 ? 150 : 30); x0 < R; x0 += 250) { g.save(); g.translate(x0, y0); g.rotate(-.35); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.13)'); g.restore(); }
-    g.restore();
+    const wm = Math.min(CW * 5, gridH * 1000 / 680);
+    g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .055); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
     /* 로고 칸. 증권사 상자가 놓일 자리는 피한다. */
     const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1));
     let yy = top;
