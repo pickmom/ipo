@@ -8997,14 +8997,6 @@
     ],
     "special": "기술성장기업",
     "putback": false,
-    "brokerQty": [
-     {
-      "broker": "유안타",
-      "qty": 70000,
-      "min": 10
-     }
-    ],
-    "minQty": 10,
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
    },

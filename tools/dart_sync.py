@@ -211,10 +211,13 @@ def listing_of(text, pay):
     """증권발행실적보고서의 '증권 상장일'. 납입일 뒤 30일 안의 날짜 하나로 모일 때만 쓴다."""
     limit = (dt.date.fromisoformat(pay) + dt.timedelta(days=30)).isoformat() if pay else ''
     found = set()
-    for m in re.finditer(r'상장\s*(?:예정)?\s*일|매매\s*개시\s*(?:예정)?\s*일', text):
+    for m in re.finditer(r'상장\s*\(?\s*(?:예정)?\s*\)?\s*일|매매\s*개시\s*(?:예정)?\s*일', text):
         ds = dates(text[m.end():m.end() + 60])
-        if ds and pay and pay < ds[0] <= limit:
-            found.add(ds[0])
+        # 해를 한 해 앞으로 잘못 적은 보고서가 있다. 해만 고치면 납입일 뒤 30일 안에 들 때는 바로잡는다.
+        for x in (ds[0], f'{int(ds[0][:4]) + 1}{ds[0][4:]}') if ds and pay else ():
+            if pay < x <= limit:
+                found.add(x)
+                break
     return found.pop() if len(found) == 1 else ''
 
 
@@ -672,6 +675,8 @@ def facts_of(final, texts, s, listed):
         out['special'] = special_of(full)
         out['putback'], out['putbackMonths'] = putback_of(docs)
     out['brokerQty'] = next((x for x in (brokers_of(y, full) for y in docs) if x), None)
+    if len(out['brokerQty'] or []) != len(s['brokers'].split('/')):  # 증권사 하나라도 빠졌으면 물량이 모자라 보이므로 쓰지 않는다
+        out['brokerQty'] = None
     mins = {b.get('min') for b in out['brokerQty'] or []}
     out['minQty'] = mins.pop() if len(mins) == 1 else None
     return {k: v for k, v in out.items() if v is not None and v != []}
@@ -788,7 +793,8 @@ def build(o, corp, old, doc=document, api=call):
             if table:
                 return table, table[-1][1], table[0][1]
         total, free = next((x for x in map(float_of, main_texts()) if x), (None, None))
-        return None, total, free
+        table = None if total else next((x for x in map(unlocks_of, texts()) if x), None)
+        return (table, table[-1][1], table[0][1]) if table else (None, total, free)
 
     fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
     link = lambda f: {'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
@@ -822,7 +828,7 @@ def build(o, corp, old, doc=document, api=call):
         if table:
             s['lock'] = lockups(table)
         if free or rate or held is not None:
-            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': round(free / listed * 100, 2) if free else None, 'floatQty': free, **link(fixed[-1] if fixed else last)}
+            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else round(free / listed * 100, 2) if free else None, 'floatQty': free, **link(fixed[-1] if fixed else last)}
     if o['res'] and not s['withdrawn']:
         res = result_of(doc(o['res'][-1]['rcept_no']))
         planned = res.pop('planned', None)
