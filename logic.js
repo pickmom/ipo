@@ -110,15 +110,17 @@ const Logic = (() => {
       deposit: r.deposit ?? (offer && r.qty ? Math.round(offer * r.qty / 2) : null) };
   }
 
-  /* 다음 일정. 청약은 지금 진행 중인 종목이 먼저다. now: 가장 가까운 날의 종목들, days: 남은 날(0이면 오늘 또는 진행 중), later: 그다음 2종목. */
-  function upcoming(stocks, now) {
+  /* 다음 일정. 청약은 지금 진행 중인 종목이 먼저다. now: 가장 가까운 날의 종목들, days: 남은 날(0이면 오늘 또는 진행 중), later: 그다음 n종목. */
+  function upcoming(stocks, now, n = 2) {
     const pick = (f, end) => {
       const l = stocks.filter(s => !s.withdrawn && s[f] && end(s) >= now).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0));
       const live = l.filter(s => s[f] <= now), first = live.length ? live : l.filter(s => s[f] === l[0][f]);
-      return { first, days: first.length && !live.length ? Math.round((parse(first[0][f]) - parse(now)) / 864e5) : 0, later: l.filter(s => !first.includes(s)).slice(0, 2) };
+      return { first, days: first.length && !live.length ? Math.round((parse(first[0][f]) - parse(now)) / 864e5) : 0, later: l.filter(s => !first.includes(s)).slice(0, n) };
     };
     return { sub: pick('subStart', s => s.subEnd || s.subStart), list: pick('listing', s => s.listing) };
   }
+
+  const daysTo = (d, now) => Math.round((parse(d) - parse(now)) / 864e5);
 
   /* 가계부에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
   const monthOf = (r, c) => (c.events.length ? c.events[c.events.length - 1].date : r.subEnd || r.created || today()).slice(0, 7);
@@ -152,6 +154,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, monthOf, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, daysTo, monthOf, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
