@@ -646,7 +646,7 @@ def result_of(text):
             for q in (-2, -1):  # (수량, 비중) 또는 수량만
                 got_all = sum(v[q] for _, v in held)
                 if inst and len(sums) >= 2 and abs(got_all - inst) <= 2 and abs(sums[q] - inst) <= 2:
-                    out['locks'] = [{'after': a, 'qty': int(v[q]), 'pct': round(v[q] / inst * 100, 2)} for a, v in by_term(held)]
+                    out['locks'] = [{'after': a, 'qty': int(v[q]), 'pct': round(v[q] / inst * 100, 2)} for a, v in by_term(held) if v[q]]
     return out
 
 
