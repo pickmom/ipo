@@ -1,0 +1,132 @@
+/* 순수 계산 모음: 날짜, 달력 배치, 손익. 화면이나 저장소에 의존하지 않는다. */
+const Logic = (() => {
+  const pad = n => String(n).padStart(2, '0');
+  const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const parse = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+  const isDate = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && ymd(parse(s)) === s;
+  const add = (s, n) => { const d = parse(s); d.setDate(d.getDate() + n); return ymd(d); };
+  const dow = s => parse(s).getDay();
+  const weekend = s => dow(s) % 6 === 0;
+  const today = () => ymd(new Date());
+
+  /* 평일에 걸리는 공휴일. 음력 명절과 대체공휴일은 해마다 추가한다. */
+  const HOLIDAYS = {
+    '2026-12-25': '성탄절', '2027-01-01': '신정', '2027-02-08': '설 연휴', '2027-02-09': '설 대체공휴일',
+    '2027-03-01': '삼일절', '2027-05-03': '노동절 대체공휴일', '2027-05-05': '어린이날', '2027-05-13': '부처님오신날',
+    '2027-07-19': '제헌절 대체공휴일', '2027-08-16': '광복절 대체공휴일', '2027-09-14': '추석 연휴', '2027-09-15': '추석',
+    '2027-09-16': '추석 연휴', '2027-10-04': '개천절 대체공휴일', '2027-10-11': '한글날 대체공휴일', '2027-12-27': '성탄절 대체공휴일'
+  };
+  const holidayFn = (over = {}) => s => s in over ? over[s] : s in HOLIDAYS;
+  const nextBiz = (s, n, isHol) => { while (n > 0) { s = add(s, 1); if (!weekend(s) && !isHol(s)) n--; } return s; };
+
+  const brokers = s => (s.brokers || '').split(/[\/,]/).map(x => x.trim()).filter(Boolean);
+  /* 달력 표기: 스팩은 증권사를 괄호로 붙이지 않는다. */
+  const label = s => s.name + (!s.spac && s.brokers ? `(${brokers(s).join('/')})` : '');
+  /* 확정가 색. 검정은 희망가 밴드에만 쓰므로 밴드 안이거나 밴드를 모르면 보라색. */
+  const priceClass = s => !s.price ? '' : s.high && s.price >= s.high ? 'up' : s.low && s.price < s.low ? 'down' : 'mid';
+
+  /* 청약 기간을 실제 영업일 기준으로 끊는다. 주말이나 휴일이 끼면 조각이 나뉜다. */
+  function subRuns(s, isHol) {
+    if (!s.subStart) return [];
+    const end = s.subEnd || s.subStart, runs = []; let cur = null, n = 0;
+    for (let d = s.subStart, i = 0; d <= end && i < 31; d = add(d, 1), i++) {
+      if (weekend(d) || isHol(d)) { cur = null; continue; }
+      n++;
+      if (!cur) runs.push(cur = { nth: n, days: [] });
+      cur.days.push(d);
+    }
+    return runs;
+  }
+
+  function weeksOf(month) {
+    const [y, m] = month.split('-').map(Number), first = `${month}-01`, last = ymd(new Date(y, m, 0));
+    let mon = add(first, dow(first) === 6 ? 2 : dow(first) === 0 ? 1 : 1 - dow(first));
+    const out = [];
+    for (; mon <= last; mon = add(mon, 7)) out.push([0, 1, 2, 3, 4].map(i => add(mon, i)));
+    return out;
+  }
+
+  /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다. */
+  function layout(month, stocks, isHol) {
+    const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
+    return weeksOf(month).map(wk => {
+      const days = wk.map(d => d < `${month}-01` ? null : d), ev = [];
+      const at = d => days.indexOf(d);
+      for (const s of list) {
+        for (const r of subRuns(s, isHol)) {
+          const cols = r.days.map(at).filter(c => c >= 0);
+          if (!cols.length) continue;
+          const nth = r.nth + r.days.findIndex(d => at(d) >= 0);
+          ev.push({ s, kind: s.withdrawn ? 'off' : s.spac ? 'spac' : 'sub', col: cols[0], span: cols.length, nth, band: nth === 1 && s.low && s.high, o: nth > 1 ? 2 : 3 });
+        }
+        if (s.withdrawn) continue;
+        if (at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
+        if (at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
+      }
+      ev.sort((a, b) => a.o - b.o || a.col - b.col || (a.s.seq || 0) - (b.s.seq || 0));
+      const used = []; let rows = 0;
+      for (const e of ev) {
+        const h = e.band ? 2 : 1;
+        const free = r => { for (let i = r; i < r + h; i++) for (let c = e.col; c < e.col + e.span; c++) if (used[i]?.[c]) return false; return true; };
+        let r = 0; while (!free(r)) r++;
+        for (let i = r; i < r + h; i++) for (let c = e.col; c < e.col + e.span; c++) (used[i] ??= [])[c] = 1;
+        e.row = r; rows = Math.max(rows, r + h);
+      }
+      return { days, ev, rows };
+    });
+  }
+
+  /* 그 달에 청약을 시작하는 종목 수와 증권사별 건수. 철회 종목은 뺀다. */
+  function summary(month, stocks) {
+    const on = stocks.filter(s => !s.withdrawn && s.subStart?.startsWith(month));
+    const tally = l => {
+      const m = new Map();
+      l.forEach(s => brokers(s).forEach(b => m.set(b, (m.get(b) || 0) + 1)));
+      return [...m].sort((a, b) => b[1] - a[1]);
+    };
+    const gen = on.filter(s => !s.spac), sp = on.filter(s => s.spac);
+    const upd = stocks.filter(s => [s.subStart, s.subEnd, s.refund, s.listing].some(d => d?.startsWith(month))).map(s => s.updated || '').sort().pop();
+    return { gen: gen.length, spac: sp.length, brokers: tally(gen), spacBrokers: tally(sp), updated: upd };
+  }
+
+  /* 손익. 매도 한 건에 비용을 직접 적었으면 그 값을, 아니면 세율과 수수료율로 계산한다. */
+  function calc(r) {
+    const offer = r.offer || 0, sells = r.sells || [];
+    const rows = sells.map(x => {
+      const amt = x.price * x.qty;
+      const cost = x.cost ?? Math.floor(amt * (r.tax || 0) / 100) + Math.floor(amt * (r.fee || 0) / 100);
+      return { date: x.date, amt, cost, net: amt - cost - offer * x.qty };
+    });
+    const sold = sells.reduce((a, x) => a + x.qty, 0), subFee = r.subFee || 0;
+    const events = rows.map(x => ({ date: x.date, net: x.net })).sort((a, b) => a.date < b.date ? -1 : 1);
+    if (subFee && events.length) events[0].net -= subFee;
+    else if (subFee && r.alloc === 0) events.push({ date: r.refund || r.subEnd || r.created, net: -subFee });
+    const net = events.reduce((a, e) => a + e.net, 0), basis = offer * sold;
+    const status = r.alloc == null ? '배정 대기' : r.alloc === 0 ? '미배정' : !sold ? '보유 중' : sold < r.alloc ? '일부 매도' : '매도 완료';
+    return { rows, sold, left: Math.max(0, (r.alloc || 0) - sold), cost: rows.reduce((a, x) => a + x.cost, 0), net, basis, pct: basis ? net / basis * 100 : null, events, status,
+      deposit: r.deposit ?? (offer && r.qty ? Math.round(offer * r.qty / 2) : null) };
+  }
+
+  function stats(recs, year) {
+    const t = { net: 0, basis: 0, done: 0, win: 0, months: Array(12).fill(0), years: {}, owner: {}, broker: {} };
+    for (const r of recs) {
+      const c = calc(r);
+      for (const e of c.events) {
+        const y = e.date.slice(0, 4);
+        t.years[y] = (t.years[y] || 0) + e.net;
+        if (y !== year) continue;
+        t.net += e.net; t.months[+e.date.slice(5, 7) - 1] += e.net;
+        const o = r.owner || '이름 없음', b = r.broker || '증권사 없음';
+        t.owner[o] = (t.owner[o] || 0) + e.net; t.broker[b] = (t.broker[b] || 0) + e.net;
+      }
+      const mine = (r.sells || []).filter(x => x.date.startsWith(year));
+      if (mine.length) {
+        t.done++; t.basis += mine.reduce((a, x) => a + x.qty * (r.offer || 0), 0);
+        if (c.events.filter(e => e.date.startsWith(year)).reduce((a, e) => a + e.net, 0) > 0) t.win++;
+      }
+    }
+    return t;
+  }
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, calc, stats };
+})();
+if (typeof module !== 'undefined') module.exports = Logic;

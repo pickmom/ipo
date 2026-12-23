@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>자산메이커 공모주</title>
+<meta name="claude:search" content="한국 공모주 청약 달력과 가계부. 월요일부터 금요일까지 엑셀 표처럼 청약, 환불, 상장 일정을 색 막대로 보여 주고, 계좌별 배정 수량과 매도 내역을 적으면 세금과 수수료를 뺀 순수익과 월별 통계를 계산한다. IPO calendar, 공모주 캘린더, 청약 일정표, 수익 장부.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="wrap"><a href="#calendar" aria-label="자산메이커 공모주 달력"><img src="logo.png" width="350" height="130" alt="자산메이커"></a>
+<nav aria-label="메뉴"><a href="#calendar">달력</a><a href="#ledger">가계부</a><a href="#stats">통계</a><a href="#backup">백업·설정</a></nav></div></header>
+<div id="note" role="status" hidden><p class="wrap"></p></div>
+<main class="wrap" id="main"><p class="soft">일정을 불러오는 중이에요.</p></main>
+<dialog id="dlg"></dialog><div id="toast" popover="manual" role="status"></div>
+<script src="logic.js"></script><script src="store.js"></script><script src="app.js"></script></body></html>
