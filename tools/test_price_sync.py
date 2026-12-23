@@ -27,6 +27,22 @@ assert p.day(row('20261201', o='0', v='0')) == {'date': '2026-12-01', 'halt': Tr
 T = dt.date(2026, 12, 23)
 S = lambda n, l, **k: {'name': n, 'listing': l, **k}
 assert [s['name'] for s in p.targets([S('가', '2026-12-22'), S('나', '2026-12-23'), S('다', ''), S('라', '2026-12-01', withdrawn=True), S('가', '2026-12-22')], [], T)] == ['가']
-assert p.targets([S('가', '2026-10-01')], [{'name': '가', 'listing': '2026-10-01', 'days': [0] * 5}], T) == []
-assert p.targets([S('가', '2026-12-10')], [{'name': '가', 'listing': '2026-12-10', 'days': [0] * 5}], T)
+five = lambda n, l: {'name': n, 'listing': l, 'days': [0] * 5}
+assert p.targets([S('가', '2026-12-10')], [five('가', '2026-12-10')], T), '최근 종목은 다 모았어도 다시 본다'
+assert p.targets([S('가', '2026-10-01')], [], T) == [], '오래된 종목은 평소에 묻지 않는다'
+assert p.targets([S('가', '2026-10-01'), S('나', '2026-12-10')], [], T, past=True) == [S('가', '2026-10-01')]
+assert p.targets([S('가', '2026-10-01')], [five('가', '2026-10-01')], T, past=True) == []
+
+import json
+o = {'checked': 'x', 'source': 'y', 'stocks': [five('가', '2026-10-01'), five('나', '2026-10-02')]}
+assert json.loads(p.dump(o)) == o and json.loads(p.dump({**o, 'stocks': []}))['stocks'] == []
+
+# 조회부터 고르기까지: 온전한 이름으로 못 찾으면 앞 두 글자로 넓힌다
+calls = []
+def fake(**q):
+    calls.append(q.get('likeItmsNm') or q['likeSrtnCd'])
+    return [row('20261201', name='가나스팩12호')] if q.get('likeItmsNm') == '가나' or 'likeSrtnCd' in q else []
+p.rows = fake
+assert p.look(S('가나해피제12호스팩', '2026-12-01'))[0]['code'] == '900001' and calls == ['가나', '900001']
+assert p.look(S('가나테크', '2026-12-01'))[0] is None
 print('ok')
