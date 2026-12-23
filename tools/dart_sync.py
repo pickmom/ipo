@@ -244,7 +244,7 @@ def unlocks_of(text):
             continue
         cur.append((months, cells))
         end = m.end()
-    good = []
+    good, sizes = [], None
     for at, rows in tables:
         n = min(len(c) for _, c in rows)
         for a, b in ((a, b) for a in range(n) for b in range(n) if a != b):
@@ -253,15 +253,38 @@ def unlocks_of(text):
             if len(v) > 1 and total > 10000 and abs(v[-1][2] - 100) < 0.02 and all(abs(q / total * 100 - p) < 0.06 for _, q, p in v) and all(x[1] <= y[1] for x, y in zip(v, v[1:])):
                 good.append((bool(re.search(r'행사\s*(?:를|을)?\s*(?:고려|가정)', text[max(0, at - 250):at])), v))
                 break
+        else:
+            # 끝까지 묶인 물량이 남아 100%로 끝나지 않는 표. 글 속의 전체 주식수 하나로 모든 줄의 비율이 맞을 때만 쓴다.
+            sizes = sizes or sorted({num(x) for x in re.findall(r'(?<![\d,])\d{1,3}(?:,\d{3}){2,}(?![\d,])', text)})
+            for a, b in ((a, b) for a in range(n) for b in range(n) if a != b):
+                v = [(mo, int(c[a]), c[b]) for mo, c in rows]
+                if len(v) < 3 or v[-1][1] < 10000 or not 20 < v[-1][2] < 99.9 or any(x[1] > y[1] or x[2] > y[2] for x, y in zip(v, v[1:])):
+                    continue
+                fit = [z for z in sizes if z > v[-1][1] and all(abs(q / z * 100 - p) < 0.0051 for _, q, p in v)]
+                if len(fit) == 1:
+                    good.append((bool(re.search(r'행사\s*(?:를|을)?\s*(?:고려|가정)', text[max(0, at - 250):at])), v + [(None, fit[0], 100.0)]))
+                    break
     plain = [v for option, v in good if not option]
     return (plain or [v for _, v in good] or [None])[-1]
+
+
+def float_of(text):
+    """주주별 유통가능·매각제한 표의 합계 줄. (전체 주식수, 유통가능 주식수). 유통가능과 매각제한을 더해 전체가 되는 표만 쓴다."""
+    out = set()
+    for m in re.finditer(r'\|\s*(?:합\s*계|총\s*계|총\s*합\s*계)\s*\|(?:\s*(?:보통주|-)?\s*\|)?\s*([\d,]{7,})\s*주?\s*\|\s*100(?:\.0+)?\s*%?\s*\|\s*([\d,]{5,})\s*주?\s*\|\s*([\d.]+)\s*%?\s*\|\s*([\d,]{5,})\s*주?\s*\|\s*([\d.]+)', text):
+        total, a, b = num(m[1]), num(m[2]), num(m[4])
+        head = text[max(0, m.start() - 6000):m.start()]
+        head = re.findall(r'유통\s*가능\s*(?:물량|주식)[^|]*\||매각\s*제한\s*(?:물량|주식)[^|]*\|', head)
+        if total and a and b and a + b == total and len(head) > 1 and abs(a / total * 100 - float(m[3].strip('.'))) < 0.06:
+            out.add((total, a if head[-2].startswith('유통') and head[-1].startswith('매각') else b))
+    return out.pop() if len(out) == 1 else None
 
 
 def lockups(table):
     out, prev = [], table[0][1]
     total = table[-1][1]
     for months, qty, _ in table[1:]:
-        if qty > prev:
+        if months and qty > prev:
             out.append({'months': months, 'qty': qty - prev, 'pct': round((qty - prev) / total * 100, 2)})
             prev = qty
     return {'total': total, 'unlocks': out}
@@ -339,6 +362,11 @@ def pledges_of(text):
     return found[max(found)] if found else None
 
 
+def digits(v):
+    """소수 둘째 자리까지. 아주 작은 값이 0으로 보이지 않게 1 미만은 넷째 자리까지."""
+    return round(v, 2 if v >= 1 else 4)
+
+
 def demand_of(text):
     """발행조건확정 신고서의 수요예측 결과. (기관 경쟁률, 의무보유 확약 비율 %)
     기관 유형별 숫자를 더한 값이 합계 칸과 맞을 때만 쓴다."""
@@ -348,7 +376,7 @@ def demand_of(text):
         if len(v) >= 5 and v[-1] > 0 and abs(sum(v[:-1]) - v[-1]) <= max(0.1, v[-1] * 0.002):
             rates.add(v[-1])
     p = pledges_of(text)
-    return (rates.pop() if len(rates) == 1 else None), round((1 - p[2][-1][1] / p[1]) * 100, 2) if p else None
+    return (rates.pop() if len(rates) == 1 else None), digits((1 - p[2][-1][1] / p[1]) * 100) if p else None
 
 
 def price_zone(label, low, high):
@@ -443,14 +471,14 @@ def value_of(texts, low, high):
     return None
 
 
-def brokers_of(text):
+def brokers_of(text, more=''):
     """증권사별 일반청약자 배정 물량과 최소 청약 주식수. [{broker, qty, min}]"""
     out, text = {}, ' '.join(after_fix(text))
     for m in re.finditer(r'일반\s*(?:청약자|투자자)\s*(?:\(청약자\))?\s*배정\s*(?:물량|수량)\s*\|', text):
         part = re.split(r'\|\s*주\s*\d*\s*\)\s*\||[\]】]|청약\s*주식\s*수', text[m.end():m.end() + 900].replace('| 주) |', '| - |').replace('| 주1) |', '| - |', 1))[0]
         for name, qty in re.findall(r'([^|]*증권[^|]{0,14})\|\s*([\d,]+)\s*주?\s*\|', part):
             out[broker(name)] = {'broker': broker(name), 'qty': num(qty)}
-    for m in re.finditer(r'([가-힣A-Za-z]+(?:투자)?증권)\s*(?:㈜|\(주\)|주식회사)?\s*(?:의)?\s*(?:일반\s*청약자)?\s*청약\s*(?:주식별|주식수별)?\s*(?:청약)?\s*단위\s*[\]】>][^|]*\|\s*청약\s*주식\s*수\s*\|\s*청약\s*단위\s*\|\s*([\d,]+)\s*주?\s*(?:이상|~)', text):
+    for m in re.finditer(r'([가-힣A-Za-z]+(?:투자)?증권)\s*(?:㈜|\(주\)|주식회사)?\s*(?:의)?\s*(?:일반\s*청약자)?\s*청약\s*(?:주식별|주식수별)?\s*(?:청약)?\s*단위\s*[\]】>][^|]*\|\s*청약\s*주식\s*수\s*\|\s*청약\s*단위\s*\|\s*([\d,]+)\s*주?\s*(?:이상|~)', more + ' ' + text):
         if broker(m[1]) in out:
             out[broker(m[1])]['min'] = num(m[2])
     return list(out.values())
@@ -621,7 +649,7 @@ def result_of(text):
 def floats(res, planned, s):
     """상장일에 실제로 팔 수 있는 물량. 신고서의 유통가능 물량에서 기관이 확약하고 받은 물량을 뺀 값이다.
     공모주 가운데 바로 팔 수 있는 몫(우리사주 밖의 물량)을 빼면 기존 주주 몫이 남는다."""
-    total, free = s.get('lock', {}).get('total'), (s.get('check') or {}).get('floatQty')
+    total, free = (s.get('demand') or {}).get('listed'), (s.get('check') or {}).get('floatQty')
     if not total or not free or not planned or 'locks' not in res:
         return {}
     hold = free - planned
@@ -631,18 +659,18 @@ def floats(res, planned, s):
     return {'floatQty': qty, 'floatPct': round(qty / total * 100, 2), 'holdQty': hold, 'holdPct': round(hold / total * 100, 2), 'holdBase': 'listed'}
 
 
-def facts_of(final, texts, s, table):
+def facts_of(final, texts, s, listed):
     """청약 전에 함께 보는 값들. 확정 신고서를 먼저 보고, 없으면 앞선 신고서에서 읽는다."""
     docs = [final] + [x for x in texts() if x != final]
     full = max(docs, key=len)
-    out = {'listed': table[-1][1] if table else None}
+    out = {'listed': listed}
     if not s['spac']:
         out['value'] = value_of(docs, s['low'], s['high'])
         out['margins'] = margins_of(full, int(s['id'][1:5]))
         out['peers'] = next((x for x in map(peers_of, reversed(docs)) if x), None)
         out['special'] = special_of(full)
         out['putback'], out['putbackMonths'] = putback_of(docs)
-    out['brokerQty'] = next((x for x in map(brokers_of, docs) if x), None)
+    out['brokerQty'] = next((x for x in (brokers_of(y, full) for y in docs) if x), None)
     mins = {b.get('min') for b in out['brokerQty'] or []}
     out['minQty'] = mins.pop() if len(mins) == 1 else None
     return {k: v for k, v in out.items() if v is not None and v != []}
@@ -745,6 +773,15 @@ def build(o, corp, old, doc=document, api=call):
             return None  # 이미 상장한 회사의 증자는 희망공모가액 범위가 없다
         else:
             notes.append('희망가를 공시에서 읽지 못했어요')
+    def holders():
+        """(해제 표, 전체 주식수, 상장일 유통가능 주식수). 최근 신고서부터 보고, 해제 표가 없으면 주주별 표에서 물량만 읽는다."""
+        for t in texts():
+            table = unlocks_of(t)
+            if table:
+                return table, table[-1][1], table[0][1]
+        total, free = next((x for x in map(float_of, texts()) if x), (None, None))
+        return None, total, free
+
     fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
     link = lambda f: {'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
     if fixed and not s['withdrawn']:
@@ -754,7 +791,7 @@ def build(o, corp, old, doc=document, api=call):
             if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
         rate, held = demand_of(final)
-        table = None if spac else next((x for x in map(unlocks_of, texts()) if x), None)
+        table, listed, free = (None, None, None) if spac else holders()
         bids, pledges = bids_of(final, s['low'], s['high']), pledges_of(final)
         if bids and pledges and bids[:2] != pledges[:2]:  # 같은 수요예측을 적은 두 표가 다르면 어느 쪽도 쓰지 않는다
             bids = pledges = held = None
@@ -765,19 +802,19 @@ def build(o, corp, old, doc=document, api=call):
             got['prices'] = [{'k': k, 'n': bids[2][k][0], 'pct': round(bids[2][k][1] / bids[1] * 100, 2)} for k in ('over', 'top', 'mid', 'low', 'under', 'none') if k in bids[2]]
         if pledges:
             got['locks'] = [{'after': a, 'qty': q, 'pct': round(q / pledges[1] * 100, 4)} for a, q in pledges[2] if q]
-        got.update(facts_of(final, texts, s, table))
+        got.update(facts_of(final, texts, s, listed))
         if got:
             s['demand'] = {**got, **link(fixed[-1])}
     elif not spac and not s['withdrawn']:  # 수요예측 전에는 신고서에 있는 값만 보여 준다
-        table, rate, held = next((x for x in map(unlocks_of, texts()) if x), None), None, None
-        got = facts_of(text, texts, s, table)
+        (table, listed, free), rate, held = holders(), None, None
+        got = facts_of(text, texts, s, listed)
         if got:
             s['demand'] = {**got, **link(used)}
     if not s['withdrawn'] and (fixed or not spac):
         if table:
             s['lock'] = lockups(table)
-        if table or rate or held is not None:
-            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else None, 'floatQty': table[0][1] if table else None, **link(fixed[-1] if fixed else last)}
+        if free or rate or held is not None:
+            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': round(free / listed * 100, 2) if free else None, 'floatQty': free, **link(fixed[-1] if fixed else last)}
     if o['res'] and not s['withdrawn']:
         res = result_of(doc(o['res'][-1]['rcept_no']))
         planned = res.pop('planned', None)

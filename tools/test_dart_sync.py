@@ -80,7 +80,7 @@ HELD = '기간별 배정현황 | 합계 | 수량 | 비중 | 3개월 | 1,000 | 0.
 r = d.result_of(ALLOC + HELD)
 assert (r['rate'], r['count'], r['equalAvg'], r['planned']) == (123.88, 41756, 5.27, 1660000)
 assert [(x['after'], x['qty']) for x in r['locks']] == [('3개월', 1000), ('15일', 1000), ('없음', 1218000)]
-f8 = d.floats(r, r['planned'], {'lock': {'total': 13896900}, 'check': {'floatQty': 3726180}})
+f8 = d.floats(r, r['planned'], {'demand': {'listed': 13896900}, 'check': {'floatQty': 3726180}})
 assert (f8['floatQty'], f8['holdQty'], f8['holdPct']) == (3724180, 2066180, 14.87)
 assert 'alloc' not in d.result_of(ALLOC.replace('| 1,760,000 | 14,080', '| 1,760,001 | 14,080'))
 
@@ -95,4 +95,8 @@ assert d.special_of('당사는 기술성장기업으로 코스닥시장 상장�
 assert d.special_of('당사는 코스닥시장 상장을 추진합니다.') == ''
 assert d.peers_of('최종적으로 ㈜와이즈넛, 비아이매트릭스, Brains Technology, Inc. 총 3개사를 비교기업으로 선정하였습니다.') == ['와이즈넛', '비아이매트릭스', 'Brains Technology Inc']
 assert d.peers_of('최종적으로 와이즈넛, 비아이매트릭스 총 3개사를 비교기업으로 선정하였습니다.') == []
+PART = '구분 | 주식수(주) | 유통가능 주식수 비율 | 상장일 유통가능 | 3,000,000 | 30.00% | 상장후 1개월뒤 유통가능 | 4,000,000 | 40.00% | 상장후 2년뒤 유통가능 | 6,543,210 | 65.43% | 상장예정주식수는 10,000,000주입니다.'
+assert d.unlocks_of(PART)[-1] == (None, 10000000, 100.0) and d.lockups(d.unlocks_of(PART))['total'] == 10000000 and len(d.lockups(d.unlocks_of(PART))['unlocks']) == 2
+assert d.unlocks_of(PART.replace('10,000,000주', '12,000,000주')) is None
+assert d.float_of('| 유통가능물량 | 매각제한물량 | 주식수 | 합 계 | 보통주 | 10,000,000 | 100.00% | 3,000,000 | 30.00% | 7,000,000 | 70.00% | ') == (10000000, 3000000)
 print('수요예측·발행실적 결과 시험 통과')
