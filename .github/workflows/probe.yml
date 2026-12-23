@@ -6,9 +6,9 @@ on:
 jobs:
   corpus:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 12
     strategy:
-      matrix: { n: [0, 1, 2] }
+      matrix: { n: [0, 1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@v4
       - run: python3 probe/probe.py ${{ matrix.n }}

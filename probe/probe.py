@@ -18,12 +18,14 @@ def one(s):
         t = d.document(fx[-1]['rcept_no']) if fx else ''
         prev = [f for f in o['reg'] if f not in fx]
         full = next((x for x in (d.document(f['rcept_no']) for f in reversed(prev)) if len(x) > 100000), '')
-        fin = [full[m.start():m.start() + 6000] for m in re.finditer(r'요약\s*(?:연결|별도)?\s*재무\s*정보', full)][:6]
-        two = full.find('제2부 발행인에 관한 사항', 20000)
+        k = [m.start() for m in re.finditer(r'(?:인수인|분석기관|주관회사)의\s*(?:의견|평가의견)|평가기관', full)]
+        a = next((x for x in k if x > 60000 and '평가기관' in full[x:x + 1500]), k[-1] if k else 0)
+        fs = [m.start() for m in re.finditer(r'재무에\s*관한\s*사항', full)]
+        fs = [full[x:x + 9000] for x in fs if '매출' in full[x:x + 5000] or '영업수익' in full[x:x + 5000]][:3]
         r = d.document(o['res'][-1]['rcept_no']) if o['res'] else ''
-        return {'id': s['id'], 'name': s['name'], 'spac': s['spac'], 'fx': len(fx), 'nres': len(o['res']), 'fix': t[:400000], 'part1': full[:two if two > 0 else 300000][:400000], 'len': len(full), 'fin': fin, 'res': r[:60000]}
+        return {'id': s['id'], 'name': s['name'], 'spac': s['spac'], 'fx': len(fx), 'nres': len(o['res']), 'fix': t[:400000], 'part1': full[:120000], 'op': full[a:a + 160000], 'len': len(full), 'fs': fs, 'res': r[:60000]}
     except Exception as e: return {'id': s['id'], 'name': s['name'], 'err': repr(e)}
-A = A[int(sys.argv[1])::3]
-with ThreadPoolExecutor(6) as p: out = list(p.map(one, A))
+A = [s for s in A if not s['spac']][int(sys.argv[1])::5]
+with ThreadPoolExecutor(3) as p: out = list(p.map(one, A))
 z = base64.b64encode(lzma.compress(json.dumps(out, ensure_ascii=False).encode(), preset=9 | lzma.PRESET_EXTREME, )).decode()
 for i in range(0, len(z), 4000): print('Z:' + z[i:i + 4000])
