@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = 'https://opendart.fss.or.kr/api/'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 3  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
+RULES = 4  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -157,6 +157,8 @@ def refund_of(text, pay):
         found.update(dates(m[1])[:1])
     for m in re.finditer(r'환불\s*기?일\s*\|((?:[^|가-힣]*20\d\d\s*[년.\-/][^|]{4,20}\|)+)', text):
         found.add(dates(m[1].split('|')[-2])[-1])  # 정정표는 '전 | 후' 순서라 마지막 칸
+    last = (dt.date.fromisoformat(pay) + dt.timedelta(days=7)).isoformat()
+    found = {x for x in found if pay <= x <= last}  # 정정 전의 옛 날짜는 버린다
     if found:
         return found.pop() if len(found) == 1 else ''
     return pay if re.search(r'납입\s*기?일[^.]{0,60}(?:환불|반환)|(?:환불|반환)[^.]{0,60}납입\s*기?일', text) else ''
@@ -415,6 +417,8 @@ def main():
         for i, (cname, got, no, err) in enumerate(pool.map(one, sorted(corps.items())), 1):
             new.update((s['id'], s) for s in got)
             skip.update(no)
+            for rid in no:
+                new.pop('d' + rid, None)
             print(f'{i}/{len(corps)} {cname}: 공모주 {len(got)}, 제외 {len(no)} {err}', flush=True)
             if err:
                 failed.append(cname)
