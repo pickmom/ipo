@@ -7,7 +7,7 @@ const md = s => s ? `${+s.slice(5, 7)}/${+s.slice(8)}(${'일월화수목금토'[
 const num = v => { const t = String(v ?? '').replace(/[,\s원]/g, ''); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
 const VIEWS = ['home', 'calendar', 'plan', 'ledger', 'stats'], KIND = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', lock: '보/', sell: '매/' };
 const S = { month: L.today().slice(0, 7), only: '', mine: false, demo: null, stocks: [], recs: [], set: {}, setOk: false, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', year: L.today().slice(0, 4), form: null };
-const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '가계부는 본인에게만 보여요.';
+const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '투자기록은 본인에게만 보여요.';
 const rate = () => ({ tax: S.set.tax ?? 0.2, fee: S.set.fee ?? 0.015 });
 const isHol = s => L.holidayFn(S.hol)(s), stock = id => S.stocks.find(s => s.id === id);
 const view = () => { const h = location.hash.slice(1); return h === 'backup' ? 'ledger' : VIEWS.includes(h) ? h : 'home'; };
@@ -66,13 +66,13 @@ function home() {
     ['일정 확인', '달력에서 다가오는 청약을 보고, 계획에 넣어 증거금을 맞춰 봐요.', '<a href="#calendar">달력 보기</a> <a href="#plan">계획 세우기</a>'],
     ['수요예측 결과', '확정 공모가, 기관 경쟁률, 확약 비율을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
     ['청약하기', '계좌와 청약 수량을 적어요.', '<button class="lk" data-a="newrec">기록 추가하기</button>'],
-    ['배정 확인', '배정받은 수량을 적어요. 못 받았으면 0을 적어요.', '<a href="#ledger">가계부 열기</a>'],
+    ['배정 확인', '배정받은 수량을 적어요. 못 받았으면 0을 적어요.', '<a href="#ledger">투자기록 열기</a>'],
     ['발행실적 확인', '최종 확약과 유통 가능 물량을 보고 매도 계획을 세워요.', '<button class="lk" data-a="goto" data-v="list">상장 종목 보기</button>'],
-    ['상장일 손익', '매도가와 수량을 적으면 순수익이 계산돼요.', '<a href="#ledger">가계부 열기</a>'],
+    ['상장일 손익', '매도가와 수량을 적으면 순수익이 계산돼요.', '<a href="#ledger">투자기록 열기</a>'],
     ['통계로 돌아보기', '월별, 계좌별 수익을 확인해요.', '<a href="#stats">통계 보기</a>']
   ].map(([t, d, go]) => `<li><h3>${t}</h3><p>${d}</p><p class="go2">${go}</p></li>`).join('')}</ol></section>
-  <section class="tabs3"><h2>탭마다 하는 일</h2><ul>${tab('calendar', '1. 달력', '한 달의 공모주 일정을 한 장으로 봐요.', ['청약은 초록, 스팩은 하늘, 환불은 회색, 상장은 살구색이에요.', '원하는 달로 바로 가고, 청약이나 상장만 골라 볼 수도 있어요.', '한 달 달력을 이미지 한 장으로 받을 수 있어요.'], '<i class="sub" style="grid-area:1/1/2/3"></i><i class="list" style="grid-area:1/4/2/5"></i><i class="spac" style="grid-area:2/2/3/4"></i><i class="refund" style="grid-area:2/5/3/6"></i><i class="sub" style="grid-area:3/3/4/5"></i><i class="list" style="grid-area:3/1/4/2"></i>')}${tab('plan', '2. 계획', '가족 계좌의 증거금을 미리 맞춰 봐요.', ['계좌마다 나가는 날과 돌려받는 날을 이어서 계산해요.', '다음 청약에 쓸 돈이 모자라면 얼마인지 알려 줘요.', '청약한 뒤에는 가계부로 바로 옮겨요.'], '<p><span>청약</span><b>-400,000원</b></p><p><span>환불</span><b>+400,000원</b></p><p><span>다음 청약</span><b class="okc">가능</b></p>')}${tab('ledger', '3. 가계부', '계좌마다 청약부터 매도까지 적어요.', ['달마다 묶어서 소계를 보여 줘요.', '연도, 계좌, 증권사로 찾아볼 수 있어요.', '엑셀용 파일과 백업 파일로 내려받아요.'], '<p><span>본인</span><b class="up">+38,000원</b></p><p><span>배우자</span><b class="up">+21,500원</b></p><p><span>자녀</span><b class="down">-2,000원</b></p>')}${tab('stats', '4. 통계', '얼마나 벌었는지 한눈에 봐요.', ['월별 수익과 해마다 쌓인 수익이 나와요.', '당첨 횟수와 수익 낸 매도 횟수를 세어 줘요.', '증권사, 계좌, 종목별로 비교해요.'], [35, 60, 22, 80, 48, 95].map(h => `<i style="height:${h}%"></i>`).join(''))}</ul></section>
-  <section class="know"><h2>알아두세요</h2><ul><li>${WHERE}</li>${Store.local && !APP.on ? '<li>휴대폰 홈 화면에 추가하면 앱처럼 열 수 있어요. <button class="lk" data-a="install">설치 방법 보기</button></li>' : ''}<li>가계부가 어떻게 보이는지 궁금하면 <button class="lk" data-a="tour">예시로 둘러보세요</button>.</li></ul></section>`;
+  <section class="tabs3"><h2>탭마다 하는 일</h2><ul>${tab('calendar', '1. 달력', '한 달의 공모주 일정을 한 장으로 봐요.', ['청약은 초록, 스팩은 하늘, 환불은 회색, 상장은 살구색이에요.', '원하는 달로 바로 가고, 청약이나 상장만 골라 볼 수도 있어요.', '한 달 달력을 이미지 한 장으로 받을 수 있어요.'], '<i class="sub" style="grid-area:1/1/2/3"></i><i class="list" style="grid-area:1/4/2/5"></i><i class="spac" style="grid-area:2/2/3/4"></i><i class="refund" style="grid-area:2/5/3/6"></i><i class="sub" style="grid-area:3/3/4/5"></i><i class="list" style="grid-area:3/1/4/2"></i>')}${tab('plan', '2. 계획', '가족 계좌의 증거금을 미리 맞춰 봐요.', ['계좌마다 나가는 날과 돌려받는 날을 이어서 계산해요.', '다음 청약에 쓸 돈이 모자라면 얼마인지 알려 줘요.', '청약한 뒤에는 투자기록으로 바로 옮겨요.'], '<p><span>청약</span><b>-400,000원</b></p><p><span>환불</span><b>+400,000원</b></p><p><span>다음 청약</span><b class="okc">가능</b></p>')}${tab('ledger', '3. 투자기록', '계좌마다 청약부터 매도까지 적어요.', ['달마다 묶어서 소계를 보여 줘요.', '연도, 계좌, 증권사로 찾아볼 수 있어요.', '엑셀용 파일과 백업 파일로 내려받아요.'], '<p><span>본인</span><b class="up">+38,000원</b></p><p><span>배우자</span><b class="up">+21,500원</b></p><p><span>자녀</span><b class="down">-2,000원</b></p>')}${tab('stats', '4. 통계', '얼마나 벌었는지 한눈에 봐요.', ['월별 수익과 해마다 쌓인 수익이 나와요.', '당첨 횟수와 수익 낸 매도 횟수를 세어 줘요.', '증권사, 계좌, 종목별로 비교해요.'], [35, 60, 22, 80, 48, 95].map(h => `<i style="height:${h}%"></i>`).join(''))}</ul></section>
+  <section class="know"><h2>알아두세요</h2><ul><li>${WHERE}</li>${Store.local && !APP.on ? '<li>휴대폰 홈 화면에 추가하면 앱처럼 열 수 있어요. <button class="lk" data-a="install">설치 방법 보기</button></li>' : ''}<li>투자기록이 어떻게 보이는지 궁금하면 <button class="lk" data-a="tour">예시로 둘러보세요</button>.</li></ul></section>`;
 }
 
 /* 지금 화면에 쓰는 기록. 예시를 둘러보는 동안에는 저장된 기록 대신 예시를 보여 준다. */
@@ -109,7 +109,7 @@ function calendar() {
   return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제(내가 기록한 종목) · ' : ''}매 내 매도${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div>${lists.includes('data-a="stock"') ? TIP : ''}<div class="two lists">${lists}</div>`;
 }
 
-/* ---------- 가계부 ---------- */
+/* ---------- 투자기록 ---------- */
 const recs = () => R().map(r => ({ r, c: L.calc(r) })).sort((a, b) => (b.c.events.at(-1)?.date || b.r.subEnd || b.r.created || '').localeCompare(a.c.events.at(-1)?.date || a.r.subEnd || a.r.created || '') || (b.r.seq || 0) - (a.r.seq || 0));
 const uniq = k => [...new Set(R().map(r => r[k]).filter(Boolean))].sort();
 const totalBox = () => { const now = L.today(), t = L.totals(R(), now), c = (l, v, k = '') => `<div class="${k}"><span>${l}</span><b class="${tone(v)}">${v ? sign(v) : '0원'}</b></div>`; return `<div class="fig">${c('누적 수익', t.all, 'main')}${c('이번 달 수익', t.month)}${c(`${now.slice(0, 4)}년 수익`, t.year)}</div>`; };
@@ -124,7 +124,7 @@ function ledger() {
     body = `<div class="bar fil"><select id="ly" aria-label="연도">${opt(years, S.ly, '전체 연도', y => y + '년')}</select><select id="owner" aria-label="계좌">${opt(uniq('owner'), S.owner, '모든 계좌')}</select><select id="broker" aria-label="증권사">${opt(uniq('broker'), S.broker, '모든 증권사')}</select><input id="q" type="search" placeholder="종목, 메모 찾기" aria-label="종목, 메모 찾기" value="${esc(S.q)}"></div>` +
       (months.map(m => { const g = l.filter(x => x.m === m), n = g.reduce((a, x) => a + x.c.net, 0); return `<section class="mon"><h2><span>${m.slice(0, 4)}년 ${+m.slice(5)}월</span><span class="${tone(n)}">${n ? sign(n) : '0원'}</span></h2><ul class="rows">${g.map(row).join('')}</ul></section>`; }).join('') || '<div class="empty"><p>조건에 맞는 기록이 없어요.</p></div>');
   }
-  return `<h1 class="vh">가계부</h1>` + totalBox() + body + tools();
+  return `<h1 class="vh">투자기록</h1>` + totalBox() + body + tools();
 }
 const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span><strong>${esc(r.name)}</strong><small>${[r.owner, r.broker].filter(Boolean).map(esc).join(' · ') || '계좌 미입력'}</small><small>${[c.status, r.offer ? `공모가 ${won(r.offer)}원` : '', r.alloc ? `배정 ${won(r.alloc)}주` : r.alloc == null && r.qty ? `청약 ${won(r.qty)}주` : '', ...(r.sells || []).map(x => `매도 ${md(x.date)} ${won(x.price)}원×${won(x.qty)}`)].filter(Boolean).join(' · ')}</small></span><span class="n">${c.events.length ? `<b class="${tone(c.net)}">${sign(c.net)}</b>${c.pct == null ? '' : `<small>${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%</small>`}` : ''}</span></button></li>`;
 
@@ -133,7 +133,7 @@ function tools() {
   return `<section id="backup" class="tools"><h2>백업과 내보내기</h2><p>엑셀에서 열 파일로 받거나, 백업 파일로 휴대폰과 PC 사이에 기록을 옮길 수 있어요. ${WHERE}</p>
   <div class="bar"><button class="btn" data-a="csv">엑셀용 파일 받기</button><button class="btn" data-a="json">백업 파일 받기</button><button class="btn" data-a="copy">표 복사</button><button class="btn" data-a="pick">백업 불러오기</button><input type="file" id="file" accept=".json,application/json" hidden></div>${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
   <form id="rates" class="bar"><label>거래세 %<input id="r-tax" inputmode="decimal" value="${r.tax}"></label><label>매도 수수료 %<input id="r-fee" inputmode="decimal" value="${r.fee}"></label><button class="btn">저장</button></form><p class="soft">새 기록에 처음 채워지는 값이에요. 수수료는 증권사마다 다르니 쓰시는 곳에 맞춰 고쳐 주세요. 이미 쓴 기록은 바뀌지 않아요.</p>
-  ${S.editor ? '<h2>공개 사이트용 일정 파일</h2><p>종목 일정과 휴일만 들어 있고 가계부 기록은 들어가지 않아요. 종목 메모와 한 줄 의견은 함께 공개돼요.</p><button class="btn" data-a="sched">일정 파일 받기</button>' : ''}</section>`;
+  ${S.editor ? '<h2>공개 사이트용 일정 파일</h2><p>종목 일정과 휴일만 들어 있고 투자기록은 들어가지 않아요. 종목 메모와 한 줄 의견은 함께 공개돼요.</p><button class="btn" data-a="sched">일정 파일 받기</button>' : ''}</section>`;
 }
 
 /* ---------- 통계 ---------- */
@@ -285,7 +285,7 @@ function drawForm() {
     ${d.sells.map((x, i) => `<div class="srow"><label>매도일<input type="date" id="f-s${i}-date" data-s="${i}" data-k="date" value="${esc(x.date)}"></label>${[['price', '매도가'], ['qty', '수량'], ['cost', '비용 (비우면 자동)']].map(([k, l]) => `<label>${l}<input id="f-s${i}-${k}" data-s="${i}" data-k="${k}" data-t="num" inputmode="numeric" autocomplete="off" value="${esc(x[k])}"></label>`).join('')}<button type="button" class="btn" data-a="delsell" data-v="${i}">빼기</button></div>`).join('')}
     <button type="button" class="btn w" data-a="addsell">매도 추가</button>${fld(['tax', '거래세 (%)', 'rate'], d)}${fld(['fee', '매도 수수료 (%)', 'rate'], d)}${fld(['note', '메모', 'text', 'w'], d)}<div class="sum" id="sum"></div>`;
   }
-  dlg.innerHTML = h + `<p class="err w" id="err" role="alert">${esc(F.err)}</p><div class="bar w" style="margin:0"><button class="btn go" id="save">저장</button><button type="button" class="btn" data-a="cancel">취소</button><span class="sp"></span>${F.isNew ? '' : `${F.kind === 'plan' ? `<button type="button" class="btn" data-a="copyplan" data-v="${esc(F.id)}">다른 계좌로 복제</button><button type="button" class="btn" data-a="toledger" data-v="${esc(F.id)}">청약했어요, 가계부로</button>` : ''}${F.kind === 'rec' ? `<button type="button" class="btn" data-a="copyrec" data-v="${esc(F.id)}">다른 계좌로 복제</button>` : ''}<button type="button" class="btn bad" data-a="del">지우기</button>`}</div></form>`;
+  dlg.innerHTML = h + `<p class="err w" id="err" role="alert">${esc(F.err)}</p><div class="bar w" style="margin:0"><button class="btn go" id="save">저장</button><button type="button" class="btn" data-a="cancel">취소</button><span class="sp"></span>${F.isNew ? '' : `${F.kind === 'plan' ? `<button type="button" class="btn" data-a="copyplan" data-v="${esc(F.id)}">다른 계좌로 복제</button><button type="button" class="btn" data-a="toledger" data-v="${esc(F.id)}">청약했어요, 투자기록으로</button>` : ''}${F.kind === 'rec' ? `<button type="button" class="btn" data-a="copyrec" data-v="${esc(F.id)}">다른 계좌로 복제</button>` : ''}<button type="button" class="btn bad" data-a="del">지우기</button>`}</div></form>`;
   if (!dlg.open) dlg.showModal(); sumUp();
 }
 function readRec() {
@@ -363,7 +363,7 @@ function plan() {
   const p = P(), now = L.today(), all = L.cashPlan(p.items.map(it => L.planItem(it, find(it))), S.recs, p.cash, now).sort((a, b) => a.owner.localeCompare(b.owner));
   const head = `<div class="bar"><h1>청약 계획</h1><span class="sp"></span><button class="btn go" data-a="newplan">계획 추가</button></div>`;
   if (!all.length) return head + `<div class="empty"><h2>아직 계획이 없어요</h2><p>청약할 종목과 수량을 계좌마다 넣으면, 증거금이 나가는 날과 돌려받는 날을 이어서 다음 청약까지 돈이 되는지 알려 드려요.</p><button class="btn go" data-a="newplan">첫 계획 넣기</button></div>` + how();
-  const why = { off: '공모가 철회됐어요', date: '청약일을 아직 몰라요', price: '공모가나 청약 수량이 없어 증거금을 계산하지 못했어요', past: '청약일이 지났어요. 청약했다면 가계부로 옮겨 주세요' };
+  const why = { off: '공모가 철회됐어요', date: '청약일을 아직 몰라요', price: '공모가나 청약 수량이 없어 증거금을 계산하지 못했어요', past: '청약일이 지났어요. 청약했다면 투자기록으로 옮겨 주세요' };
   const say = o => {
     const f = o.rows.find(x => x.state === o.state && x.kind === 'out');
     if (!o.rows.some(x => x.kind === 'out')) return o.rows.length ? '앞으로 나갈 증거금은 없고, 돌려받을 돈만 있어요.' : '앞으로 나갈 증거금이 없어요.';
@@ -372,11 +372,11 @@ function plan() {
     if (o.state === 'same') return `<b>${md(f.date)} ${esc(f.name)}</b> 청약은 같은 날 환불금이 먼저 들어와야 할 수 있어요. 환불금이 들어오는 시각은 증권사에 확인해 주세요. ${won(-f.bal)}원을 더 준비하면 기다리지 않아도 돼요.`;
     return `<b class="up">${md(f.date)} ${esc(f.name)} 청약에 ${won(f.lack)}원이 모자라요.</b>`;
   };
-  const line = (x, o) => `<li><button data-a="${x.rec ? 'rec' : 'editplan'}" data-v="${esc(x.rec ? x.rec.id : x.it.id)}"><b class="${x.kind === 'in' ? 'refund' : 'sub'}">${+x.date.slice(5, 7)}/${+x.date.slice(8)}<small>${'일월화수목금토'[L.dow(x.date)]}요일</small></b><span><strong>${esc(x.name)} ${x.kind === 'in' ? '환불' : '청약'}</strong><small>${[esc((x.rec || x.it).broker), x.kind === 'out' ? `${won((x.rec || x.it).qty)}주` : '', x.rec ? '가계부 기록' : '', x.it?.est ? '희망가 상단 기준' : '', x.kind === 'out' && !(x.rec || x.it).refund ? '환불일 미정, 돌려받는 돈은 빼고 계산' : ''].filter(Boolean).join(' · ')}</small></span><span class="n"><b>${x.kind === 'in' ? sign(x.amt) : '-' + won(x.amt) + '원'}</b>${o.cash == null ? '' : `<small class="${x.state === 'short' ? 'up' : ''}">${x.state === 'short' ? `${won(x.lack)}원 모자람` : x.state === 'same' ? '당일 환불금 필요' : x.bal < 0 ? `${won(-x.bal)}원 모자람` : `남는 돈 ${won(x.bal)}원`}</small>`}</span></button></li>`;
+  const line = (x, o) => `<li><button data-a="${x.rec ? 'rec' : 'editplan'}" data-v="${esc(x.rec ? x.rec.id : x.it.id)}"><b class="${x.kind === 'in' ? 'refund' : 'sub'}">${+x.date.slice(5, 7)}/${+x.date.slice(8)}<small>${'일월화수목금토'[L.dow(x.date)]}요일</small></b><span><strong>${esc(x.name)} ${x.kind === 'in' ? '환불' : '청약'}</strong><small>${[esc((x.rec || x.it).broker), x.kind === 'out' ? `${won((x.rec || x.it).qty)}주` : '', x.rec ? '투자기록' : '', x.it?.est ? '희망가 상단 기준' : '', x.kind === 'out' && !(x.rec || x.it).refund ? '환불일 미정, 돌려받는 돈은 빼고 계산' : ''].filter(Boolean).join(' · ')}</small></span><span class="n"><b>${x.kind === 'in' ? sign(x.amt) : '-' + won(x.amt) + '원'}</b>${o.cash == null ? '' : `<small class="${x.state === 'short' ? 'up' : ''}">${x.state === 'short' ? `${won(x.lack)}원 모자람` : x.state === 'same' ? '당일 환불금 필요' : x.bal < 0 ? `${won(-x.bal)}원 모자람` : `남는 돈 ${won(x.bal)}원`}</small>`}</span></button></li>`;
   const twice = o => { const seen = new Set(), dup = new Set(); for (const x of o.rows) if (x.kind === 'out') seen.has(x.name) ? dup.add(x.name) : seen.add(x.name); return dup.size ? `<p class="warn">${esc([...dup].join(', '))}을(를) 한 사람 이름으로 두 번 넣었어요. 같은 종목은 한 사람이 한 증권사에서만 청약할 수 있어요.</p>` : ''; };
   return head + all.map((o, i) => `<section class="own"><h2>${esc(o.owner) || '계좌 미입력'}</h2><form class="bar cash" data-o="${esc(o.owner)}"><label>지금 쓸 수 있는 돈 (원)<input id="cash-${i}" inputmode="numeric" autocomplete="off" value="${won(o.cash)}"></label><button class="btn">저장</button>${o.cash == null ? '' : `<span class="soft">${md(o.from)}에 적은 금액이에요.</span>`}</form><p class="verd">${say(o)}</p>${twice(o)}${o.rows.length ? `<ul class="rows">${o.rows.map(x => line(x, o)).join('')}</ul>` : ''}${o.bad.length ? `<h3>계산에서 뺀 계획</h3><ul class="rows">${o.bad.map(({ it, why: w }) => `<li><button data-a="editplan" data-v="${esc(it.id)}"><span><strong>${esc(it.name)}</strong><small>${why[w]}</small></span></button></li>`).join('')}</ul>` : ''}</section>`).join('') + how();
 }
-const how = () => `<section class="know"><h2>이렇게 계산해요</h2><ul><li>증거금은 공모가 × 수량 × 증거금률이에요. 증거금률은 50%로 채워 두었지만 증권사와 청약 방식에 따라 다를 수 있으니 공지를 보고 고쳐 주세요.</li><li>돌려받는 돈은 예상 배정 수량을 비우면 한 주도 배정받지 않은 것으로 봐요. 배정받으면 그만큼 덜 돌아와요.</li><li>같은 날 청약과 환불이 겹치면 청약하는 돈이 먼저 나가는 것으로 계산해요.</li><li>주식을 판 돈과 계좌끼리 옮긴 돈은 넣지 않아요. 돈이 바뀌면 "지금 쓸 수 있는 돈"을 다시 적어 주세요.</li><li>${Store.local ? '계획도 가계부처럼 지금 쓰는 기기의 이 브라우저에만 저장되고, 백업 파일에 함께 들어가요.' : '계획은 본인에게만 보여요.'}</li></ul></section>`;
+const how = () => `<section class="know"><h2>이렇게 계산해요</h2><ul><li>증거금은 공모가 × 수량 × 증거금률이에요. 증거금률은 50%로 채워 두었지만 증권사와 청약 방식에 따라 다를 수 있으니 공지를 보고 고쳐 주세요.</li><li>돌려받는 돈은 예상 배정 수량을 비우면 한 주도 배정받지 않은 것으로 봐요. 배정받으면 그만큼 덜 돌아와요.</li><li>같은 날 청약과 환불이 겹치면 청약하는 돈이 먼저 나가는 것으로 계산해요.</li><li>주식을 판 돈과 계좌끼리 옮긴 돈은 넣지 않아요. 돈이 바뀌면 "지금 쓸 수 있는 돈"을 다시 적어 주세요.</li><li>${Store.local ? '계획도 투자기록처럼 지금 쓰는 기기의 이 브라우저에만 저장되고, 백업 파일에 함께 들어가요.' : '계획은 본인에게만 보여요.'}</li></ul></section>`;
 function planForm(F, d) {
   const now = L.today(), st = S.stocks.filter(s => s.id === d.stockId || (!s.withdrawn && (s.subEnd || s.subStart || '') >= now)).sort((a, b) => (a.subStart || '').localeCompare(b.subStart || '')), s = stock(d.stockId);
   const dl = (id, a) => `<datalist id="l-${id}">${[...new Set(a)].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`, two = s && s.subEnd && s.subEnd !== s.subStart;
@@ -488,7 +488,7 @@ const ACT = {
   newplan(v) { const s = stock(v); openForm('plan', s ? { stockId: s.id, broker: L.brokers(s).length === 1 ? L.brokers(s)[0] : '' } : {}, true); },
   editplan(v) { const p = P().items.find(x => x.id === v); p && openForm('plan', p); },
   copyplan(v) { const p = P().items.find(x => x.id === v); if (!p) return; openForm('plan', { ...p, id: null, owner: '' }, true); toast('계좌 주인을 바꾸고 저장해 주세요.'); },
-  toledger(v) { const it = P().items.find(x => x.id === v); if (!it) return; const s = find(it), x = L.planItem(it, s); openForm('rec', { stockId: s?.id || '', name: x.name, subEnd: x.date, refund: x.refund, offer: x.est ? null : x.offer, owner: x.owner, broker: x.broker, qty: x.qty, deposit: x.deposit, subFee: x.fee }, true); S.form.plan = v; toast('내용을 확인하고 저장하면 계획에서 가계부로 옮겨져요.'); },
+  toledger(v) { const it = P().items.find(x => x.id === v); if (!it) return; const s = find(it), x = L.planItem(it, s); openForm('rec', { stockId: s?.id || '', name: x.name, subEnd: x.date, refund: x.refund, offer: x.est ? null : x.offer, owner: x.owner, broker: x.broker, qty: x.qty, deposit: x.deposit, subFee: x.fee }, true); S.form.plan = v; toast('내용을 확인하고 저장하면 계획에서 투자기록으로 옮겨져요.'); },
   async image() {
     const [y, m] = S.month.split('-').map(Number), name = `공모주달력_${S.month}.png`;
     openHTML('<p class="soft">이미지를 만드는 중이에요.</p>');
@@ -512,7 +512,7 @@ const ACT = {
   async hol(v) { if (await tryDo(() => Store.saveHolidays({ ...S.hol, [v]: !isHol(v) }), '바꿨어요.')) shut(); },
   json() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); download(`공모주메이커_백업_${L.today()}.json`, JSON.stringify({ app: 'gongmoju', v: 1, saved: L.today(), records: S.recs, stocks: S.stocks, settings: S.set }, null, 1), 'application/json'); },
   sched() { download('schedule.json', JSON.stringify({ saved: L.today(), stocks: S.stocks.map(cleanStock).filter(Boolean), holidays: S.hol }, null, 1), 'application/json'); },
-  csv() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); download(`공모주메이커_가계부_${L.today()}.csv`, csv(), 'text/csv'); }
+  csv() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); download(`공모주메이커_투자기록_${L.today()}.csv`, csv(), 'text/csv'); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b.dataset.v); });
 dlg.addEventListener('cancel', e => { e.preventDefault(); cancel(); });
@@ -553,7 +553,7 @@ const APP = {
 const seen = v => { try { return v ? localStorage.setItem('gongmoju.install', v) : localStorage.getItem('gongmoju.install'); } catch { return '1'; } };
 ACT.install = async () => {
   if (APP.ask) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
-  const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b> 버튼(네모에 위쪽 화살표)을 눌러요. 안 보이면 <b>···</b> 메뉴 안에 있어요.</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 눌러요. "웹 앱으로 열기"가 보이면 켜 두세요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. Safari에 쓴 기록이 있다면 가계부 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
+  const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b> 버튼(네모에 위쪽 화살표)을 눌러요. 안 보이면 <b>···</b> 메뉴 안에 있어요.</li><li><b>홈 화면에 추가</b>를 누르고 <b>추가</b>를 눌러요. "웹 앱으로 열기"가 보이면 켜 두세요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. Safari에 쓴 기록이 있다면 투자기록 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
   const and = `<section><h2>안드로이드</h2><ol><li><b>Chrome</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Chrome에 붙여 넣어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>홈 화면에 추가</b> 또는 <b>앱 설치</b>를 누르고 <b>설치</b>를 눌러요.</li></ol><p class="soft">Chrome에 쓴 기록은 설치한 앱에서도 그대로 보여요.</p></section>`;
   openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${APP.ios ? ios : APP.android ? and : and + ios}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
 };

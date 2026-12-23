@@ -141,7 +141,7 @@ const Logic = (() => {
     return { ...it, name: s ? s.name : it.name, date, refund: (s ? s.refund : it.refund) || '', offer, est: !it.offer && !s?.price && !!s?.high, off: !!s?.withdrawn, deposit, back: deposit == null ? null : deposit - offer * (it.alloc || 0) };
   }
 
-  /* 계좌 주인별 자금 흐름. items: planItem 결과, recs: 가계부 기록, cash: [{ owner, amount, asOf }].
+  /* 계좌 주인별 자금 흐름. items: planItem 결과, recs: 투자기록, cash: [{ owner, amount, asOf }].
      적어 둔 돈은 asOf 날의 잔액이므로 그 뒤의 일정만 더하고 뺀다. 같은 날에는 나가는 돈을 먼저 뺀다. */
   function cashPlan(items, recs, cash, now) {
     const map = new Map(), own = o => { if (!map.has(o)) { const c = cash.find(c => c.owner === o); map.set(o, { owner: o, cash: c ? c.amount : null, from: c?.asOf || now, rows: [], bad: [] }); } return map.get(o); };
@@ -177,7 +177,7 @@ const Logic = (() => {
     return out;
   }
 
-  /* 가계부에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
+  /* 투자기록에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
   const monthOf = (r, c) => (c.events.length ? c.events[c.events.length - 1].date : r.subEnd || r.created || today()).slice(0, 7);
 
   function totals(recs, now) {

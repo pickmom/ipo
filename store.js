@@ -107,7 +107,7 @@ const LocalStore = () => {
   const edit = f => { const m = read(K.recs, {}); f(m); write(K.recs, m); navigator.storage?.persist?.().catch(() => {}); send(); };
   async function open(o) {
     on = o; on.who({ editor: false, uid: 'local' });
-    try { send(); } catch (e) { console.error(e); on.fail('이 브라우저에서는 가계부를 저장할 수 없어요. 시크릿 모드라면 일반 창에서 열어 주세요.'); on.records([], true); }
+    try { send(); } catch (e) { console.error(e); on.fail('이 브라우저에서는 투자기록을 저장할 수 없어요. 시크릿 모드라면 일반 창에서 열어 주세요.'); on.records([], true); }
     addEventListener('storage', e => { if (e.key === null || Object.values(K).includes(e.key)) send(); });
     try {
       const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
