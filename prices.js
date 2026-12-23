@@ -27,7 +27,7 @@ const Prices = (() => {
     if (state === 'wait') return '<p class="soft">주가를 불러오는 중이에요.</p>';
     if (state === 'fail') return '<p class="soft">주가를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 열어 주세요.</p>';
     const p = find(s), src = '<a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a> (공공누리 제1유형)';
-    if (!p) return `<p class="soft">아직 올라온 주가가 없어요. 그날 주가는 다음 영업일 오후에 나와요.</p><p class="soft">출처: ${src}</p>`;
+    if (!p) return `<p class="soft">${L.add(s.listing, 10) >= L.today() ? '아직 올라온 주가가 없어요. 그날 주가는 다음 영업일 오후에 나와요.' : '이 종목의 상장 직후 주가는 자료에서 찾지 못했어요. 종목 이름이 자료와 다르거나 상장일이 달라서일 수 있어요.'}</p><p class="soft">출처: ${src}</p>`;
     const days = p.days.slice(0, N), cols = Array.from({ length: N }, (_, i) => days[i]), offer = s.price || (p.base > 0 ? p.base : null), last = days.at(-1);
     const cell = (d, f) => `<td>${!d ? '' : d.halt ? '-' : f(d)}</td>`;
     const row = (t, f) => `<tr><th scope="row">${t}</th>${cols.map(d => cell(d, f)).join('')}</tr>`;
