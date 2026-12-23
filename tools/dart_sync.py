@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = 'https://opendart.fss.or.kr/api/'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 1  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
+RULES = 3  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -95,20 +95,7 @@ def document(rcept_no):
         raise DartError(f'document.xml 응답 {code}')
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
         text = ' '.join(to_text(z.read(n)) for n in sorted(z.namelist()))
-    if os.environ.get('DART_DEBUG'):
-        explain(rcept_no, text)
     return text
-
-
-def explain(rcept_no, text):
-    """시험 가지에서만 쓴다. 판단에 쓴 문장 주변을 dart-debug.txt에 남긴다."""
-    with open(os.path.join(os.path.dirname(OUT), 'dart-debug.txt'), 'a', encoding='utf-8') as f:
-        f.write(f'\n##### {rcept_no} {len(text)}자 {text[:150]}\n')
-        for p, n in ((r'희망\s*공모\s*가', 4), (r'상장\s*(?:예정)?\s*일|매매\s*개시', 6), (r'환불', 4), (r'청약\s*기일', 2), (r'상장예비심사', 1), (r'확정\s*공모\s*가', 2)):
-            for m in list(re.finditer(p, text))[:n]:
-                f.write(f'[{m[0]}] {text[max(0, m.start() - 80):m.end() + 160]}\n')
-        for m in list(re.finditer(r'유통\s*(?:가능|제한)|의무\s*보유|보호\s*예수', text))[:60:6]:
-            f.write(f'<<{m[0]}>> {text[max(0, m.start() - 200):m.end() + 1500]}\n')
 
 
 def dates(s):
@@ -168,6 +155,8 @@ def refund_of(text, pay):
     found = set()
     for m in re.finditer(r'(?:환불|납입)\s*기?일[^가-힣\d]{0,4}(20\d\d\s*[년.\-/]\s*\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?)\s*(?:\([월화수목금]\))?[^가-힣\d]{0,3}에\s*(?:반환|환불)', text):
         found.update(dates(m[1])[:1])
+    for m in re.finditer(r'환불\s*기?일\s*\|((?:[^|가-힣]*20\d\d\s*[년.\-/][^|]{4,20}\|)+)', text):
+        found.add(dates(m[1].split('|')[-2])[-1])  # 정정표는 '전 | 후' 순서라 마지막 칸
     if found:
         return found.pop() if len(found) == 1 else ''
     return pay if re.search(r'납입\s*기?일[^.]{0,60}(?:환불|반환)|(?:환불|반환)[^.]{0,60}납입\s*기?일', text) else ''
@@ -214,6 +203,55 @@ def listing_of(text, pay):
         if ds and pay and pay < ds[0] <= limit:
             found.add(ds[0])
     return found.pop() if len(found) == 1 else ''
+
+
+PERIOD = r'(?:(\d+)\s*년)?\s*(?:(\d+)\s*개월)?(?:(15)\s*일)?'
+
+
+def unlocks_of(text):
+    """'상장 후 시점별 유통가능 주식수' 표. 주식수와 비율이 끝까지 맞아떨어지고 마지막이 100%인 표만 쓴다.
+    돌려주는 값은 [(상장 뒤 몇 개월, 누적 주식수, 누적 비율)]이고 0개월은 상장일, 0.5는 15일이다."""
+    row = re.compile(r'상장\s*(?:(당?일|직후)|(?:일로부터|일\s*이후|일\s*후|이후|후)?\s*' + PERIOD + r')[^|\d]{0,14}\|((?:\s*(?:[\d,.]+\s*[%주]?|-)\s*\|){2,6})')
+    tables, cur, end = [], [], -1
+    for m in row.finditer(text):
+        months = 0 if m[1] else int(m[2] or 0) * 12 + int(m[3] or 0) + (0.5 if m[4] else 0)
+        if not m[1] and not months:
+            continue
+        cells = []
+        for c in m[5].split('|')[:-1]:
+            c = c.strip(' %주')
+            c = re.sub(r'^(\d{1,3}),(\d\d)$', r'\1.\2', c).replace(',', '')
+            cells.append(float(c) if re.fullmatch(r'\d+(\.\d+)?', c) else -1)
+        if cur and (m.start() - end > 12 or months <= cur[-1][0]):
+            cur = []
+        if months == 0:
+            cur = []
+            tables.append((m.start(), cur))
+        elif not cur:
+            continue
+        cur.append((months, cells))
+        end = m.end()
+    good = []
+    for at, rows in tables:
+        n = min(len(c) for _, c in rows)
+        for a, b in ((a, b) for a in range(n) for b in range(n) if a != b):
+            total = rows[-1][1][a]
+            v = [(mo, int(c[a]), c[b]) for mo, c in rows]
+            if len(v) > 1 and total > 10000 and abs(v[-1][2] - 100) < 0.02 and all(abs(q / total * 100 - p) < 0.06 for _, q, p in v) and all(x[1] <= y[1] for x, y in zip(v, v[1:])):
+                good.append((bool(re.search(r'행사\s*(?:를|을)?\s*(?:고려|가정)', text[max(0, at - 250):at])), v))
+                break
+    plain = [v for option, v in good if not option]
+    return (plain or [v for _, v in good] or [None])[-1]
+
+
+def lockups(table):
+    out, prev = [], table[0][1]
+    total = table[-1][1]
+    for months, qty, _ in table[1:]:
+        if qty > prev:
+            out.append({'months': months, 'qty': qty - prev, 'pct': round((qty - prev) / total * 100, 2)})
+            prev = qty
+    return {'total': total, 'unlocks': out}
 
 
 def groups(j):
@@ -309,6 +347,11 @@ def build(o, corp, old, doc=document, api=call):
             s['price'] = final_price(doc(fixed[-1]['rcept_no']))
             if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
+    if not spac and not s['withdrawn']:
+        table = next((x for x in map(unlocks_of, texts()) if x), None)
+        if table:
+            s['lock'] = lockups(table)
+            s['check'] = {'rate': None, 'lockPct': None, 'floatPct': table[0][2], 'floatQty': table[0][1], 'asOf': '-'.join((last['rcept_dt'][:4], last['rcept_dt'][4:6], last['rcept_dt'][6:])), 'url': s['url']}
     if o['res'] and not s['withdrawn']:
         for r in reversed(o['res']):
             s['listing'] = listing_of(doc(r['rcept_no']), pay[0] if pay else '')

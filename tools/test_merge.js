@@ -17,4 +17,10 @@ assert.equal(mergeDart([hand({ subStart: '2026-03-02', subEnd: '2026-03-03', lis
 assert.deepEqual(mergeDart([hand()], []), [hand()]);
 assert.equal(mergeDart([hand({ name: '신영해피투모로우제12호스팩', spac: true, subStart: '', subEnd: '', listing: '2026-12-03' })], [auto({ name: '신영스팩12호', spac: true, subStart: '2026-11-24', listing: '2026-12-03' })]).length, 1);
 assert.equal(mergeDart([hand({ name: '신영스팩11호', spac: true })], [auto({ name: '신영스팩12호', spac: true })]).length, 2);
+const lock = { total: 100, unlocks: [0.5, 1, 3, 30].map(months => ({ months, qty: 10, pct: 10 })) };
+[s] = mergeDart([hand()], [auto({ lock })], d => d === '2027-01-21');
+assert.deepEqual(s.lockups.map(x => [x.after, x.date]), [['15일', '2027-01-05'], ['1개월', '2027-01-22'], ['3개월', '2027-03-22'], ['2년 6개월', '2029-06-21']]);
+assert.equal(mergeDart([hand({ listing: '2026-08-31' })], [auto({ lock: { unlocks: [{ months: 6, qty: 1, pct: 1 }] } })])[0].lockups[0].date, '2027-03-01');
+assert.equal(mergeDart([], [auto({ lock })])[0].lockups[0].date, '');
+assert.equal(mergeDart([hand({ opinion: '의견' })], [auto()])[0].opinion, '의견');
 console.log('합치기 시험 통과');

@@ -36,7 +36,7 @@ const CloudStore = () => {
 
 /* 직접 만든 일정(hand)에 DART 자동 일정(auto)을 더한다. 직접 적은 값이 늘 먼저이고, DART는 빈칸만 채운다.
    서로 다른 값은 바꾸지 않고 메모에 적어 보여 준다. 철회만은 공시가 나오면 바로 철회로 표시한다. */
-const mergeDart = (hand, auto) => {
+const mergeDart = (hand, auto, isHol = () => false) => {
   const key = s => s.name.replace(/기업인수목적/g, '스팩').replace(/주식회사|\(주\)|㈜|\s/g, '').toLowerCase();
   /* 스팩은 표기가 제각각이라 회사 앞 두 글자와 번호로 견준다. '신영해피투모로우제12호스팩'과 '신영스팩12호'는 같은 종목이다. */
   const ALIAS = { 엔에이치: 'nh', 케이비: 'kb', 에스케이: 'sk', 아이엠: 'im', 비엔케이: 'bnk', 아이비케이: 'ibk', 디비: 'db', 엘에스: 'ls' };
@@ -46,6 +46,21 @@ const mergeDart = (hand, auto) => {
   const F = { subStart: '청약 시작일이', subEnd: '청약 마감일이', refund: '환불일이', listing: '상장일이', low: '희망가 하단이', high: '희망가 상단이', price: '확정 공모가가' };
   const say = v => typeof v === 'number' ? v.toLocaleString('ko-KR') + '원으' : `${+v.slice(5, 7)}월 ${+v.slice(8)}일`;
   const memo = (s, notes) => [s.memo, ...notes].filter(Boolean).join(' · ');
+  /* 보호예수 해제일은 공시에 날짜로 나오지 않는다. 지금 보이는 상장일에 기간을 더하고, 쉬는 날이면 다음 영업일로 민다. */
+  const pad = n => String(n).padStart(2, '0'), day = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const release = (listing, months) => {
+    if (!listing) return '';
+    const [y, m, d] = listing.split('-').map(Number), n = Math.floor(months);
+    const t = months % 1 ? new Date(y, m - 1, d + 15) : new Date(y, m - 1 + n, Math.min(d, new Date(y, m + n, 0).getDate()));
+    while (t.getDay() % 6 === 0 || isHol(day(t))) t.setDate(t.getDate() + 1);
+    return day(t);
+  };
+  const after = n => n % 1 ? '15일' : [n >= 12 && `${Math.floor(n / 12)}년`, n % 12 && `${n % 12}개월`].filter(Boolean).join(' ');
+  const extra = (s, a) => {
+    if (!s.withdrawn && a.lock) s.lockups = a.lock.unlocks.map(u => ({ date: release(s.listing, u.months), after: after(u.months), qty: u.qty, pct: u.pct }));
+    if (!s.withdrawn && a.check) s.check = a.check;
+    return s;
+  };
   const left = [...auto], out = hand.map(h => {
     const same = left.filter(a => match(a, h) && near(a, h));
     if (!same.length) return h;
@@ -59,11 +74,11 @@ const mergeDart = (hand, auto) => {
     }
     if (!h.brokers && a.brokers) s.brokers = a.brokers;
     s.memo = memo(h, diff); if (a.updated > (h.updated || '')) s.updated = a.updated;
-    return s;
+    return extra(s, a);
   });
   left.forEach((a, i) => {
-    const { notes = [], seen, ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
-    if (s.subStart) out.push({ ...s, seq: 1e6 + i, memo: memo(s, ['DART 공시에서 자동으로 가져온 일정이에요', ...wait, ...notes]) });
+    const { notes = [], seen, lock, check, ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
+    if (s.subStart) out.push(extra({ ...s, seq: 1e6 + i, memo: memo(s, ['DART 공시에서 자동으로 가져온 일정이에요', ...wait, ...notes]) }, a));
   });
   return out;
 };
@@ -83,7 +98,7 @@ const LocalStore = () => {
     try {
       const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
       const [j, auto] = await Promise.all([get('schedule.json'), get('dart.json').catch(e => { console.error(e); return {}; })]);
-      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], auto.stocks || []), true);
+      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], auto.stocks || [], Logic.holidayFn(j.holidays || {})), true);
     } catch (e) { console.error(e); on.fail('공모주 일정을 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'); }
   }
   return {
