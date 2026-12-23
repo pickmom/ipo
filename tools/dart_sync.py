@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 import zipfile
 from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 
 API = 'https://opendart.fss.or.kr/api/'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -311,6 +311,7 @@ CELLS = r'((?:\s*(?:[\d,.]+\s*%?|-|)\s*\|)+?)'
 HELD = r'(\d+\s*(?:개월|년|주일?|일)|미|확약\s*합계|소\s*계)[^|\d]{0,14}\|'
 
 
+@functools.lru_cache(4)
 def held_tables(text):
     """기간별 확약 표들. [([(기간, 숫자 칸)], 합계 줄의 숫자 칸)]. 미확약은 '없음'이고 줄의 차례는 가리지 않는다."""
     row = re.compile(r'\s*' + HELD + CELLS + r'(?=\s*(?:\d+\s*(?:개월|년|주일?|일)|[가-힣])|$)')
@@ -719,6 +720,13 @@ def build(o, corp, old, doc=document, api=call):
         if text:
             break
 
+    def main_texts():
+        """가장 최근 신고서와, 바뀐 부분만이 아니라 전체가 실린 가장 최근 신고서까지만."""
+        for t in texts():
+            yield t
+            if len(t) > 100000 and not (t is text and '발행조건확정' in used['nm']):
+                return
+
     def texts():  # 최근 신고서부터 거꾸로. 발행조건확정 신고서는 바뀐 부분만 실어 앞 신고서도 봐야 한다.
         yield text
         for f in reversed([f for f in o['reg'] if f['rcept_no'] < used['rcept_no']]):
@@ -775,11 +783,11 @@ def build(o, corp, old, doc=document, api=call):
             notes.append('희망가를 공시에서 읽지 못했어요')
     def holders():
         """(해제 표, 전체 주식수, 상장일 유통가능 주식수). 최근 신고서부터 보고, 해제 표가 없으면 주주별 표에서 물량만 읽는다."""
-        for t in texts():
+        for t in main_texts():
             table = unlocks_of(t)
             if table:
                 return table, table[-1][1], table[0][1]
-        total, free = next((x for x in map(float_of, texts()) if x), (None, None))
+        total, free = next((x for x in map(float_of, main_texts()) if x), (None, None))
         return None, total, free
 
     fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
@@ -802,12 +810,12 @@ def build(o, corp, old, doc=document, api=call):
             got['prices'] = [{'k': k, 'n': bids[2][k][0], 'pct': round(bids[2][k][1] / bids[1] * 100, 2)} for k in ('over', 'top', 'mid', 'low', 'under', 'none') if k in bids[2]]
         if pledges:
             got['locks'] = [{'after': a, 'qty': q, 'pct': round(q / pledges[1] * 100, 4)} for a, q in pledges[2] if q]
-        got.update(facts_of(final, texts, s, listed))
+        got.update(facts_of(final, main_texts, s, listed))
         if got:
             s['demand'] = {**got, **link(fixed[-1])}
     elif not spac and not s['withdrawn']:  # 수요예측 전에는 신고서에 있는 값만 보여 준다
         (table, listed, free), rate, held = holders(), None, None
-        got = facts_of(text, texts, s, listed)
+        got = facts_of(text, main_texts, s, listed)
         if got:
             s['demand'] = {**got, **link(used)}
     if not s['withdrawn'] and (fixed or not spac):
@@ -835,6 +843,25 @@ def build(o, corp, old, doc=document, api=call):
     s['seen'] = seen_key(o)
     s['updated'] = old['updated'] if old and same(old) == same(s) else dt.datetime.now(KST).date().isoformat()
     return s
+
+
+def read_corp(job):
+    """한 회사의 공모들을 읽는다. (회사 이름, 공모주, 공모주가 아닌 것, 오류)"""
+    corp, cname, since, today, upto, active, skip, old = job
+    got, no = [], []
+    try:
+        for o in offerings(filings(corp_code=corp, pblntf_ty='C', bgn_de=since, end_de=today)):
+            rid = o['reg'][0]['rcept_no']
+            if rid in skip or o['reg'][0]['rcept_dt'] > upto or max(f['rcept_dt'] for k in ('reg', 'off', 'res') for f in o[k]) < active:
+                continue
+            was = old.get('d' + rid)
+            s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
+            (got if s else no).append(s or rid)
+        return cname, got, no, ''
+    except (DartError, KeyError, ValueError, zipfile.BadZipFile) as e:
+        if re.search(r'응답 (01[0-2]|020|800|901)', str(e)):
+            raise
+        return cname, got, no, str(e)
 
 
 def main(past=False):
@@ -869,25 +896,10 @@ def main(past=False):
     active = begin.strftime('%Y%m%d')
     new, failed = dict(old), []
 
-    def one(item):
-        corp, cname = item
-        got, no = [], []
-        try:
-            for o in offerings(filings(corp_code=corp, pblntf_ty='C', bgn_de=since, end_de=today.strftime('%Y%m%d'))):
-                rid = o['reg'][0]['rcept_no']
-                if rid in skip or o['reg'][0]['rcept_dt'] > upto or max(f['rcept_dt'] for k in ('reg', 'off', 'res') for f in o[k]) < active:
-                    continue
-                was = old.get('d' + rid)
-                s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
-                (got if s else no).append(s or rid)
-            return cname, got, no, ''
-        except (DartError, KeyError, ValueError, zipfile.BadZipFile) as e:
-            if re.search(r'응답 (01[0-2]|020|800|901)', str(e)):
-                raise
-            return cname, got, no, str(e)
-
-    with ThreadPoolExecutor(6) as pool:
-        for i, (cname, got, no, err) in enumerate(pool.map(one, sorted(corps.items())), 1):
+    jobs = [(c, n, since, today.strftime('%Y%m%d'), upto, active, skip, old) for c, n in sorted(corps.items())]
+    # 큰 원문을 읽는 데 계산이 많이 들어 여러 프로세스로 나눈다
+    with ProcessPoolExecutor(6) as pool:
+        for i, (cname, got, no, err) in enumerate(pool.map(read_corp, jobs), 1):
             new.update((s['id'], s) for s in got)
             skip.update(no)
             for rid in no:
