@@ -38,7 +38,7 @@ const Picture = (() => {
     /* 워터마크: 달력 전체에 대각선으로 한 줄. 일정 막대보다 먼저 그려서 글자를 가리지 않는다. */
     const gridH = hs.reduce((a, b) => a + b, 0);
     const wm = Math.min(CW * 5, gridH * 1000 / 680);
-    g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .11); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
+    g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .055); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
     /* 로고 칸. 증권사 상자가 놓일 자리는 피한다. */
     const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1));
     let yy = top;

@@ -77,12 +77,11 @@ function calendar() {
   const panel = (k, t, o, date, live) => `<section class="${k}"><h2>${t}${o.first.length ? ` <b>${o.days === 1 ? '내일' : o.days ? o.days + '일 뒤' : live}</b>` : ''}</h2>${o.first.map(s => `<button data-a="stock" data-v="${esc(s.id)}"><span class="ln">${lineUp(s, date(s))}</span></button>`).join('') || '<p>아직 등록된 일정이 없어요.</p>'}${o.later.length ? `<ul>${o.later.map(s => `<li><button data-a="stock" data-v="${esc(s.id)}"><span class="ln">${lineUp(s, date(s))}</span></button></li>`).join('')}</ul>` : ''}</section>`;
   const next = !S.ok ? '' : `<div class="next">${panel('n-sub', '다음 청약', up.sub, when, '지금 청약 중')}${panel('n-list', '다음 상장', up.list, s => md(s.listing), '오늘')}</div>`;
   const tabs = [['sub', '청약'], ['refund', '환불'], ['list', '상장'], ...(S.stocks.some(s => s.lockups?.length) ? [['lock', '보호예수']] : []), ['sell', '내 매도']];
-  const bar = `<div class="bar"><button class="btn" data-a="mon" data-v="-1">이전 달</button><button class="btn" data-a="mon" data-v="0">오늘</button><button class="btn" data-a="mon" data-v="1">다음 달</button><button class="btn" data-a="months">달 고르기</button><span class="sp"></span><button class="btn" data-a="image">이미지로 저장</button>${S.editor ? '<button class="btn" data-a="newstock">일정 추가</button>' : ''}</div>
-  <div class="bar"><div class="tabs" role="group" aria-label="일정 종류">${tabs.map(([k, t]) => `<button class="btn ${k}" data-a="only" data-v="${k}" aria-pressed="${S.only === k}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label></div>`;
+  const bar = `<div class="bar"><div class="tabs" role="group" aria-label="일정 종류">${tabs.map(([k, t]) => `<button class="btn ${k}" data-a="only" data-v="${k}" aria-pressed="${S.only === k}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label><span class="sp"></span><button class="btn" data-a="image">이미지로 저장</button>${S.editor ? '<button class="btn" data-a="newstock">일정 추가</button>' : ''}</div>`;
   /* 달력 */
   const tally = l => l.map(([b, n]) => esc(b) + (n > 1 ? n : '')).join(', ');
   const spot = L.logoSpot(wks);
-  const sheet = `<div class="sheet"><div class="ttl"><i></i><h1><button data-a="months" title="다른 달 고르기">${y}년 ${m}월 공모주</button></h1><span>${sum.updated ? `${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트` : ''}</span></div><div class="cnt"><b>일반공모청약 ${sum.gen}종목</b><b>스팩공모청약 ${sum.spac}종목</b></div><div class="dow">${['월', '화', '수', '목', '금'].map(d => `<span>${d}<i>요일</i></span>`).join('')}</div><div class="wks">` + wks.map((w, i) => {
+  const sheet = `<div class="sheet"><div class="ttl"><button class="btn now" data-a="mon" data-v="0">오늘</button><div class="mv"><button class="btn" data-a="mon" data-v="-1">이전 달</button><h1><button class="btn" data-a="months" aria-haspopup="dialog" title="연도와 달 고르기">${y}년 ${m}월</button><span> 공모주</span></h1><button class="btn" data-a="mon" data-v="1">다음 달</button></div><span>${sum.updated ? `${+sum.updated.slice(5, 7)}/${+sum.updated.slice(8)} 업데이트` : ''}</span></div><div class="cnt"><b>일반공모청약 ${sum.gen}종목</b><b>스팩공모청약 ${sum.spac}종목</b></div><div class="dow">${['월', '화', '수', '목', '금'].map(d => `<span>${d}<i>요일</i></span>`).join('')}</div><div class="wks">` + wks.map((w, i) => {
     const rows = Math.max(w.rows, 3);
     return `<div class="wk" style="grid-template-rows:28px repeat(${rows},minmax(var(--row),auto)) 12px">` +
       w.days.map((d, c) => `<div class="cell" style="grid-column:${c + 1}"></div>` + (d ? `<${S.editor ? 'button data-a="day" data-v="' + d + '"' : 'span'} class="day${isHol(d) ? ' hol' : ''}${d === now ? ' now' : ''}" style="grid-column:${c + 1}" ${S.editor ? `aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일 메뉴"` : ''}>${d.slice(8)}</${S.editor ? 'button' : 'span'}>` : '')).join('') +
@@ -223,13 +222,14 @@ function locks(s) {
   const now = L.today(), next = s.lockups.find(u => u.date >= now), inst = s.lockups.some(u => isN(u.inst)), d = v => v ? (v.slice(0, 4) === now.slice(0, 4) ? '' : `${v.slice(0, 4)}년 `) + md(v) : '상장일 미정';
   return `<details class="rs"><summary><h3>보호예수 해제${s.lockPartial ? ' (기관 물량만)' : ''}</h3><span>${next ? `다음 ${d(next.date)}` : s.lockups.some(u => u.date) ? '모두 지났어요' : '상장일이 정해지면 계산해요'}</span></summary><ul class="lkup">${s.lockups.map(u => `<li><b>${d(u.date)}</b><span>${lockText(u)}</span></li>`).join('')}</ul><p class="soft">${s.lockPartial ? '기관 물량만 확인됐어요. 최대주주 등 다른 주주의 해제 일정은 공시에서 읽지 못해 빠져 있어요. ' : ''}상장일 기준으로 계산한 날짜예요.${inst || s.lockPartial ? '' : ' 기관이 의무보유를 약속한 물량은 들어 있지 않아요.'}</p></details>`;
 }
-/* 달 고르기. 일정이 있는 첫 달부터 마지막 달까지, 최근 해부터 보여 준다. */
-function showMonths() {
+/* 연도를 고르고 달을 고른다. 일정이 있는 첫 달부터 마지막 달까지 누를 수 있다. */
+function showMonths(v) {
   const now = L.today().slice(0, 7), all = [now, S.month], add = d => d && all.push(d.slice(0, 7));
   for (const s of S.stocks) { add(s.subStart); add(s.refund); add(s.listing); }
-  all.sort(); const lo = all[0], hi = all.at(-1), years = []; for (let y = +hi.slice(0, 4); y >= +lo.slice(0, 4); y--) years.push(y);
-  openHTML(`<h2>달 고르기</h2>${years.map(y => `<h3 class="yr">${y}년</h3><div class="mg">${Array.from({ length: 12 }, (_, i) => { const k = `${y}-${String(i + 1).padStart(2, '0')}`; return `<button class="btn${k === now ? ' now' : ''}" data-a="month" data-v="${k}" aria-label="${y}년 ${i + 1}월${k === now ? ', 이번 달' : ''}"${k === S.month ? ' aria-current="date"' : ''}${k < lo || k > hi ? ' disabled' : ''}>${i + 1}월</button>`; }).join('')}</div>`).join('')}<div class="bar" style="margin:16px 0 0"><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
-  dlg.querySelector('[aria-current]')?.focus();
+  all.sort(); const lo = all[0], hi = all.at(-1), years = [], yr = /^\d{4}$/.test(v || '') ? +v : +S.month.slice(0, 4);
+  for (let y = +lo.slice(0, 4); y <= +hi.slice(0, 4); y++) years.push(y);
+  openHTML(`<h2>연도와 달 고르기</h2><div class="yg" role="group" aria-label="연도">${years.map(y => `<button class="btn" data-a="months" data-v="${y}" aria-pressed="${y === yr}">${y}년</button>`).join('')}</div><div class="mg" role="group" aria-label="${yr}년의 달">${Array.from({ length: 12 }, (_, i) => { const k = `${yr}-${String(i + 1).padStart(2, '0')}`; return `<button class="btn${k === now ? ' now' : ''}" data-a="month" data-v="${k}" aria-label="${yr}년 ${i + 1}월${k === now ? ', 이번 달' : ''}"${k === S.month ? ' aria-current="date"' : ''}${k < lo || k > hi ? ' disabled' : ''}>${i + 1}월</button>`; }).join('')}</div><div class="bar" style="margin:16px 0 0"><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+  dlg.querySelector(v ? '.yg [aria-pressed=true]' : '[aria-current]')?.focus();
 }
 function showDay(d) {
   openHTML(`<h2>${md(d)}</h2><div class="bar" style="margin:14px 0 0"><button class="btn go" data-a="newstock" data-v="${d}">이 날 시작하는 청약 추가</button><button class="btn" data-a="hol" data-v="${d}">${isHol(d) ? '휴일 표시 지우기' : '휴일로 표시'}</button><button class="btn" data-a="close">닫기</button></div>`);
@@ -460,7 +460,7 @@ async function restore(file) {
 let IMG = null;
 const ACT = {
   mon(v) { if (v === '0') S.month = L.today().slice(0, 7); else { const [y, m] = S.month.split('-').map(Number); S.month = L.ymd(new Date(y, m - 1 + +v, 1)).slice(0, 7); } render(); },
-  months: showMonths, month(v) { S.month = v; shut(); render(); },
+  months(v) { showMonths(v); }, month(v) { S.month = v; shut(); render(); },
   goto(v) { S.only = v; S.month = (L.upcoming(S.stocks, L.today())[v].first[0]?.[v === 'sub' ? 'subStart' : 'listing'] || L.today()).slice(0, 7); location.hash = 'calendar'; },
   tour() { ACT.demo(); location.hash = 'ledger'; },
   only(v) { S.only = S.only === v ? '' : v; render(); },
