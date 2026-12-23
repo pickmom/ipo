@@ -20,9 +20,12 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 
 API = 'https://opendart.fss.or.kr/api/'
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, 'dart.json')
+PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
+PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 4  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 5  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -256,6 +259,34 @@ def lockups(table):
     return {'total': total, 'unlocks': out}
 
 
+def cells_after(text, at):
+    """표에서 at 뒤로 이어지는 숫자 칸들. '-'는 0이다."""
+    m = re.compile(r'(?:\s*(?:[\d,.]+(?:\s*:\s*1)?|-)\s*\|)+').match(text, at)
+    return [float(re.sub(r':\s*1$|,|\s', '', c) or 0) if c.strip() != '-' else 0.0 for c in m[0].split('|')[:-1]] if m else []
+
+
+def demand_of(text):
+    """발행조건확정 신고서의 수요예측 결과. (기관 경쟁률, 의무보유 확약 비율 %)
+    기관 유형별 숫자를 더한 값이 합계 칸과 맞을 때만 쓴다."""
+    rates, locks = set(), set()
+    for m in re.finditer(r'경쟁률\s*(?:\([^)|]*\))?\s*\|', text):
+        v = cells_after(text, m.end())
+        if len(v) >= 5 and v[-1] > 0 and abs(sum(v[:-1]) - v[-1]) <= max(0.1, v[-1] * 0.002):
+            rates.add(v[-1])
+    for m in re.finditer(r'미\s*확약\s*\|', text):
+        none = cells_after(text, m.end())
+        total = re.compile(r'(?:\s*[\d,.\-]+\s*\|)+\s*(?:합\s*계|총\s*계|계)\s*\|').match(text, m.end())
+        total = cells_after(text, total.end()) if total else []
+        kept = [cells_after(text, k.end()) for k in list(re.finditer(r'\d+\s*(?:개월|일)\s*(?:확약)?\s*\|', text[:m.start()]))[-4:]]
+        # 마지막 세 칸이 합계의 건수, 수량, 신청가격이다. 외국 기관과 합계가 함께 있는 표만 해당한다.
+        if len(none) >= 3 and len(total) == len(none) and all(len(k) == len(none) for k in kept):
+            n, q, held = total[-3], total[-2], sum(k[-2] for k in kept)
+            if q > 10000 and n < q and held + none[-2] == q and none[-3] + sum(k[-3] for k in kept) == n and q >= max(total[1::3]):
+                locks.add((q, round(held / q * 100, 2)))
+    lock = max(locks)[1] if locks else None
+    return (rates.pop() if len(rates) == 1 else None), lock
+
+
 def groups(j):
     g = j.get('group') or j.get('result') or []
     return {x.get('title', ''): x.get('list', []) for x in g if isinstance(x, dict)}
@@ -344,16 +375,21 @@ def build(o, corp, old, doc=document, api=call):
             s['low'], s['high'] = band
         else:
             notes.append('희망가를 공시에서 읽지 못했어요')
+        rate = held = None
         fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
         if fixed and not s['withdrawn']:
             s['price'] = final_price(doc(fixed[-1]['rcept_no']))
+            rate, held = demand_of(doc(fixed[-1]['rcept_no']))
             if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
     if not spac and not s['withdrawn']:
         table = next((x for x in map(unlocks_of, texts()) if x), None)
         if table:
             s['lock'] = lockups(table)
-            s['check'] = {'rate': None, 'lockPct': None, 'floatPct': table[0][2], 'floatQty': table[0][1], 'asOf': '-'.join((last['rcept_dt'][:4], last['rcept_dt'][4:6], last['rcept_dt'][6:])), 'url': s['url']}
+        if table or rate or held is not None:
+            f = fixed[-1] if fixed else last
+            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else None, 'floatQty': table[0][1] if table else None,
+                          'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
     if o['res'] and not s['withdrawn']:
         for r in reversed(o['res']):
             s['listing'] = listing_of(doc(r['rcept_no']), pay[0] if pay else '')
@@ -371,21 +407,26 @@ def build(o, corp, old, doc=document, api=call):
     return s
 
 
-def main():
+def main(past=False):
+    out_path = PAST if past else OUT
     if not os.environ.get('DART_API_KEY', '').strip():
         sys.exit('DART_API_KEY가 없어요. 저장소 Settings > Secrets and variables > Actions에 등록해 주세요.')
     prev = {}
-    if os.path.exists(OUT):
-        with open(OUT, encoding='utf-8') as f:
+    if os.path.exists(out_path):
+        with open(out_path, encoding='utf-8') as f:
             prev = json.load(f)
     skip = set(prev.get('notIpo', []))
     old = {s['id']: s for s in prev.get('stocks', []) if s['id'][1:] not in skip}
     today = dt.datetime.now(KST).date()
 
     corps = {}
+    begin = today - dt.timedelta(days=LOOKBACK)
     end = today
-    while (today - end).days < LOOKBACK:  # 회사 지정 없이는 석 달까지만 조회된다
-        start = max(end - dt.timedelta(days=80), today - dt.timedelta(days=LOOKBACK))
+    if past:
+        begin, end = dt.datetime.strptime(PAST_FROM, '%Y%m%d').date(), begin
+    upto = end.strftime('%Y%m%d')
+    while end > begin:  # 회사 지정 없이는 석 달까지만 조회된다
+        start = max(end - dt.timedelta(days=80), begin)
         for f in filings(pblntf_detail_ty='C001', bgn_de=start.strftime('%Y%m%d'), end_de=end.strftime('%Y%m%d')):
             if '증권신고서(지분증권)' in f['report_nm'].replace(' ', ''):
                 corps[f['corp_code']] = f['corp_name']
@@ -393,7 +434,7 @@ def main():
     if not corps:
         raise DartError('증권신고서가 한 건도 조회되지 않았어요')
 
-    since = (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
+    since = PAST_FROM if past else (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
     new, failed = dict(old), []
 
     def one(item):
@@ -402,7 +443,7 @@ def main():
         try:
             for o in offerings(filings(corp_code=corp, pblntf_ty='C', bgn_de=since, end_de=today.strftime('%Y%m%d'))):
                 rid = o['reg'][0]['rcept_no']
-                if rid in skip:
+                if rid in skip or o['reg'][0]['rcept_dt'] > upto:
                     continue
                 was = old.get('d' + rid)
                 s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
@@ -425,11 +466,14 @@ def main():
     if len(failed) > max(3, len(corps) // 4):
         raise DartError(f'{len(corps)}곳 중 {len(failed)}곳을 읽지 못해 저장하지 않았어요')
 
+    if past:
+        new = {k: s for k, s in new.items() if max(s['subEnd'], s['listing']) >= PAST_SHOW}
+        skip = set()
     stocks = sorted(new.values(), key=lambda s: (s['subStart'] or '9999', s['id']))
     low = (today - dt.timedelta(days=LOOKBACK + 30)).strftime('%Y%m%d')
     out = {'checked': dt.datetime.now(KST).isoformat(timespec='minutes'), 'failed': failed, 'stocks': stocks,
            'notIpo': sorted(x for x in skip if x[:8] >= low)}
-    with open(OUT, 'w', encoding='utf-8') as f:
+    with open(out_path, 'w', encoding='utf-8') as f:
         json.dump(out, f, ensure_ascii=False, indent=1)
         f.write('\n')
     print(f'{len(stocks)}종목 저장, 확인 필요 {sum(bool(s["notes"]) for s in stocks)}종목, 읽지 못한 회사 {len(failed)}곳')
@@ -437,6 +481,6 @@ def main():
 
 if __name__ == '__main__':
     try:
-        main()
+        main('--past' in sys.argv)
     except DartError as e:
         sys.exit(f'DART 확인 실패: {e}')

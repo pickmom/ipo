@@ -8,6 +8,7 @@
 - `image.js`: 블로그용 한 달 달력 이미지
 - `app.js`, `style.css`, `index.html`: 화면
 - `dart.json`: DART 공시에서 자동으로 읽은 일정. 직접 고치지 않는다.
+- `dart-past.json`: 2024년 1월부터의 지난 일정. 한 번 만들어 두고 그대로 쓴다. 다시 만들려면 이 파일을 지운다.
 - `tools/dart_sync.py`: `dart.json`을 만드는 프로그램. GitHub Actions(`.github/workflows/dart.yml`)가 평일 오전 7시, 오후 7시쯤 돌린다. OpenDART 인증키는 저장소 비밀값 `DART_API_KEY`에만 둔다.
 
 직접 만든 일정(`schedule.json`)이 늘 먼저이고 DART는 빈칸과 없는 종목만 채운다. 값이 서로 다르면 종목의 메모에 표시한다.

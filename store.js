@@ -97,8 +97,10 @@ const LocalStore = () => {
     addEventListener('storage', e => { if (e.key === null || Object.values(K).includes(e.key)) send(); });
     try {
       const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
-      const [j, auto] = await Promise.all([get('schedule.json'), get('dart.json').catch(e => { console.error(e); return {}; })]);
-      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], auto.stocks || [], Logic.holidayFn(j.holidays || {})), true);
+      const soft = f => get(f).then(x => x.stocks || []).catch(e => { console.error(e); return []; });
+      const [j, auto, past] = await Promise.all([get('schedule.json'), soft('dart.json'), soft('dart-past.json')]);
+      const ids = new Set(auto.map(s => s.id));
+      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], [...past.filter(s => !ids.has(s.id)), ...auto], Logic.holidayFn(j.holidays || {})), true);
     } catch (e) { console.error(e); on.fail('공모주 일정을 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'); }
   }
   return {

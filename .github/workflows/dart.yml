@@ -15,7 +15,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: 계산 규칙 시험
@@ -23,12 +23,14 @@ jobs:
       - name: DART에서 일정 읽기
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
-        run: python3 tools/dart_sync.py
+        run: |
+          python3 tools/dart_sync.py
+          [ -f dart-past.json ] || python3 tools/dart_sync.py --past
       - name: 저장
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dart.json
+          git add dart.json dart-past.json
           git commit -m 'DART 일정 확인'
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
