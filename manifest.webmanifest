@@ -1,8 +1,8 @@
 {
  "id": "./",
- "name": "자산메이커 공모주",
- "short_name": "공모주",
- "description": "공모주 청약 달력과 가계부",
+ "name": "공모주 메이커",
+ "short_name": "공모주 메이커",
+ "description": "공모주 청약 달력, 청약 계획, 가계부",
  "lang": "ko",
  "start_url": "./",
  "scope": "./",

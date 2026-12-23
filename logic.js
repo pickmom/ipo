@@ -47,8 +47,8 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     only: 'sub' | 'refund' | 'list' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. */
-  function layout(month, stocks, isHol, { only = '', sells = [] } = {}) {
+     only: 'sub' | 'refund' | 'list' | 'lock' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. */
+  function layout(month, stocks, isHol, { only = '', sells = [], locks = false } = {}) {
     const on = k => !only || only === k;
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
@@ -63,6 +63,7 @@ const Logic = (() => {
         }
         if (s.withdrawn) continue;
         if (on('list') && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
+        if (locks && on('lock')) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
         if (on('refund') && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
       }
       if (on('sell')) for (const x of sells) if (at(x.date) >= 0) ev.push({ s: { name: x.name }, rec: x.id, qty: x.qty, kind: 'sell', col: at(x.date), span: 1, o: 4 });
@@ -110,14 +111,59 @@ const Logic = (() => {
       deposit: r.deposit ?? (offer && r.qty ? Math.round(offer * r.qty / 2) : null) };
   }
 
-  /* 다음 일정. 청약은 지금 진행 중인 종목이 먼저다. now: 가장 가까운 날의 종목들, days: 남은 날(0이면 오늘 또는 진행 중), later: 그다음 2종목. */
-  function upcoming(stocks, now) {
+  /* 다음 일정. 청약은 지금 진행 중인 종목이 먼저다. now: 가장 가까운 날의 종목들, days: 남은 날(0이면 오늘 또는 진행 중), later: 그다음 n종목. */
+  function upcoming(stocks, now, n = 2) {
     const pick = (f, end) => {
       const l = stocks.filter(s => !s.withdrawn && s[f] && end(s) >= now).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0));
       const live = l.filter(s => s[f] <= now), first = live.length ? live : l.filter(s => s[f] === l[0][f]);
-      return { first, days: first.length && !live.length ? Math.round((parse(first[0][f]) - parse(now)) / 864e5) : 0, later: l.filter(s => !first.includes(s)).slice(0, 2) };
+      return { first, days: first.length && !live.length ? Math.round((parse(first[0][f]) - parse(now)) / 864e5) : 0, later: l.filter(s => !first.includes(s)).slice(0, n) };
     };
     return { sub: pick('subStart', s => s.subEnd || s.subStart), list: pick('listing', s => s.listing) };
+  }
+
+  const daysTo = (d, now) => Math.round((parse(d) - parse(now)) / 864e5);
+
+  /* 청약 계획 한 건을 일정에 맞춰 푼다. 공모가를 비워 두면 확정가, 없으면 희망가 상단(est)을 쓴다. */
+  function planItem(it, s) {
+    const date = (s ? it.day === 'first' ? s.subStart : s.subEnd || s.subStart : it.date) || '', offer = it.offer || s?.price || s?.high || null;
+    const deposit = offer && it.qty ? Math.ceil(offer * it.qty * (it.rate ?? 50) / 100) : null;
+    return { ...it, name: s ? s.name : it.name, date, refund: (s ? s.refund : it.refund) || '', offer, est: !it.offer && !s?.price && !!s?.high, off: !!s?.withdrawn, deposit, back: deposit == null ? null : deposit - offer * (it.alloc || 0) };
+  }
+
+  /* 계좌 주인별 자금 흐름. items: planItem 결과, recs: 가계부 기록, cash: [{ owner, amount, asOf }].
+     적어 둔 돈은 asOf 날의 잔액이므로 그 뒤의 일정만 더하고 뺀다. 같은 날에는 나가는 돈을 먼저 뺀다. */
+  function cashPlan(items, recs, cash, now) {
+    const map = new Map(), own = o => { if (!map.has(o)) { const c = cash.find(c => c.owner === o); map.set(o, { owner: o, cash: c ? c.amount : null, from: c?.asOf || now, rows: [], bad: [] }); } return map.get(o); };
+    cash.forEach(c => own(c.owner));
+    for (const it of items) {
+      const o = own(it.owner || '');
+      if (it.off || !it.date || it.deposit == null || it.date < now || it.date < o.from) { o.bad.push({ it, why: it.off ? 'off' : !it.date ? 'date' : it.deposit == null ? 'price' : 'past' }); continue; }
+      o.rows.push({ kind: 'out', date: it.date, amt: it.deposit + (it.fee || 0), name: it.name, it });
+      if (it.refund) o.rows.push({ kind: 'in', date: it.refund, amt: it.back, name: it.name, it });
+    }
+    for (const r of recs) {
+      const c = calc(r), key = r.owner || '', from = (map.get(key) || {}).from || now;
+      if (!c.deposit || !r.subEnd) continue;
+      const back = c.deposit - (r.offer || 0) * (r.alloc || 0);
+      if (r.subEnd > from) own(key).rows.push({ kind: 'out', date: r.subEnd, amt: c.deposit + (r.subFee || 0), name: r.name, rec: r });
+      if (r.refund > from) own(key).rows.push({ kind: 'in', date: r.refund, amt: back, name: r.name, rec: r });
+    }
+    const out = [...map.values()];
+    for (const o of out) {
+      o.rows.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.kind < b.kind ? 1 : a.kind > b.kind ? -1 : 0);
+      let run = 0, low = 0, late = 0, min = null;
+      for (const x of o.rows) {
+        run += x.kind === 'in' ? x.amt : -x.amt; low = Math.min(low, run);
+        const ins = o.rows.filter(z => z.kind === 'in' && z.date === x.date).reduce((a, z) => a + z.amt, 0);
+        if (x.kind === 'out') late = Math.min(late, run + ins);
+        if (o.cash == null) continue;
+        x.bal = o.cash + run; min = min == null ? x.bal : Math.min(min, x.bal);
+        if (x.kind === 'out') { x.state = x.bal >= 0 ? 'ok' : x.bal + ins >= 0 ? 'same' : 'short'; x.lack = x.state === 'short' ? -(x.bal + ins) : 0; }
+      }
+      o.need = -low; o.needSame = -late; o.min = min;
+      o.state = o.cash == null || !o.rows.some(x => x.kind === 'out') ? '' : o.rows.some(x => x.state === 'short') ? 'short' : o.rows.some(x => x.state === 'same') ? 'same' : 'ok';
+    }
+    return out;
   }
 
   /* 가계부에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
@@ -152,6 +198,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, monthOf, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
