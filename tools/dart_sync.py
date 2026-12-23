@@ -26,7 +26,7 @@ OUT = os.path.join(ROOT, 'dart.json')
 PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 7  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 8  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -544,6 +544,9 @@ def names_in(s):
     """쉼표로 늘어놓은 회사 이름들. 문장 앞머리가 섞이면 버린다."""
     s = re.sub(r'\b((?:Co|Inc|Ltd|Corp|LLC|PLC)\.?)\s*,\s*((?:Ltd|Inc|LLC)\.?)', r'\1 \2', s)
     s = re.sub(r',\s*((?:Inc|Ltd|LLC|Corp|Co|PLC|S\.A|N\.V)\b\.?)', r' \1', s)
+    s = re.sub(r'^.*(?:기준에\s*따라|통해|당행은|당사는|동사는)\s+', '', s)
+    s = re.sub(r'(?:(?<=^)|(?<=,)|(?<=, ))([가-힣])\s(?=[가-힣]{2,}(?:\s*,|$))', r'\1', s)  # '케 이씨에스'처럼 줄이 바뀌며 갈라진 이름
+    s = re.sub(r'\bN\.\s+V\b', 'N.V', s)
     names = [re.sub(r'\s+', ' ', re.sub(CORP + r'|^\s*[가-힣]{2,6}의\s|^.*상장(?:된|한)\s', ' ', n)).strip(' .\'"“”‘’·-') for n in re.split(r'\s*,\s*|\s+(?:및|와|과)\s+', s)]
     return names if all(1 < len(n) <= 40 and not re.search(r'[|()[\]]|습니다|하여|으로|대한|기업|회사', n) for n in names) else []
 
@@ -589,13 +592,17 @@ def margins_of(text, filed):
         net = re.search(r'\|\s*(?:[ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩIVX\d]+\s*\.?\s*)?(?:당\s*기|반\s*기|분\s*기)?\s*순\s*(?:이익|손실|손익)\s*(?:\([^|]*\))?\s*\|' + cell, body)
         if not rev or not net:
             continue
-        if re.search(r'반기|온기|분기|누적', body[:rev.start()]):
+        label = net[0].split('|')[1]
+        top = m[0] + body[:rev.start()]
+        if '온기' in top and re.search(r'반기|분기|누적', top):
             continue  # 한 해가 반기와 온기로 나뉜 표는 제목과 값의 칸이 어긋난다
         for c, r, n in zip(cols, rev[1].split('|'), net[1].split('|')):
             y = re.search(r'(20\d\d)', c)
             if re.search(r'반기|분기|\dQ|LTM|[1-9]\s*월|상반|누적', c) and not re.search(r'12\s*월', c):
                 continue
             r, n = won(r), won(n)
+            if n and n > 0 and '손실' in label and '이익' not in label:
+                continue  # '당기순손실'에 부호 없이 적힌 수는 손실인지 알 수 없다
             if r and n is not None and r > 0:
                 est = int(y[1]) >= filed or bool(re.search(r'\dE\b|\(E\)|추정|예상|전망|목표', c))
                 k = (int(y[1]), est)
