@@ -1479,25 +1479,6 @@
    "seen": "4-20261110000258"
   },
   {
-   "id": "d20261012000149",
-   "name": "SimwonAmericaCorp.",
-   "spac": false,
-   "withdrawn": true,
-   "brokers": "-",
-   "subStart": "2026-11-05",
-   "subEnd": "2026-11-05",
-   "refund": "",
-   "listing": "",
-   "low": null,
-   "high": null,
-   "price": null,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000149",
-   "updated": "2026-12-23",
-   "notes": [
-    "희망가를 공시에서 읽지 못했어요"
-   ]
-  },
-  {
    "id": "d20260921000209",
    "name": "에이엘로봇",
    "spac": false,

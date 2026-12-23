@@ -378,8 +378,8 @@ def main():
     if os.path.exists(OUT):
         with open(OUT, encoding='utf-8') as f:
             prev = json.load(f)
-    old = {s['id']: s for s in prev.get('stocks', [])}
     skip = set(prev.get('notIpo', []))
+    old = {s['id']: s for s in prev.get('stocks', []) if s['id'][1:] not in skip}
     today = dt.datetime.now(KST).date()
 
     corps = {}
