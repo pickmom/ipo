@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = 'https://opendart.fss.or.kr/api/'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
+RULES = 1  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -243,6 +244,11 @@ def offerings(fs):
     return [o for o in out if o['reg']]
 
 
+def seen_key(o):
+    """새 공시가 있는지 가리는 표시. 규칙(RULES)이 바뀌어도 다시 읽는다."""
+    return f"{RULES}-" + max(f['rcept_no'] for k in ('reg', 'off', 'res') for f in o[k])
+
+
 def build(o, corp, old, doc=document, api=call):
     first, last = o['reg'][0], o['reg'][-1]
     name, spac, notes = short_name(last['corp_name']), is_spac(last['corp_name']), []
@@ -258,18 +264,20 @@ def build(o, corp, old, doc=document, api=call):
     if not spac and not is_ipo(text):
         return None
     d0 = dt.date.fromisoformat(dates(f"{first['rcept_dt'][:4]}.{first['rcept_dt'][4:6]}.{first['rcept_dt'][6:]}")[0])
-    gs = groups(api('estkRs.json', corp_code=corp, bgn_de=first['rcept_dt'], end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
+    gs = groups(api('estkRs.json', corp_code=corp, bgn_de=(d0 - dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d'), end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
     ids = {f['rcept_no'] for f in o['reg']}
     gen, sec, und = (pick(gs, t, ids) for t in ('일반사항', '증권의종류', '인수인정보'))
 
     sub = dates(gen[0].get('sbd')) if gen else []
     pay = dates(gen[0].get('pymd')) if gen else []
     # 요약 자료(estkRs)에는 발행조건확정 신고서가 늦게 들어오거나 빠지므로 가장 최근 원문의 표를 먼저 믿는다.
-    seen = period_of(text)
+    seen = next((x for x in map(period_of, texts()) if x), None)
     if seen:
         if sub and pay and (sub[0], sub[-1], pay[0]) != seen and gen[0]['rcept_no'] == last['rcept_no']:
             notes.append('공시 안에서 청약일이 서로 다르게 적혀 있어요')
         sub, pay = [seen[0], seen[1]], [seen[2]]
+    if und and not any(re.search(r'[가-힣A-Za-z]', r.get('actnmn') or '') for r in und):
+        return None  # 인수 증권사가 없으면 일반 청약을 받지 않는 공모다
     s = {
         'id': 'd' + first['rcept_no'], 'name': name, 'spac': spac, 'withdrawn': bool(o['off']),
         'brokers': '/'.join(dict.fromkeys(broker(r.get('actnmn')) for r in und if r.get('actnmn'))),
@@ -313,6 +321,7 @@ def build(o, corp, old, doc=document, api=call):
         s['listing'] = old['listing']
         s['notes'] = [n for n in notes if '상장일' not in n]
     same = lambda a: {k: v for k, v in a.items() if k != 'updated'}
+    s['seen'] = seen_key(o)
     s['updated'] = old['updated'] if old and same(old) == same(s) else dt.datetime.now(KST).date().isoformat()
     return s
 
@@ -350,7 +359,8 @@ def main():
                 rid = o['reg'][0]['rcept_no']
                 if rid in skip:
                     continue
-                s = build(o, corp, old.get('d' + rid))
+                was = old.get('d' + rid)
+                s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
                 (got if s else no).append(s or rid)
             return cname, got, no, ''
         except (DartError, KeyError, ValueError, zipfile.BadZipFile) as e:

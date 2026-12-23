@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 API = 'https://opendart.fss.or.kr/api/'
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'dart.json')
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
+RULES = 1  # 읽는 규칙을 바꾸면 올린다. 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -162,8 +163,46 @@ def is_ipo(text):
     return '상장예비심사' in text and bool(re.search(r'신규\s*상장|기업공개', text))
 
 
-def refund_on_payment(text):
-    return bool(re.search(r'납입\s*기?일[^.]{0,60}(?:환불|반환)|(?:환불|반환)[^.]{0,60}납입\s*기?일', text))
+def refund_of(text, pay):
+    """'환불일(2026년 10월 7일)에 반환'처럼 날짜가 적혀 있으면 그 날짜, '납입일에 환불'이라고만 적혀 있으면 납입일."""
+    found = set()
+    for m in re.finditer(r'(?:환불|납입)\s*기?일[^가-힣\d]{0,4}(20\d\d\s*[년.\-/]\s*\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?)\s*(?:\([월화수목금]\))?[^가-힣\d]{0,3}에\s*(?:반환|환불)', text):
+        found.update(dates(m[1])[:1])
+    if found:
+        return found.pop() if len(found) == 1 else ''
+    return pay if re.search(r'납입\s*기?일[^.]{0,60}(?:환불|반환)|(?:환불|반환)[^.]{0,60}납입\s*기?일', text) else ''
+
+
+def after_fix(text):
+    """정정신고서의 '정정 후' 부분들. 표시가 없으면 전체."""
+    parts = re.split(r'정정\s*(전|후)', text)
+    return [parts[i + 1] for i in range(1, len(parts) - 1, 2) if parts[i] == '후'] or [text]
+
+
+def period_of(text):
+    """공모개요 표의 청약기일과 납입기일. 정정신고서에는 옛 값이 앞에 나오므로 마지막 표를 쓴다."""
+    out = None
+    for m in re.finditer(r'청약\s*기일\s*\|\s*납입\s*기일', text):
+        cells = [dates(c) for c in text[m.end():m.end() + 260].split('|')]
+        cells = [c for c in cells if c]
+        if len(cells) >= 2 and 1 <= len(cells[0]) <= 2 and len(cells[1]) == 1:
+            out = (cells[0][0], cells[0][-1], cells[1][0])
+    return out
+
+
+def final_price(text):
+    """발행조건확정 신고서의 '정정 후' 공모개요 표에서 수량 x 가액 = 총액이 맞는 줄의 가액.
+    같은 신고서의 '확정공모가액' 설명에도 같은 값이 있어야 한다."""
+    found = set()
+    for part in after_fix(text):
+        for m in re.finditer(r'([\d,]+)\s*주?\s*\|\s*[\d,.]+\s*원?\s*\|\s*([\d,]+)\s*원?\s*\|\s*([\d,]+)\s*원?\s*\|\s*일반\s*공모', part):
+            q, p, total = num(m[1]), num(m[2]), num(m[3])
+            if q and p and q * p == total:
+                found.add(p)
+    if len(found) != 1:
+        return None
+    p = found.pop()
+    return p if re.search(rf'확정\s*(?:공모)?\s*가(?:액|격)?[^|]{{0,250}}?(?<![\d,]){p:,}\s*원', text) else None
 
 
 def listing_of(text, pay):
@@ -190,35 +229,55 @@ def pick(gs, title, ids):
 
 
 def offerings(fs):
-    """한 회사의 공시를 공모 건별로 나눈다. 정정 표시가 없는 증권신고서가 새 공모의 시작이다."""
+    """한 회사의 공시를 공모 건별로 나눈다. 앞 공모가 철회되거나 끝난 뒤의 신고서, 머리표 없는 신고서가 새 공모의 시작이다.
+    첫 신고서도 첨부가 더해지면 이름이 '[첨부추가]증권신고서'로 바뀌므로 머리표만으로는 가를 수 없다."""
     out = []
     for f in sorted(fs, key=lambda x: x['rcept_no']):
         nm = f['report_nm'].replace(' ', '')
         kind = 'reg' if '증권신고서(지분증권)' in nm else 'off' if '철회신고서' in nm else 'res' if '증권발행실적보고서' in nm else ''
         if not kind:
             continue
-        if kind == 'reg' and not nm.startswith('['):
+        if kind == 'reg' and (not out or not nm.startswith('[') or out[-1]['off'] or out[-1]['res']):
             out.append({'reg': [], 'off': [], 'res': []})
         if out:
             out[-1][kind].append({**f, 'nm': nm})
     return [o for o in out if o['reg']]
 
 
+def seen_key(o):
+    """새 공시가 있는지 가리는 표시. 규칙(RULES)이 바뀌어도 다시 읽는다."""
+    return f"{RULES}-" + max(f['rcept_no'] for k in ('reg', 'off', 'res') for f in o[k])
+
+
 def build(o, corp, old, doc=document, api=call):
     first, last = o['reg'][0], o['reg'][-1]
     name, spac, notes = short_name(last['corp_name']), is_spac(last['corp_name']), []
     text = doc(last['rcept_no'])
+
+    def texts():  # 최근 신고서부터 거꾸로. 발행조건확정 신고서는 바뀐 부분만 실어 앞 신고서도 봐야 한다.
+        yield text
+        for f in reversed(o['reg'][:-1]):
+            yield doc(f['rcept_no'])
+
     if not text:
         raise DartError('신고서 원문이 아직 없어요')
     if not spac and not is_ipo(text):
         return None
     d0 = dt.date.fromisoformat(dates(f"{first['rcept_dt'][:4]}.{first['rcept_dt'][4:6]}.{first['rcept_dt'][6:]}")[0])
-    gs = groups(api('estkRs.json', corp_code=corp, bgn_de=first['rcept_dt'], end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
+    gs = groups(api('estkRs.json', corp_code=corp, bgn_de=(d0 - dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d'), end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
     ids = {f['rcept_no'] for f in o['reg']}
     gen, sec, und = (pick(gs, t, ids) for t in ('일반사항', '증권의종류', '인수인정보'))
 
     sub = dates(gen[0].get('sbd')) if gen else []
     pay = dates(gen[0].get('pymd')) if gen else []
+    # 요약 자료(estkRs)에는 발행조건확정 신고서가 늦게 들어오거나 빠지므로 가장 최근 원문의 표를 먼저 믿는다.
+    seen = next((x for x in map(period_of, texts()) if x), None)
+    if seen:
+        if sub and pay and (sub[0], sub[-1], pay[0]) != seen and gen[0]['rcept_no'] == last['rcept_no']:
+            notes.append('공시 안에서 청약일이 서로 다르게 적혀 있어요')
+        sub, pay = [seen[0], seen[1]], [seen[2]]
+    if und and not any(re.search(r'[가-힣A-Za-z]', r.get('actnmn') or '') for r in und):
+        return None  # 인수 증권사가 없으면 일반 청약을 받지 않는 공모다
     s = {
         'id': 'd' + first['rcept_no'], 'name': name, 'spac': spac, 'withdrawn': bool(o['off']),
         'brokers': '/'.join(dict.fromkeys(broker(r.get('actnmn')) for r in und if r.get('actnmn'))),
@@ -233,27 +292,22 @@ def build(o, corp, old, doc=document, api=call):
     if not s['withdrawn']:
         if not s['subStart']:
             notes.append('청약일을 공시에서 읽지 못했어요')
-        if pay and refund_on_payment(text):
-            s['refund'] = pay[0]
-        elif s['subStart']:
+        if pay:
+            s['refund'] = next((x for x in (refund_of(d, pay[0]) for d in texts()) if x), '')
+            if s['refund'] and not pay[0] <= s['refund'] <= (dt.date.fromisoformat(pay[0]) + dt.timedelta(days=7)).isoformat():
+                s['refund'] = ''
+        if s['subStart'] and not s['refund']:
             notes.append('환불일을 공시에서 확인하지 못했어요')
     if not spac:
-        band = band_of(text)
-        if not band:
-            for f in reversed(o['reg'][:-1]):
-                band = band_of(doc(f['rcept_no']))
-                if band:
-                    break
+        band = next((x for x in map(band_of, texts()) if x), None)
         if band:
             s['low'], s['high'] = band
         else:
             notes.append('희망가를 공시에서 읽지 못했어요')
-        if any('발행조건확정' in f['nm'] for f in o['reg']) and not s['withdrawn']:
-            prices = {num(r.get('slprc')) for r in sec} - {None}
-            p = prices.pop() if len(prices) == 1 else None
-            if p and f'{p:,}' in text:
-                s['price'] = p
-            else:
+        fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
+        if fixed and not s['withdrawn']:
+            s['price'] = final_price(doc(fixed[-1]['rcept_no']))
+            if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
     if o['res'] and not s['withdrawn']:
         for r in reversed(o['res']):
@@ -267,6 +321,7 @@ def build(o, corp, old, doc=document, api=call):
         s['listing'] = old['listing']
         s['notes'] = [n for n in notes if '상장일' not in n]
     same = lambda a: {k: v for k, v in a.items() if k != 'updated'}
+    s['seen'] = seen_key(o)
     s['updated'] = old['updated'] if old and same(old) == same(s) else dt.datetime.now(KST).date().isoformat()
     return s
 
@@ -304,7 +359,8 @@ def main():
                 rid = o['reg'][0]['rcept_no']
                 if rid in skip:
                     continue
-                s = build(o, corp, old.get('d' + rid))
+                was = old.get('d' + rid)
+                s = was if was and was.get('seen') == seen_key(o) and not was['notes'] else build(o, corp, was)
                 (got if s else no).append(s or rid)
             return cname, got, no, ''
         except (DartError, KeyError, ValueError, zipfile.BadZipFile) as e:

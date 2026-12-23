@@ -38,12 +38,16 @@ const CloudStore = () => {
    서로 다른 값은 바꾸지 않고 메모에 적어 보여 준다. 철회만은 공시가 나오면 바로 철회로 표시한다. */
 const mergeDart = (hand, auto) => {
   const key = s => s.name.replace(/기업인수목적/g, '스팩').replace(/주식회사|\(주\)|㈜|\s/g, '').toLowerCase();
+  /* 스팩은 표기가 제각각이라 회사 앞 두 글자와 번호로 견준다. '신영해피투모로우제12호스팩'과 '신영스팩12호'는 같은 종목이다. */
+  const ALIAS = { 엔에이치: 'nh', 케이비: 'kb', 에스케이: 'sk', 아이엠: 'im', 비엔케이: 'bnk', 아이비케이: 'ibk', 디비: 'db', 엘에스: 'ls' };
+  const spacKey = s => { let k = key(s); for (const a in ALIAS) if (k.startsWith(a)) k = ALIAS[a] + k.slice(a.length); return `${k.slice(0, 2)}${(k.match(/\d+(?=호)/) || k.match(/\d+/) || [''])[0]}`; };
+  const match = (a, b) => key(a) === key(b) || (a.spac && b.spac && spacKey(a) === spacKey(b));
   const near = (a, b) => { const x = a.subStart || a.listing, y = b.subStart || b.listing; return !x || !y || Math.abs(new Date(x) - new Date(y)) < 60 * 864e5; };
   const F = { subStart: '청약 시작일이', subEnd: '청약 마감일이', refund: '환불일이', listing: '상장일이', low: '희망가 하단이', high: '희망가 상단이', price: '확정 공모가가' };
   const say = v => typeof v === 'number' ? v.toLocaleString('ko-KR') + '원으' : `${+v.slice(5, 7)}월 ${+v.slice(8)}일`;
   const memo = (s, notes) => [s.memo, ...notes].filter(Boolean).join(' · ');
   const left = [...auto], out = hand.map(h => {
-    const same = left.filter(a => key(a) === key(h) && near(a, h));
+    const same = left.filter(a => match(a, h) && near(a, h));
     if (!same.length) return h;
     const a = same.find(x => x.subStart === h.subStart) || same[same.length - 1], s = { ...h, url: a.url }, diff = [];
     left.splice(left.indexOf(a), 1);
@@ -58,7 +62,7 @@ const mergeDart = (hand, auto) => {
     return s;
   });
   left.forEach((a, i) => {
-    const { notes = [], ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
+    const { notes = [], seen, ...s } = a, wait = !s.withdrawn && s.subStart && !s.listing && !notes.some(n => n.includes('상장일')) ? ['상장일은 아직 공시되지 않았어요'] : [];
     if (s.subStart) out.push({ ...s, seq: 1e6 + i, memo: memo(s, ['DART 공시에서 자동으로 가져온 일정이에요', ...wait, ...notes]) });
   });
   return out;

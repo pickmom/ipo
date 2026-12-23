@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['claude/project-thread-7ruq8j']
-    paths: ['tools/**', '.github/workflows/dart.yml']
+    paths: ['tools/**', '.github/workflows/dart.yml', '!probe/**']
 permissions:
   contents: write
   pages: write

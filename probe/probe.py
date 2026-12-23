@@ -4,22 +4,23 @@ import dart_sync as d
 from concurrent.futures import ThreadPoolExecutor
 
 
-import json
+
 fs = d.filings(pblntf_detail_ty='C001', bgn_de='20261004', end_de='20261223')
 g = {}
 for f in fs:
     g.setdefault(f['corp_code'], []).append(f)
+P = r'구\s*분\s*\|[^|]{0,30}(?:유통\s*가능|유통|주식\s*수)[^|]{0,30}\|'
 def one(kv):
-    try:
-        for o in d.offerings(kv[1]):
-            s = d.build(o, kv[0], None)
-            if not s: return None
-            t = next((t for t in (d.document(f['rcept_no']) for f in reversed(o['reg'])) if len(t) > 300000), '')
-            ms = [m.start() for m in re.finditer(r'시점별\s*유통|상장\s*(?:이)?후\s*(?:기간|시점)별', t)]
-            ms = ms or [m.start() for m in re.finditer(r'상장\s*후?\s*1\s*개월\s*(?:후|뒤|이후)?\s*\|', t)]
-            return json.dumps(s, ensure_ascii=False) + f'\n   LOCK {len(t)} {ms[:5]} ' + (t[ms[-1] - 100:ms[-1] + 800] if ms else '')
-    except Exception as e:
-        return f"ERR {kv[1][0]['corp_name']} {type(e).__name__} {e}"
+    out = []
+    for o in d.offerings(kv[1])[-1:]:
+        for f in ([x for x in o['reg'] if '발행조건' in x['nm']] + [x for x in o['reg'] if '발행조건' not in x['nm']][-1:]):
+            t = d.document(f['rcept_no'])
+            if not d.is_ipo(t) and '기업인수' not in f['corp_name']: return None
+            ms = [m for m in re.finditer(P, t) if re.search(r'1\s*개월', t[m.end():m.end() + 500]) and '유통' in t[m.start() - 300:m.end() + 50]]
+            out.append(f"## {f['corp_name']} {f['nm'][:9]} {len(t)} x{len(ms)} " + ' ~~ '.join(t[m.start() - 60:m.start() + 620] for m in ms[-1:]))
+    return '\n'.join(out)
 with ThreadPoolExecutor(8) as p:
     for x in p.map(one, g.items()):
-        if x: print('##', x)
+        if x: print(x)
+r = d.document('20261207000209')
+print('== 범한', [r[m.start() - 150:m.end() + 120] for m in re.finditer('환불|반환', r)][:9])

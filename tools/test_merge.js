@@ -15,4 +15,6 @@ assert.equal(mergeDart([hand({ name: '우리투자제1호스팩' })], [auto({ na
 assert.equal(mergeDart([hand({ subStart: '2026-03-02', subEnd: '2026-03-03', listing: '' })], [auto()]).length, 2);
 [s] = mergeDart([hand({ price: 9000 })], [auto()]); assert.equal(s.price, 9000); assert.match(s.memo, /공모가가 8,000원으로/);
 assert.deepEqual(mergeDart([hand()], []), [hand()]);
+assert.equal(mergeDart([hand({ name: '신영해피투모로우제12호스팩', spac: true, subStart: '', subEnd: '', listing: '2026-12-03' })], [auto({ name: '신영스팩12호', spac: true, subStart: '2026-11-24', listing: '2026-12-03' })]).length, 1);
+assert.equal(mergeDart([hand({ name: '신영스팩11호', spac: true })], [auto({ name: '신영스팩12호', spac: true })]).length, 2);
 console.log('합치기 시험 통과');
