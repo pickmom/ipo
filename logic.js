@@ -25,8 +25,8 @@ const Logic = (() => {
   const brokers = s => (s.brokers || '').split(/[\/,]/).map(x => x.trim()).filter(Boolean);
   /* 달력 표기: 스팩은 증권사를 괄호로 붙이지 않는다. */
   const label = s => s.name + (!s.spac && s.brokers ? `(${brokers(s).join('/')})` : '');
-  /* 확정가 색. 검정은 희망가 밴드에만 쓰므로 밴드 안이거나 밴드를 모르면 보라색. */
-  const priceClass = s => !s.price ? '' : s.high && s.price >= s.high ? 'up' : s.low && s.price < s.low ? 'down' : 'mid';
+  /* 확정가 색. 상단 이상 빨강, 하단 이하 파랑, 그 사이 초록. 스팩이나 밴드를 모르는 종목은 색을 넣지 않는다. */
+  const priceClass = s => !s.price || s.spac || !s.low || !s.high ? '' : s.price >= s.high ? 'up' : s.price <= s.low ? 'down' : 'mid';
 
   /* 청약 기간을 실제 영업일 기준으로 끊는다. 주말이나 휴일이 끼면 조각이 나뉜다. */
   function subRuns(s, isHol) {
@@ -81,6 +81,14 @@ const Logic = (() => {
       }
       return { days, ev, rows };
     });
+  }
+
+  /* 로고를 놓을 빈칸. 첫 주 앞의 빈칸이 먼저이고, 없으면 일정이 하나도 없는 날 칸을 찾는다. free(주, 칸)이 거짓인 칸은 건너뛴다. */
+  function logoSpot(weeks, free = () => true) {
+    const lead = weeks[0].days.filter(d => !d).length;
+    if (lead) return { week: 0, col: 0, span: lead, dated: false };
+    for (let w = 0; w < weeks.length; w++) for (let c = 0; c < 5; c++) if (free(w, c) && !weeks[w].ev.some(e => c >= e.col && c < e.col + e.span)) return { week: w, col: c, span: 1, dated: true };
+    return null;
   }
 
   /* 그 달에 청약을 시작하는 종목 수와 증권사별 건수. 철회 종목은 뺀다. */
@@ -201,6 +209,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
