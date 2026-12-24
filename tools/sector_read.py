@@ -1,5 +1,5 @@
 """섹터·테마 초안을 만들 때 읽을 자료를 뽑는다. 회사마다 신고서의 '사업의 내용'에서
-사업 개요, 매출 구성, 테마 낱말이 나온 횟수를 모으고 업종코드(회사개황)를 더한다.
+하는 일을 적은 문장, 매출 구성, 테마 낱말이 나온 횟수를 모으고 업종코드(회사개황)를 더한다.
 
 분류는 여기서 하지 않는다. 결과는 화면(작업 기록)에만 내고 파일로 남기지 않는다.
 사용법: DART_API_KEY=... python3 tools/sector_read.py [회사 이름 ...]   (이름이 없으면 스팩과 철회를 뺀 모든 종목)
@@ -23,24 +23,40 @@ WORDS = ['HBM', 'CXL', '유리기판', '유리 기판', '온디바이스', '엣�
 
 
 def business(text):
-    """'사업의 내용' 장. 본문 속 언급이 아니라 '1. 사업의 개요'가 바로 이어지는 진짜 제목을 먼저 찾고, 가장 긴 덩어리를 고른다."""
-    best, head = '', r'(?:II|Ⅱ)\s*\.\s*사업의\s*내용'
-    for m in list(re.finditer(head + r'[\s|]*(?=1\s*\.\s*사업의\s*개요)', text)) or re.finditer(head, text):
-        end = re.search(r'(?:III|Ⅲ)\s*\.\s*재무에\s*관한\s*사항', text[m.end():])
-        part = text[m.end():m.end() + (end.start() if end else 300000)]
+    """'사업의 내용' 장. 제목 바로 뒤에 '1. 사업의 개요'가 오는 곳 가운데 가장 긴 덩어리. 없으면 문서 전체."""
+    best = ''
+    for m in re.finditer(r'사업의 ?내용[ |]{0,9}1 ?\. ?사업의 ?개요', text):
+        end = text.find('재무에 관한 사항', m.end())
+        part = text[m.start():end if 0 < end < m.start() + 600000 else m.start() + 300000]
         best = max(best, part, key=len)
-    return best
+    return best if len(best) > 5000 else text
+
+
+def about(text):
+    """'당사는 ~하는 기업입니다'처럼 회사가 하는 일을 스스로 적은 문장들."""
+    out = []
+    for m in re.finditer(r'(?:당사|동사|회사)는 [^.|]{12,320}?다\.', text):
+        t = m[0]
+        n = 3 * bool(re.search(r'(?:기업|회사|업체|전문)[^.]{0,12}다\.$', t)) + 2 * bool(re.search(r'영위|주력|주요 (?:사업|제품)', t)) + bool(re.search(r'제조|개발|서비스|플랫폼|공급|판매', t)) + bool(re.search(r'설립', t))
+        if n > 2 and not re.search(r'비교|신용평가|상장예비|공모|투자자|위험|소송', t):
+            out.append((-n, m.start(), t))
+    seen, keep = set(), []
+    for n, at, t in sorted(out):
+        if t[4:30] not in seen:
+            seen.add(t[4:30])
+            keep.append(t)
+    return keep[:7]
 
 
 def read(s):
     out = {'id': s['id'], 'name': s['name'], 'url': s['url']}
+    print(s['name'], flush=True)
     try:
         rcp = s['id'][1:]  # 처음 낸 증권신고서. 뒤에 낸 정정 신고서에는 사업의 내용이 빠진 것이 많다.
         biz = business(document(rcp))
         out['size'] = len(biz)
-        out['over'] = biz[:3500]
-        m = re.search(r'(?:주요\s*제품\s*(?:및|등)|매출\s*(?:구성|현황)|품목별\s*매출)', biz[3500:])
-        out['sales'] = biz[3500 + m.start():][:2000] if m else ''
+        out['about'] = about(biz)
+        out['sales'] = [biz[m.start():m.start() + 700] for m in re.finditer(r'주요 ?(?:제품|상품|서비스|매출)[^|.]{0,30}(?:현황|비중|구성|매출)', biz) if '비중' in biz[m.start():m.start() + 300] or '비율' in biz[m.start():m.start() + 300]][:2]
         out['words'] = {w: n for w in WORDS if (n := biz.count(w)) > 2}
         corp = next((f for f in call('list.json', bgn_de=rcp[:8], end_de=rcp[:8], pblntf_ty='C', page_count=100).get('list', []) if f['rcept_no'] == rcp), None)
         if corp:
@@ -59,7 +75,7 @@ def main():
     part, parts = map(int, os.environ.get('PART', '0/1').split('/'))  # 여러 작업으로 나눠 읽을 때 쓴다
     names = set(sys.argv[1:])
     todo = [s for s in by.values() if (s['name'] in names if names else not s['spac'] and not s['withdrawn'])][part::parts]
-    with ProcessPoolExecutor(4) as ex:
+    with ProcessPoolExecutor(8) as ex:
         got = list(ex.map(read, todo))
     print(len(got), '개, 오류:', [(g['name'], g['error']) for g in got if 'error' in g], '본문 없음:', [g['name'] for g in got if not g.get('size')])
     data = base64.b64encode(gzip.compress(json.dumps(got, ensure_ascii=False).encode())).decode()
