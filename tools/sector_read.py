@@ -50,8 +50,12 @@ def about(text):
     return keep[:7]
 
 
+class Late(BaseException):
+    """dart_sync의 다시 부르기가 삼키지 않도록 일반 오류와 따로 둔다."""
+
+
 def late(*_):
-    raise TimeoutError('40초 넘게 걸림')
+    raise Late('40초 넘게 걸림')
 
 
 def read(s, again=2):
@@ -71,7 +75,7 @@ def read(s, again=2):
         if corp:
             c = call('company.json', corp_code=corp['corp_code'])
             out.update(ksic=c.get('induty_code'), corp=c.get('corp_name'), market=c.get('corp_cls'))
-    except (DartError, KeyError, ValueError, TypeError, TimeoutError) as e:
+    except (DartError, KeyError, ValueError, TypeError, Late) as e:
         print(s['name'], repr(e), traceback.extract_tb(e.__traceback__)[-1].name, flush=True)
         if again:
             return read(s, again - 1)
