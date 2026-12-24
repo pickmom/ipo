@@ -14,3 +14,4 @@
 직접 만든 일정(`schedule.json`)이 늘 먼저이고 DART는 빈칸과 없는 종목만 채운다. 값이 서로 다르면 종목의 메모에 표시한다.
 - `manifest.webmanifest`, `sw.js`, `icon-*.png`: 휴대폰 홈 화면 앱. 늘 새 파일을 먼저 받고, 인터넷이 끊겼을 때만 받아 둔 파일을 쓴다.
 - `prices.js`, `prices.json`: 종목 상세의 상장 후 5거래일 주가. `prices.json`은 `.github/workflows/prices.yml`이 평일에 금융위원회 주식시세정보(공공데이터포털)를 읽어 만든다. 인증키는 저장소 비밀값 `DATA_GO_KR_KEY`에만 둔다.
+- `returns.js`: 통계 탭의 공모주 통계(균등 배정 수익률). `prices.json`과 발행실적의 1인 평균 균등 배정 수량으로 브라우저에서 계산한다. 시험은 `node tools/test_returns.js`. 바로 가는 주소는 `#returns`.
