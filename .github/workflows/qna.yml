@@ -1,0 +1,29 @@
+name: Q&A 저장소 깨워 두기
+# 무료 저장소(Supabase)는 일주일쯤 쓰지 않으면 쉬는 상태로 바뀐다. 하루 두 번 불러서 막고, 멈춰 있으면 실패로 알린다.
+on:
+  schedule:
+    - cron: '7 0 * * *'     # 매일 09:07 (한국 시간)
+    - cron: '7 12 * * *'    # 매일 21:07 (한국 시간)
+  workflow_dispatch:
+  push:
+    branches: ['main']
+    paths: ['qna.js', 'tools/test_qna.js', '.github/workflows/qna.yml']
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: 부르기
+        run: |
+          api=$(sed -n "s/.*const API = '\([^']*\)', KEY = '\([^']*\)'.*/\1/p" qna.js)
+          key=$(sed -n "s/.*const API = '\([^']*\)', KEY = '\([^']*\)'.*/\2/p" qna.js)
+          [ -n "$api" ] || { echo '아직 저장소를 연결하지 않았어요.'; exit 0; }
+          for f in qna_ping qna_list; do
+            curl -fsS --retry 3 --retry-all-errors -o /dev/null -X POST "$api/rest/v1/rpc/$f" -H "apikey: $key" -H 'content-type: application/json' -d '{}'
+          done
+      - name: 비공개 시험
+        if: github.event_name != 'schedule'
+        run: node tools/test_qna.js
