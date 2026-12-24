@@ -35,8 +35,8 @@ const Returns = (() => {
     return `<section><h3>${title} <span>${n}</span></h3><table><thead><tr><td></td><th scope="col">평균<br>수익률</th><th scope="col">종목당 평균<br>${one ? '1주 이익' : '수익금'}</th><th scope="col">전 종목<br>합계</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr${i === 3 ? ' class="gap"' : ''}><th scope="row">${r.name}</th>${cell(r.pct, pct)}${cell(r.avg, won)}${cell(r.sum, won)}</tr>`).join('')}</tbody></table></section>`;
   }
 
-  function view(stocks, { year, one }) {
-    const P = globalThis.Prices, head = '<h2>균등 배정 수익률</h2>';
+  function returns(stocks, { year, one }) {
+    const P = globalThis.Prices, head = '<h2 class="vh">균등 배정 수익률</h2>';
     if (!stocks.length || P.state() === 'wait') return `<section class="ret">${head}<p>자료를 불러오는 중이에요.</p></section>`;
     if (P.state() === 'fail') return `<section class="ret">${head}<p>주가를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침 해 주세요.</p></section>`;
     const today = Logic.today(), years = []; for (let y = +today.slice(0, 4); y >= +FROM; y--) years.push(String(y));
@@ -55,7 +55,14 @@ const Returns = (() => {
     ${left('wait', '상장 뒤 3거래일 주가가 아직 다 나오지 않아 뺀')}${left('noPrice', '주가 자료가 없어 뺀')}${left('noQty', '배정 수량을 공시에서 확인하지 못해 수익금에서만 뺀')}
     </ul><p>출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.</p></section></section>`;
   }
-  return { calc, view };
+  /* 공모주 통계의 주제 목록. 통계를 더하려면 여기에 한 줄을 넣는다. id는 바로 가는 주소(#id)가 되므로 다른 탭 이름과 겹치지 않게 짓는다. */
+  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }];
+  const has = id => TOPICS.some(t => t.id === id);
+  function view(id, stocks, set) {
+    const now = TOPICS.find(t => t.id === id) || TOPICS[0];
+    return `<div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set)}`;
+  }
+  return { calc, view, has };
 })();
 globalThis.Returns = Returns;
 if (typeof module !== 'undefined') module.exports = Returns;
