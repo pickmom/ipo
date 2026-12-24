@@ -10,7 +10,7 @@ const S = { month: L.today().slice(0, 7), only: '', mine: false, demo: null, sto
 const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '투자기록은 본인에게만 보여요.';
 const rate = () => ({ tax: S.set.tax ?? 0.2, fee: S.set.fee ?? 0.015 });
 const isHol = s => L.holidayFn(S.hol)(s), stock = id => S.stocks.find(s => s.id === id);
-const view = () => { const h = location.hash.slice(1); return h === 'backup' ? 'ledger' : h === 'returns' || h === 'mystats' ? 'stats' : VIEWS.includes(h) ? h : 'home'; };
+const view = () => { const h = location.hash.slice(1); return h === 'backup' ? 'ledger' : h === 'mystats' || globalThis.Returns?.has(h) ? 'stats' : VIEWS.includes(h) ? h : 'home'; };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -146,12 +146,12 @@ function chart(ms) {
   const hi = Math.max(0, ...ms), lo = Math.min(0, ...ms), H = 190, k = H / (hi - lo || 1), z = hi * k;
   return `<div class="vb" style="height:${H + 48}px" role="img" aria-label="${ms.map((v, i) => `${i + 1}월 ${won(v)}원`).join(', ')}">${ms.map((v, i) => `<div>${v ? `<i class="${v < 0 ? 'm' : ''}" style="top:${22 + (v > 0 ? z - v * k : z)}px;height:${Math.max(Math.abs(v) * k, 2)}px"></i><b style="top:${v > 0 ? 22 + z - v * k - 20 : 22 + z - v * k + 2}px">${short(v)}</b>` : ''}</div>`).join('')}<u style="top:${22 + z}px"></u></div><div class="vx">${ms.map((_, i) => `<span>${i + 1}<i>월</i></span>`).join('')}</div>`;
 }
-/* 공개 사이트의 통계 탭은 둘로 나뉜다. #returns는 사이트가 주는 공모주 통계, #mystats는 내 기록의 통계다.
+/* 공개 사이트의 통계 탭은 둘로 나뉜다. #returns처럼 주제 이름이 붙은 주소는 사이트가 주는 공모주 통계, #mystats는 내 기록의 통계다.
    #stats로 들어오면 기록이 있는 사람에게는 내 통계를, 없는 사람에게는 공모주 통계를 먼저 보여 준다. */
 function stats() {
   if (!globalThis.Returns) return myStats();
-  const h = location.hash, ipo = h === '#returns' || (h !== '#mystats' && !R().length);
-  return `<div class="seg which"><a class="btn" href="#returns"${ipo ? ' aria-current="true"' : ''}>공모주 통계</a><a class="btn" href="#mystats"${ipo ? '' : ' aria-current="true"'}>내 통계</a></div>${ipo ? '<h1 class="vh">공모주 통계</h1>' + Returns.view(S.stocks, S.ret) : myStats()}`;
+  const h = location.hash.slice(1), ipo = Returns.has(h) || (h !== 'mystats' && !R().length);
+  return `<div class="seg which"><a class="btn" href="#returns"${ipo ? ' aria-current="true"' : ''}>공모주 통계</a><a class="btn" href="#mystats"${ipo ? '' : ' aria-current="true"'}>내 통계</a></div>${ipo ? '<h1 class="vh">공모주 통계</h1>' + Returns.view(h, S.stocks, S.ret) : myStats()}`;
 }
 function myStats() {
   if (!S.recOk) return '<p class="soft">기록을 불러오는 중이에요.</p>';
