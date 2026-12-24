@@ -21,6 +21,7 @@ INDEX_API = 'https://apis.data.go.kr/1160100/GetMarketIndexInfoService_V3/getSto
 INDEXES = {'KOSDAQ': '코스닥', 'KOSPI': '코스피'}
 START = '2024-01-01'
 BEFORE, AFTER = 5, 10
+GIVE_UP = 6        # 처음부터 잇따라 이만큼 실패하면 자료 쪽이 멈춘 것으로 보고 그만둔다
 BUDGET = 40 * 60   # 이 시간이 지나면 새 종목을 묻지 않고 받은 만큼 저장한다. 나머지는 다음 실행이 채운다.
 
 
@@ -135,12 +136,19 @@ def main():
     todo, bad = targets(stocks, codes, keep, today.isoformat()), 0
     print(f'읽을 종목 {len(todo)}개', flush=True)
 
+    tried = {'ok': 0, 'bad': 0}
+
     def safe(s):
+        if not tried['ok'] and tried['bad'] >= GIVE_UP:
+            return '자료 쪽이 응답하지 않아 다음으로 미룸'
         if time.monotonic() - t0 > BUDGET:
             return '시간이 다 되어 다음으로 미룸'
         try:
-            return read_stock(s, codes[p.key_of(s['name']), s['listing']]['code'], today)
+            got = read_stock(s, codes[p.key_of(s['name']), s['listing']]['code'], today)
+            tried['ok'] += 1
+            return got
         except p.PriceError as e:
+            tried['bad'] += 1
             return str(e)
     with ThreadPoolExecutor(3) as ex:
         for s, got in zip(todo, ex.map(safe, todo)):

@@ -10,9 +10,10 @@ on:
         description: 한 달보다 오래된 종목의 빈 주가 채우기
         type: boolean
         default: false
-  push:
-    branches: ['claude/project-thread-dkiran']
-    paths: ['tools/price_sync.py', 'tools/test_price_sync.py', 'tools/lock_sync.py', 'tools/test_lock_sync.py', 'tools/releases.js', '.github/workflows/prices.yml']
+      locks:
+        description: 보호예수 해제 앞뒤 시세만 읽기
+        type: boolean
+        default: false
 permissions:
   contents: write
   pages: write
@@ -27,6 +28,7 @@ jobs:
       - name: 계산 규칙 시험
         run: python3 tools/test_price_sync.py && python3 tools/test_lock_sync.py
       - name: 시세 읽기
+        if: ${{ !inputs.locks }}
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || 'not-set' }}
         run: python3 tools/price_sync.py ${{ inputs.past && '--past' || '' }}
@@ -42,6 +44,7 @@ jobs:
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add prices.json
           if [ -f lock-prices.json ]; then git add lock-prices.json; fi
+          git diff --cached --quiet && exit 0   # 새로 받은 것이 없으면 끝낸다
           git commit -m '상장 후 주가 확인'
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
