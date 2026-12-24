@@ -11,8 +11,8 @@ on:
         type: boolean
         default: false
   push:
-    branches: ['claude/project-thread-77ae80']
-    paths: ['tools/price_sync.py', 'tools/test_price_sync.py', '.github/workflows/prices.yml']
+    branches: ['claude/project-thread-dkiran']
+    paths: ['tools/price_sync.py', 'tools/test_price_sync.py', 'tools/lock_sync.py', 'tools/test_lock_sync.py', 'tools/releases.js', '.github/workflows/prices.yml']
 permissions:
   contents: write
   pages: write
@@ -21,20 +21,27 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
       - name: 계산 규칙 시험
-        run: python3 tools/test_price_sync.py
+        run: python3 tools/test_price_sync.py && python3 tools/test_lock_sync.py
       - name: 시세 읽기
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || 'not-set' }}
         run: python3 tools/price_sync.py ${{ inputs.past && '--past' || '' }}
+      - name: 보호예수 해제 앞뒤 시세 읽기
+        continue-on-error: true   # 여기서 막혀도 상장 후 주가는 저장한다
+        timeout-minutes: 55
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY || 'not-set' }}
+        run: python3 tools/lock_sync.py
       - name: 저장
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add prices.json
+          if [ -f lock-prices.json ]; then git add lock-prices.json; fi
           git commit -m '상장 후 주가 확인'
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
