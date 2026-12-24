@@ -3,6 +3,7 @@
 
 분류는 여기서 하지 않는다. 결과는 화면(작업 기록)에만 내고 파일로 남기지 않는다.
 사용법: DART_API_KEY=... python3 tools/sector_read.py [회사 이름 ...]   (이름이 없으면 스팩과 철회를 뺀 모든 종목)
+환경변수 FIND에 낱말(정규식)을 넣으면 그 낱말이 나온 문장도 뽑는다.
 """
 import base64
 import gzip
@@ -70,6 +71,8 @@ def read(s, again=2):
         out['over'] = biz[:1200] if len(biz) < len(text) else ''
         out['about'] = about(biz)
         out['sales'] = [biz[m.start():m.start() + 700] for m in re.finditer(r'(?:주요 ?(?:제품|상품|서비스)|품목별)[^|.]{0,25}(?:현황|매출|비중)(?!처)', biz) if re.search(r'비[중율]', biz[m.start():m.start() + 300]) and '차이' not in biz[m.start():m.start() + 200]][:2]
+        if find := os.environ.get('FIND'):
+            out['found'] = [m[0] for m in re.finditer(r'[^.|]{0,160}(?:' + find + r')[^.|]{0,160}', biz)][:8]
         out['words'] = {w: n for w in WORDS if (n := biz.count(w)) > 2}
         corp = next((f for f in call('list.json', bgn_de=rcp[:8], end_de=rcp[:8], pblntf_ty='C', page_count=100).get('list', []) if f['rcept_no'] == rcp), None)
         if corp:
