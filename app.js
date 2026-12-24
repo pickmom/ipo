@@ -5,7 +5,7 @@ const won = n => n == null ? '' : Math.round(n).toLocaleString('ko-KR');
 const sign = n => (n > 0 ? '+' : '') + won(n) + '원', tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
 const md = s => s ? `${+s.slice(5, 7)}/${+s.slice(8)}(${'일월화수목금토'[L.dow(s)]})` : '';
 const num = v => { const t = String(v ?? '').replace(/[,\s원]/g, ''); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
-const VIEWS = ['home', 'calendar', 'plan', 'ledger', 'stats'], KIND = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', lock: '보/', sell: '매/' };
+const VIEWS = ['home', 'calendar', 'plan', 'ledger', 'stats', ...(globalThis.Qna ? ['qna'] : [])], KIND = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', lock: '보/', sell: '매/' };
 const S = { month: L.today().slice(0, 7), only: '', mine: false, demo: null, stocks: [], recs: [], set: {}, setOk: false, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', year: L.today().slice(0, 4), form: null };
 const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '투자기록은 본인에게만 보여요.';
 const rate = () => ({ tax: S.set.tax ?? 0.2, fee: S.set.fee ?? 0.015 });
@@ -27,8 +27,8 @@ function render() {
   const v = view();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const f = document.activeElement, id = main.contains(f) && f.id, pos = id && f.selectionStart;
-  main.innerHTML = { home, calendar, plan, ledger, stats }[v]();
-  $('#demo').hidden = !S.demo || v === 'plan';
+  main.innerHTML = { home, calendar, plan, ledger, stats, qna: () => Qna.view() }[v]();
+  $('#demo').hidden = !S.demo || v === 'plan' || v === 'qna';
   if (id) { const e = document.getElementById(id); e?.focus(); if (pos != null && e?.setSelectionRange && e.type !== 'date') try { e.setSelectionRange(pos, pos); } catch {} }
 }
 const evText = e => {
@@ -583,6 +583,7 @@ if (Store.local) {
 }
 
 const typing = () => /^(r-tax|r-fee|cash-\d+)$/.test(document.activeElement?.id || '');
+globalThis.Qna?.onDraw(render);
 globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
 const upd = o => { Object.assign(S, o); if (!typing()) render(); };
 function start(saved) {
