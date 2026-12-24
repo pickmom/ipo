@@ -53,10 +53,12 @@ def read(s):
     print(s['name'], flush=True)
     try:
         rcp = s['id'][1:]  # 처음 낸 증권신고서. 뒤에 낸 정정 신고서에는 사업의 내용이 빠진 것이 많다.
-        biz = business(document(rcp))
+        text = document(rcp)
+        biz = business(text)
         out['size'] = len(biz)
+        out['over'] = biz[:1200] if len(biz) < len(text) else ''
         out['about'] = about(biz)
-        out['sales'] = [biz[m.start():m.start() + 700] for m in re.finditer(r'주요 ?(?:제품|상품|서비스|매출)[^|.]{0,30}(?:현황|비중|구성|매출)', biz) if '비중' in biz[m.start():m.start() + 300] or '비율' in biz[m.start():m.start() + 300]][:2]
+        out['sales'] = [biz[m.start():m.start() + 700] for m in re.finditer(r'(?:주요 ?(?:제품|상품|서비스)|품목별)[^|.]{0,25}(?:현황|매출|비중)(?!처)', biz) if re.search(r'비[중율]', biz[m.start():m.start() + 300]) and '차이' not in biz[m.start():m.start() + 200]][:2]
         out['words'] = {w: n for w in WORDS if (n := biz.count(w)) > 2}
         corp = next((f for f in call('list.json', bgn_de=rcp[:8], end_de=rcp[:8], pblntf_ty='C', page_count=100).get('list', []) if f['rcept_no'] == rcp), None)
         if corp:
