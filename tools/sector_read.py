@@ -10,7 +10,7 @@ import json
 import os
 import re
 import sys
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dart_sync import OUT, PAST, DartError, call, document  # noqa: E402
@@ -35,9 +35,8 @@ def business(text):
 def read(s):
     out = {'id': s['id'], 'name': s['name'], 'url': s['url']}
     try:
-        rcp = re.search(r'rcpNo=(\d+)', s['url'])[1]
-        text = document(rcp)
-        biz = business(text)
+        rcp = s['id'][1:]  # 처음 낸 증권신고서. 뒤에 낸 정정 신고서에는 사업의 내용이 빠진 것이 많다.
+        biz = business(document(rcp))
         out['size'] = len(biz)
         out['over'] = biz[:3500]
         m = re.search(r'(?:주요\s*제품\s*(?:및|등)|매출\s*(?:구성|현황)|품목별\s*매출)', biz[3500:])
@@ -57,9 +56,10 @@ def main():
     for path in (PAST, OUT):
         with open(path, encoding='utf-8') as f:
             by.update((s['id'], s) for s in json.load(f)['stocks'])
+    part, parts = map(int, os.environ.get('PART', '0/1').split('/'))  # 여러 작업으로 나눠 읽을 때 쓴다
     names = set(sys.argv[1:])
-    todo = [s for s in by.values() if (s['name'] in names if names else not s['spac'] and not s['withdrawn'])]
-    with ThreadPoolExecutor(4) as ex:
+    todo = [s for s in by.values() if (s['name'] in names if names else not s['spac'] and not s['withdrawn'])][part::parts]
+    with ProcessPoolExecutor(4) as ex:
         got = list(ex.map(read, todo))
     print(len(got), '개, 오류:', [(g['name'], g['error']) for g in got if 'error' in g], '본문 없음:', [g['name'] for g in got if not g.get('size')])
     data = base64.b64encode(gzip.compress(json.dumps(got, ensure_ascii=False).encode())).decode()

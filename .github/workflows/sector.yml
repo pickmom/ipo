@@ -10,9 +10,13 @@ jobs:
   read:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      matrix:
+        part: ['0/4', '1/4', '2/4', '3/4']
     steps:
       - uses: actions/checkout@v4
       - name: 공시에서 사업 내용 읽기
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
+          PART: ${{ matrix.part }}
         run: python3 tools/sector_read.py
