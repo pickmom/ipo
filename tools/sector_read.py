@@ -23,9 +23,9 @@ WORDS = ['HBM', 'CXL', '유리기판', '유리 기판', '온디바이스', '엣�
 
 
 def business(text):
-    """'사업의 내용' 장. 목차나 본문 속 언급이 아니라 뒤에 '재무에 관한 사항'이 오는 가장 긴 덩어리를 고른다."""
-    best = ''
-    for m in re.finditer(r'(?:II|Ⅱ)\s*\.\s*사업의\s*내용', text):
+    """'사업의 내용' 장. 본문 속 언급이 아니라 '1. 사업의 개요'가 바로 이어지는 진짜 제목을 먼저 찾고, 가장 긴 덩어리를 고른다."""
+    best, head = '', r'(?:II|Ⅱ)\s*\.\s*사업의\s*내용'
+    for m in list(re.finditer(head + r'[\s|]*(?=1\s*\.\s*사업의\s*개요)', text)) or re.finditer(head, text):
         end = re.search(r'(?:III|Ⅲ)\s*\.\s*재무에\s*관한\s*사항', text[m.end():])
         part = text[m.end():m.end() + (end.start() if end else 300000)]
         best = max(best, part, key=len)
@@ -69,4 +69,5 @@ def main():
     print('END')
 
 
-main()
+if __name__ == '__main__':
+    main()
