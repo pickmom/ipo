@@ -2,7 +2,7 @@
    아래 주소와 공개 키는 방문자에게 보여도 되는 값이다. 비밀 키(sb_secret_...)는 여기에 절대 넣지 않는다.
    주소가 비어 있으면 탭을 보여 주지 않는다. */
 globalThis.Qna = (() => {
-  const API = '', KEY = '';
+  const API = 'https://fhklozasbuvvfcpfhixe.supabase.co', KEY = 'sb_publishable_l8oPWJsPCbfez9Nq8oaBnQ_9J_BNu0G';
   if (!API) { document.querySelector('nav a[href="#qna"]')?.remove(); return null; }
 
   const dlg = document.querySelector('#dlg'), $ = s => dlg.querySelector(s);

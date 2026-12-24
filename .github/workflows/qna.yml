@@ -5,6 +5,9 @@ on:
     - cron: '7 0 * * *'     # 매일 09:07 (한국 시간)
     - cron: '7 12 * * *'    # 매일 21:07 (한국 시간)
   workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-bt9e1u']
+    paths: ['qna.js', 'tools/test_qna.js', '.github/workflows/qna.yml']
 permissions:
   contents: read
 jobs:
@@ -21,3 +24,6 @@ jobs:
           for f in qna_ping qna_list; do
             curl -fsS --retry 3 --retry-all-errors -o /dev/null -X POST "$api/rest/v1/rpc/$f" -H "apikey: $key" -H 'content-type: application/json' -d '{}'
           done
+      - name: 비공개 시험
+        if: github.event_name != 'schedule'
+        run: node tools/test_qna.js
