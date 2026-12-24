@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: ['main']
-    paths: ['qna.js', 'tools/test_qna.js', '.github/workflows/qna.yml']
+    paths: ['qna.js', 'news.js', 'tools/test_news.js', 'tools/test_qna.js', '.github/workflows/qna.yml']
 permissions:
   contents: read
 jobs:
@@ -27,3 +27,6 @@ jobs:
       - name: 비공개 시험
         if: github.event_name != 'schedule'
         run: node tools/test_qna.js
+      - name: 소식 시험
+        if: github.event_name != 'schedule'
+        run: node tools/test_news.js
