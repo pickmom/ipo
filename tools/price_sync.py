@@ -42,7 +42,7 @@ def spac_of(name):
     return (k[:2], int(m[1])) if '스팩' in k and m else None
 
 
-def fetch(**params):
+def fetch(api=API, **params):
     """인증키가 주소에 들어가므로 오류를 그대로 내보내지 않고 종류만 알린다."""
     k = os.environ['DATA_GO_KR_KEY'].strip()
     if '%' in k:  # 인코딩된 키를 넣었어도 두 번 인코딩하지 않는다
@@ -52,7 +52,7 @@ def fetch(**params):
     for wait in (0, 3, 10, 30):
         time.sleep(wait or 0.1)
         try:
-            with urllib.request.urlopen(API + '?' + q, timeout=60) as r:
+            with urllib.request.urlopen(api + '?' + q, timeout=60) as r:
                 body = r.read().decode('utf-8', 'replace')
             head = json.loads(body)['response']
             if head['header']['resultCode'] != '00':
