@@ -60,7 +60,7 @@ const Returns = (() => {
   const has = id => TOPICS.some(t => t.id === id);
   function view(id, stocks, set) {
     const now = TOPICS.find(t => t.id === id) || TOPICS[0];
-    return `<div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set)}`;
+    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p><div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set)}`;
   }
   return { calc, view, has };
 })();
