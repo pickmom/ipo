@@ -2268,6 +2268,7 @@
     ],
     "rate": 2265.49,
     "count": 455687,
+    "equalAvg": 0.58,
     "locks": [
      {
       "after": "3개월",
@@ -8348,6 +8349,7 @@
     ],
     "rate": 1080.44,
     "count": 167676,
+    "equalAvg": 0.56,
     "locks": [
      {
       "after": "3개월",
@@ -10054,6 +10056,11 @@
       "pct": 91.37
      }
     ],
+    "floatQty": 1249274,
+    "floatPct": 28.57,
+    "holdQty": 650072,
+    "holdPct": 14.87,
+    "holdBase": "listed",
     "asOf": "2024-09-24",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240924000019"
    },
@@ -14710,7 +14717,43 @@
     "asOf": "2024-12-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241204000168"
    },
-   "seen": "7-20241210000560"
+   "seen": "7-20241210000560",
+   "result": {
+    "alloc": [
+     {
+      "who": "우리사주",
+      "qty": 92142,
+      "pct": 3.84
+     },
+     {
+      "who": "기관",
+      "qty": 1552100,
+      "pct": 64.67
+     },
+     {
+      "who": "일반",
+      "qty": 706147,
+      "pct": 29.42
+     },
+     {
+      "who": "인수회사",
+      "qty": 49611,
+      "pct": 2.07
+     }
+    ],
+    "rate": 2.38,
+    "count": 20089,
+    "equalAvg": 12.38,
+    "locks": [
+     {
+      "after": "없음",
+      "qty": 1552100,
+      "pct": 100.0
+     }
+    ],
+    "asOf": "2024-12-10",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241210000560"
+   }
   },
   {
    "id": "d20241016000097",
@@ -19552,6 +19595,7 @@
     ],
     "rate": 113.77,
     "count": 29599,
+    "equalAvg": 20.06,
     "locks": [
      {
       "after": "없음",
@@ -30213,9 +30257,9 @@
       "pct": 25.0
      }
     ],
-    "rate": 1.0,
-    "count": 204801460,
-    "equalAvg": 0.0,
+    "rate": 546.14,
+    "count": 286346,
+    "equalAvg": 0.65,
     "locks": [
      {
       "after": "6개월",
@@ -34702,6 +34746,7 @@
     ],
     "rate": 302.11,
     "count": 298017,
+    "equalAvg": 3.77,
     "locks": [
      {
       "after": "6개월",
@@ -35925,7 +35970,63 @@
     "asOf": "2026-06-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260617000168"
    },
-   "seen": "7-20260623000422"
+   "seen": "7-20260623000422",
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 5186592,
+      "pct": 74.09
+     },
+     {
+      "who": "일반",
+      "qty": 1750000,
+      "pct": 25.0
+     },
+     {
+      "who": "인수회사",
+      "qty": 63408,
+      "pct": 0.91
+     }
+    ],
+    "rate": 45.83,
+    "count": 163719,
+    "equalAvg": 5.17,
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 1271808,
+      "pct": 24.52
+     },
+     {
+      "after": "3개월",
+      "qty": 99250,
+      "pct": 1.91
+     },
+     {
+      "after": "1개월",
+      "qty": 152248,
+      "pct": 2.94
+     },
+     {
+      "after": "15일",
+      "qty": 189714,
+      "pct": 3.66
+     },
+     {
+      "after": "없음",
+      "qty": 3473572,
+      "pct": 66.97
+     }
+    ],
+    "floatQty": 24362552,
+    "floatPct": 45.69,
+    "holdQty": 19075572,
+    "holdPct": 35.78,
+    "holdBase": "listed",
+    "asOf": "2026-06-24",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260623000422"
+   }
   },
   {
    "id": "d20260416000318",
