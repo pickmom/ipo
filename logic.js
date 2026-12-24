@@ -104,6 +104,9 @@ const Logic = (() => {
     return { gen: gen.length, spac: sp.length, brokers: tally(gen), spacBrokers: tally(sp), updated: upd };
   }
 
+  /* 대출비용 = 원금 × 연 이자율 × 일수 ÷ 365, 원 미만은 버린다. 셋 중 하나라도 없으면 0. 반올림 오차로 1원이 깎이지 않게 한 번 다듬는다. */
+  const loanCost = r => Math.floor(+((r.loan || 0) * (r.loanRate || 0) * (r.loanDays || 0) / 36500).toFixed(6));
+
   /* 손익. 매도 한 건에 비용을 직접 적었으면 그 값을, 아니면 세율과 수수료율로 계산한다. */
   function calc(r) {
     const offer = r.offer || 0, sells = r.sells || [];
@@ -112,13 +115,13 @@ const Logic = (() => {
       const cost = x.cost ?? Math.floor(amt * (r.tax || 0) / 100) + Math.floor(amt * (r.fee || 0) / 100);
       return { date: x.date, amt, cost, net: amt - cost - offer * x.qty };
     });
-    const sold = sells.reduce((a, x) => a + x.qty, 0), subFee = r.subFee || 0;
+    const sold = sells.reduce((a, x) => a + x.qty, 0), loan = loanCost(r), upfront = (r.subFee || 0) + loan;
     const events = rows.map(x => ({ date: x.date, net: x.net })).sort((a, b) => a.date < b.date ? -1 : 1);
-    if (subFee && events.length) events[0].net -= subFee;
-    else if (subFee && r.alloc === 0) events.push({ date: r.refund || r.subEnd || r.created, net: -subFee });
+    if (upfront && events.length) events[0].net -= upfront;
+    else if (upfront && r.alloc === 0) events.push({ date: r.refund || r.subEnd || r.created, net: -upfront });
     const net = events.reduce((a, e) => a + e.net, 0), basis = offer * sold;
     const status = r.alloc == null ? '배정 대기' : r.alloc === 0 ? '미배정' : !sold ? '보유 중' : sold < r.alloc ? '일부 매도' : '매도 완료';
-    return { rows, sold, left: Math.max(0, (r.alloc || 0) - sold), cost: rows.reduce((a, x) => a + x.cost, 0), net, basis, pct: basis ? net / basis * 100 : null, events, status,
+    return { rows, sold, loan, left: Math.max(0, (r.alloc || 0) - sold), cost: rows.reduce((a, x) => a + x.cost, 0), net, basis, pct: basis ? net / basis * 100 : null, events, status,
       deposit: r.deposit ?? (offer && r.qty ? Math.round(offer * r.qty / 2) : null) };
   }
 

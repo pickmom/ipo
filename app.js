@@ -126,7 +126,7 @@ function ledger() {
   }
   return `<h1 class="vh">투자기록</h1>` + totalBox() + body + tools();
 }
-const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span><strong>${esc(r.name)}</strong><small>${[r.owner, r.broker].filter(Boolean).map(esc).join(' · ') || '계좌 미입력'}</small><small>${[c.status, r.offer ? `공모가 ${won(r.offer)}원` : '', r.alloc ? `배정 ${won(r.alloc)}주` : r.alloc == null && r.qty ? `청약 ${won(r.qty)}주` : '', ...(r.sells || []).map(x => `매도 ${md(x.date)}${x.time ? ' ' + esc(x.time) : ''} ${won(x.price)}원×${won(x.qty)}`)].filter(Boolean).join(' · ')}</small></span><span class="n">${c.events.length ? `<b class="${tone(c.net)}">${sign(c.net)}</b>${c.pct == null ? '' : `<small>${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%</small>`}` : ''}</span></button></li>`;
+const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span><strong>${esc(r.name)}</strong><small>${[r.owner, r.broker].filter(Boolean).map(esc).join(' · ') || '계좌 미입력'}</small><small>${[c.status, r.offer ? `공모가 ${won(r.offer)}원` : '', r.alloc ? `배정 ${won(r.alloc)}주` : r.alloc == null && r.qty ? `청약 ${won(r.qty)}주` : '', ...(r.sells || []).map(x => `매도 ${md(x.date)}${x.time ? ' ' + esc(x.time) : ''} ${won(x.price)}원×${won(x.qty)}`), c.loan ? `대출비용 ${won(c.loan)}원` : ''].filter(Boolean).join(' · ')}</small></span><span class="n">${c.events.length ? `<b class="${tone(c.net)}">${sign(c.net)}</b>${c.pct == null ? '' : `<small>${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%</small>`}` : ''}</span></button></li>`;
 
 function tools() {
   const r = rate();
@@ -157,7 +157,7 @@ function myStats() {
   if (!S.recOk) return '<p class="soft">기록을 불러오는 중이에요.</p>';
   const t = L.stats(R(), S.year); let run = 0;
   const cum = Object.entries(t.years).sort().map(([y, v]) => `<tr><th scope="row">${y}년</th><td class="n ${tone(v)}">${sign(v)}</td><td class="n">누적 ${sign(run += v)}</td></tr>`).join('');
-  return `<h1 class="vh">통계</h1>${totalBox()}<section><div class="bar"><h2>${S.year}년 월별 수익</h2><span class="sp"></span><button class="btn" data-a="yr" data-v="-1">이전 해</button><button class="btn" data-a="yr" data-v="1">다음 해</button></div>${chart(t.months)}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료는 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>
+  return `<h1 class="vh">통계</h1>${totalBox()}<section><div class="bar"><h2>${S.year}년 월별 수익</h2><span class="sp"></span><button class="btn" data-a="yr" data-v="-1">이전 해</button><button class="btn" data-a="yr" data-v="1">다음 해</button></div>${chart(t.months)}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>
   <div class="two st"><section><h2>${S.year}년 성적</h2><dl><dt>당첨</dt><dd>${t.tried}번 중 ${t.got}번</dd><dt>수익 매도</dt><dd>${t.done}건 중 ${t.win}건</dd><dt>연 수익</dt><dd class="${tone(t.net)}">${t.net ? sign(t.net) : '0원'}</dd>${t.basis ? `<dt>수익률</dt><dd>${(t.net / t.basis * 100).toFixed(1)}%</dd>` : ''}</dl></section><section><h2>해마다 쌓인 수익</h2>${cum ? `<table><tbody>${cum}</tbody></table>` : '<p class="soft">아직 기록이 없어요.</p>'}</section><section><h2>증권사별</h2>${bars(t.broker)}</section><section><h2>계좌별</h2>${bars(t.owner)}</section><section><h2>종목별</h2>${bars(t.name)}</section></div>`;
 }
 /* 예시 기록. 화면에만 보이고 저장하지 않는다. */
@@ -266,6 +266,7 @@ function openForm(kind, o, isNew) {
   } else {
     for (const k of ['stockId', 'name', 'owner', 'broker', 'subEnd', 'refund', 'listing', 'note']) d[k] = o[k] || '';
     for (const k of ['offer', 'qty', 'deposit', 'alloc', 'subFee']) d[k] = won(o[k]);
+    d.loan = won(o.loan); d.loanRate = String(o.loanRate ?? ''); d.loanDays = String(o.loanDays ?? '');
     d.tax = String(o.tax ?? rate().tax); d.fee = String(o.fee ?? rate().fee);
     /* 세금과 수수료를 금액으로 적은 기록(cost)은 금액 칸으로, 나머지는 비율 칸으로 연다. 합계만 저장된 예전 기록(one)은 합계 한 칸으로 보여 준다. */
     d.sells = (o.sells || []).map(x => ({ date: x.date, time: x.time || '', price: won(x.price), qty: won(x.qty), cost: won(x.cost), one: x.cost != null && x.taxAmt == null, taxAmt: won(x.taxAmt), feeAmt: x.taxAmt == null ? '' : won(x.cost - x.taxAmt) }));
@@ -296,14 +297,16 @@ const half = (i, k) => !!$(`#f-s${i}-${k}`)?.validity.badInput;
 const untouched = (d, x, i) => !x.date && !x.time && !x.price && (!x.qty || x.qty === x.auto) && !(d.feeMode === 'won' && (x.cost || x.taxAmt || x.feeAmt)) && !half(i, 'date') && !half(i, 'time');
 const sellName = (d, i) => { const x = d.sells[i]; return `매도 ${i + 1}` + (x.date || x.qty ? ` (${[x.date && md(x.date), x.qty && x.qty + '주'].filter(Boolean).join(', ')})` : ''); };
 const sec = (c, id, h, body) => `<section class="sec ${c} w" aria-labelledby="${id}"><h3 id="${id}">${h}</h3><div class="f">${body}</div></section>`;
-/* 수수료 반영: 청약 수수료, 그리고 거래세와 매도 수수료를 비율이나 금액 가운데 하나로. */
+/* 수수료 반영: 청약 수수료, 그리고 거래세와 매도 수수료를 비율이나 금액 가운데 하나로. 대출비용은 원금, 이자율, 일수로 계산해 보여 준다. */
 function feeBox(d) {
   const amt = (i, k, l) => `<label>${l}<input id="f-s${i}-${k}" data-s="${i}" data-k="${k}" data-t="num" inputmode="numeric" autocomplete="off" value="${esc(d.sells[i][k])}"></label>`;
   return sec('s-fee', 'feeh', '수수료 반영', `
     <h4 class="w">1) 청약 수수료</h4>${fld(['subFee', '청약할 때 낸 수수료 (원)', 'num', 'w'], d)}
     <h4 class="w" id="feew">2) 거래세와 매도 수수료</h4><div class="way w" role="radiogroup" aria-labelledby="feew">${[['pct', '비율(%)로 적기'], ['won', '금액(원)으로 적기']].map(([v, l]) => `<label><input type="radio" name="feeMode" id="f-fee-${v}" data-k="feeMode" value="${v}"${d.feeMode === v ? ' checked' : ''}>${l}</label>`).join('')}</div>
     ${d.feeMode === 'pct' ? fld(['tax', '거래세 (%)', 'rate'], d) + fld(['fee', '매도 수수료 (%)', 'rate'], d) + '<p class="soft w">수수료는 증권사마다 달라요. 다르면 고쳐 주세요.</p>'
-      : d.sells.map((x, i) => `${d.sells.length > 1 ? `<b class="w" id="f-n${i}"></b>` : ''}${x.one ? amt(i, 'cost', '거래세와 수수료 합계 (원)').replace('<label', '<label class="w"') : amt(i, 'taxAmt', '거래세 (원)') + amt(i, 'feeAmt', '매도 수수료 (원)')}`).join('') + `<p class="soft w">증권사 거래 내역에 나온 금액을 적어 주세요. 비워 두면 거래세 ${esc(d.tax || 0)}%, 수수료 ${esc(d.fee || 0)}%로 계산해요.</p>`}`);
+      : d.sells.map((x, i) => `${d.sells.length > 1 ? `<b class="w" id="f-n${i}"></b>` : ''}${x.one ? amt(i, 'cost', '거래세와 수수료 합계 (원)').replace('<label', '<label class="w"') : amt(i, 'taxAmt', '거래세 (원)') + amt(i, 'feeAmt', '매도 수수료 (원)')}`).join('') + `<p class="soft w">증권사 거래 내역에 나온 금액을 적어 주세요. 비워 두면 거래세 ${esc(d.tax || 0)}%, 수수료 ${esc(d.fee || 0)}%로 계산해요.</p>`}
+    <h4 class="w">3) 대출비용 (선택)</h4><p class="soft w">비례 청약 때문에 대출을 받았을 때만 적어 주세요.</p>
+    ${fld(['loan', '대출 원금 (원)', 'num', 'w'], d)}${fld(['loanRate', '이자율 (연 %)', 'rate'], d)}${fld(['loanDays', '빌린 일수 (일)', 'num'], d)}<div class="w loan"><span>대출비용</span><output id="loanout" for="f-loan f-loanRate f-loanDays"></output></div>`);
 }
 /* 종목 목록. 최근 종목부터 달마다 묶는다. */
 const found = (l, q) => { const f = x => x.replace(/\s/g, '').toLowerCase(), t = f(q); return l.filter(s => f(s.name).includes(t)); };
@@ -331,9 +334,14 @@ function drawForm() {
   dlg.innerHTML = h + `<p class="err w" id="err" role="alert">${esc(F.err)}</p><div class="bar w" style="margin:0"><button class="btn go" id="save">저장</button><button type="button" class="btn" data-a="cancel">취소</button><span class="sp"></span>${F.isNew ? '' : `${F.kind === 'plan' ? `<button type="button" class="btn" data-a="copyplan" data-v="${esc(F.id)}">다른 계좌로 복제</button><button type="button" class="btn" data-a="toledger" data-v="${esc(F.id)}">청약했어요, 투자기록으로</button>` : ''}${F.kind === 'rec' ? `<button type="button" class="btn" data-a="copyrec" data-v="${esc(F.id)}">다른 계좌로 복제</button>` : ''}<button type="button" class="btn bad" data-a="del">지우기</button>`}</div></form>`;
   if (!dlg.open) dlg.showModal(); sumUp();
 }
+const LOAN = ['loan', 'loanRate', 'loanDays'];
 function readRec() {
   const F = S.form, d = F.d, old = S.recs.find(r => r.id === F.id) || {}, s = stock(d.stockId), n = {}, bad = [];
-  for (const [k, l] of [['offer', '공모가'], ['qty', '청약 수량'], ['deposit', '증거금'], ['alloc', '배정 수량'], ['subFee', '청약 수수료'], ['tax', '거래세'], ['fee', '매도 수수료']]) { n[k] = num(d[k]); if (Number.isNaN(n[k])) { bad.push(l + '는 숫자로 적어 주세요.'); n[k] = null; } }
+  for (const [k, l] of [['offer', '공모가'], ['qty', '청약 수량'], ['deposit', '증거금'], ['alloc', '배정 수량'], ['subFee', '청약 수수료'], ['tax', '거래세'], ['fee', '매도 수수료'], ['loan', '대출 원금'], ['loanRate', '대출 이자율'], ['loanDays', '대출 일수']]) { n[k] = num(d[k]); if (Number.isNaN(n[k])) { bad.push((l + '는 숫자로 적어 주세요.').replace(/(금|율)는/, '$1은')); n[k] = null; } }
+  const loanMiss = [['loan', '원금'], ['loanRate', '이자율'], ['loanDays', '일수']].filter(([k]) => n[k] == null).map(x => x[1]);
+  if (loanMiss.length === 1 || loanMiss.length === 2) bad.push(`대출비용을 계산하려면 ${loanMiss.join(', ')}도 적어 주세요. 대출을 받지 않았으면 세 칸을 모두 비워 주세요.`);
+  if (n.loanRate >= 100) bad.push('대출 이자율은 1년 이자율(%)로 적어 주세요.');
+  if (n.loanDays % 1) bad.push('대출 일수는 소수점 없이 적어 주세요.');
   const sells = d.sells.flatMap((x, i) => {
     if (untouched(d, x, i)) return [];
     const no = d.sells.length > 1 ? `매도 ${i + 1}번: ` : '', ta = num(x.taxAmt), fa = num(x.feeAmt), o = { date: x.date, price: num(x.price), qty: num(x.qty), cost: null };
@@ -346,6 +354,7 @@ function readRec() {
     return [o];
   });
   const r = { ...old, ...n, id: F.id, stockId: s ? s.id : '', name: s ? s.name : d.name.trim(), owner: d.owner.trim(), broker: d.broker.trim(), note: d.note.trim(), subEnd: d.subEnd || '', refund: s?.refund || (s ? '' : d.refund), listing: d.listing || '', sells, tax: n.tax ?? 0, fee: n.fee ?? 0 };
+  for (const k of LOAN) if (r[k] == null) delete r[k];
   if (!r.name) bad.unshift('종목을 고르거나 종목명을 적어 주세요.');
   const sold = sells.reduce((a, x) => a + (x.qty || 0), 0);
   if (sells.length && !r.offer) bad.push('순수익을 계산하려면 공모가가 필요해요.');
@@ -359,7 +368,9 @@ function sumUp() {
   $('#dhint').textContent = dateHint(S.form.d);
   S.form.d.sells.forEach((x, i) => { const e = $('#f-n' + i); if (e) e.textContent = sellName(S.form.d, i); });
   const { r } = readRec(), ok = r.sells.filter(x => x.price > 0 && x.qty > 0 && !Number.isNaN(x.cost)), c = L.calc({ ...r, sells: ok, created: L.today() });
-  o.innerHTML = ok.length && r.offer ? `순수익 <b class="${tone(c.net)}">${sign(c.net)}</b> (${c.pct.toFixed(1)}%)<br><span class="soft">세금·수수료 ${won(c.cost)}원${r.subFee ? `, 청약 수수료 ${won(r.subFee)}원` : ''} 뺀 금액</span>` : `<span class="soft">${c.deposit ? `증거금 ${won(c.deposit)}원. ` : ''}매도 내역을 넣으면 순수익이 나와요.</span>`;
+  const full = LOAN.every(k => r[k] != null);
+  $('#loanout').innerHTML = full ? `<b>${won(c.loan)}원</b><small>${won(r.loan)}원 × ${r.loanRate}% × ${won(r.loanDays)}일 ÷ 365일</small>` : '<small>세 칸을 적으면 자동으로 계산돼요.</small>';
+  o.innerHTML = ok.length && r.offer ? `순수익 <b class="${tone(c.net)}">${sign(c.net)}</b> (${c.pct.toFixed(1)}%)<br><span class="soft">세금·수수료 ${won(c.cost)}원${r.subFee ? `, 청약 수수료 ${won(r.subFee)}원` : ''}${c.loan ? `, 대출비용 ${won(c.loan)}원` : ''} 뺀 금액</span>` : `<span class="soft">${c.deposit ? `증거금 ${won(c.deposit)}원. ` : ''}매도 내역을 넣으면 순수익이 나와요.</span>`;
 }
 function readStock() {
   const F = S.form, d = F.d, s = { ...(stock(F.id) || {}), id: F.id }, bad = [];
@@ -484,8 +495,8 @@ async function download(filename, text, type) {
 }
 const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 function csvRows() {
-  const out = [['종목', '계좌', '증권사', '상태', '청약 마감일', '환불일', '상장일', '공모가', '청약 수량', '증거금', '배정 수량', '청약 수수료', '매도일', '매도 시간', '매도가', '매도 수량', '세금·수수료', '매도 손익', '기록 순수익', '메모']];
-  for (const { r, c } of recs()) (r.sells?.length ? r.sells : [null]).forEach((x, i) => out.push([r.name, r.owner, r.broker, c.status, r.subEnd, r.refund, r.listing, r.offer, r.qty, c.deposit, r.alloc, r.subFee, x?.date, x?.time, x?.price, x?.qty, x && c.rows[i].cost, x && c.rows[i].net, i || !c.events.length ? '' : c.net, r.note]));
+  const out = [['종목', '계좌', '증권사', '상태', '청약 마감일', '환불일', '상장일', '공모가', '청약 수량', '증거금', '배정 수량', '청약 수수료', '대출 원금', '대출 이자율(%)', '대출 일수', '대출비용', '매도일', '매도 시간', '매도가', '매도 수량', '세금·수수료', '매도 손익', '기록 순수익', '메모']];
+  for (const { r, c } of recs()) (r.sells?.length ? r.sells : [null]).forEach((x, i) => out.push([r.name, r.owner, r.broker, c.status, r.subEnd, r.refund, r.listing, r.offer, r.qty, c.deposit, r.alloc, r.subFee, r.loan, r.loanRate, r.loanDays, c.loan || '', x?.date, x?.time, x?.price, x?.qty, x && c.rows[i].cost, x && c.rows[i].net, i || !c.events.length ? '' : c.net, r.note]));
   return out;
 }
 const csv = () => '\ufeff' + csvRows().map(r => r.map(cell).join(',')).join('\r\n');
@@ -497,6 +508,7 @@ function cleanRec(r) {
   for (const k of ['stockId', 'name', 'owner', 'broker', 'note']) o[k] = T(r[k]);
   for (const k of ['subEnd', 'refund', 'listing']) o[k] = DT(r[k]);
   for (const k of ['offer', 'qty', 'deposit', 'alloc', 'subFee', 'tax', 'fee']) o[k] = N(r[k]);
+  for (const k of LOAN) if (N(r[k]) != null) o[k] = r[k];
   o.sells = (Array.isArray(r.sells) ? r.sells : []).map(x => ({ date: DT(x?.date), price: N(x?.price), qty: N(x?.qty), cost: N(x?.cost), ...(/^([01]\d|2[0-3]):[0-5]\d$/.test(x?.time) && { time: x.time }), ...(N(x?.cost) != null && N(x?.taxAmt) != null && x.taxAmt <= x.cost && { taxAmt: x.taxAmt }) })).filter(x => x.date && x.price && x.qty);
   return o;
 }
@@ -597,7 +609,7 @@ dlg.addEventListener('input', e => {
     return;
   }
   const F = S.form, t = e.target, k = t.dataset.k; if (!F || !k) return;
-  (t.dataset.s ? F.d.sells[t.dataset.s] : F.d)[k] = t.type === 'checkbox' ? t.checked : t.value; F.dirty = true; sumUp();
+  (t.dataset.s ? F.d.sells[t.dataset.s] : F.d)[k] = t.type === 'checkbox' ? t.checked : t.value; F.dirty = true; $('#err').textContent = ''; sumUp();
 });
 dlg.addEventListener('change', e => {
   const F = S.form, t = e.target, k = t.dataset.k; if (!F || !k) return;
