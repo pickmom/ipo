@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-24T07:48+09:00",
+ "checked": "2026-12-24T19:39+09:00",
  "failed": [],
  "stocks": [
   {
@@ -8589,8 +8589,8 @@
    "low": 22800,
    "high": 28000,
    "price": null,
-   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209",
-   "updated": "2026-12-23",
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178",
+   "updated": "2026-12-24",
    "notes": [],
    "demand": {
     "listed": 32450929,
@@ -8617,8 +8617,8 @@
      "비에이치아이"
     ],
     "special": "이익미실현",
-    "asOf": "2026-12-07",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209"
+    "asOf": "2026-12-24",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178"
    },
    "lock": {
     "total": 32450929,
@@ -8650,10 +8650,10 @@
     "lockPct": null,
     "floatPct": 25.6,
     "floatQty": 8308500,
-    "asOf": "2026-12-07",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000209"
+    "asOf": "2026-12-24",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178"
    },
-   "seen": "9-20261207000209"
+   "seen": "9-20261224000178"
   },
   {
    "id": "d20261120000538",
