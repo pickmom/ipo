@@ -42,9 +42,10 @@ def history(got, listing):
     for r in l:
         close, traded = num(r['clpr']), bool(num(r['mkp']) and num(r['trqu']))
         base = close - num(r.get('vs'))
+        # 0.5%보다 작은 차이는 호가 단위 반올림이라 무시한다.
         f = base / out[-1]['close'] if out and out[-1]['close'] and base > 0 else 1
         out.append({'date': iso(r['basDt']), 'open': num(r['mkp']) if traded else None, 'close': close,
-                    'volume': num(r['trqu']), 'factor': 1 if abs(f - 1) < 1e-9 else round(f, 6), 'shares': num(r.get('lstgStCnt'))})
+                    'volume': num(r['trqu']), 'factor': 1 if abs(f - 1) < .005 else round(f, 6), 'shares': num(r.get('lstgStCnt'))})
     return out
 
 
