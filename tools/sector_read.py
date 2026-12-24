@@ -9,7 +9,9 @@ import gzip
 import json
 import os
 import re
+import signal
 import sys
+import traceback
 from concurrent.futures import ProcessPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -48,9 +50,14 @@ def about(text):
     return keep[:7]
 
 
-def read(s):
+def late(*_):
+    raise TimeoutError('40초 넘게 걸림')
+
+
+def read(s, again=2):
+    signal.signal(signal.SIGALRM, late)  # DART가 가끔 응답을 끝내지 않아서 한 회사에 40초까지만 기다린다
+    signal.alarm(40)
     out = {'id': s['id'], 'name': s['name'], 'url': s['url']}
-    print(s['name'], flush=True)
     try:
         rcp = s['id'][1:]  # 처음 낸 증권신고서. 뒤에 낸 정정 신고서에는 사업의 내용이 빠진 것이 많다.
         text = document(rcp)
@@ -64,8 +71,12 @@ def read(s):
         if corp:
             c = call('company.json', corp_code=corp['corp_code'])
             out.update(ksic=c.get('induty_code'), corp=c.get('corp_name'), market=c.get('corp_cls'))
-    except (DartError, KeyError, ValueError, TypeError) as e:
+    except (DartError, KeyError, ValueError, TypeError, TimeoutError) as e:
+        print(s['name'], repr(e), traceback.extract_tb(e.__traceback__)[-1].name, flush=True)
+        if again:
+            return read(s, again - 1)
         out['error'] = str(e)
+    signal.alarm(0)
     return out
 
 
@@ -77,7 +88,7 @@ def main():
     part, parts = map(int, os.environ.get('PART', '0/1').split('/'))  # 여러 작업으로 나눠 읽을 때 쓴다
     names = set(sys.argv[1:])
     todo = [s for s in by.values() if (s['name'] in names if names else not s['spac'] and not s['withdrawn'])][part::parts]
-    with ProcessPoolExecutor(8) as ex:
+    with ProcessPoolExecutor(4) as ex:
         got = list(ex.map(read, todo))
     print(len(got), '개, 오류:', [(g['name'], g['error']) for g in got if 'error' in g], '본문 없음:', [g['name'] for g in got if not g.get('size')])
     data = base64.b64encode(gzip.compress(json.dumps(got, ensure_ascii=False).encode())).decode()
