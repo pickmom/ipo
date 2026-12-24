@@ -26,7 +26,7 @@ OUT = os.path.join(ROOT, 'dart.json')
 PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 8  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 9  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -622,7 +622,7 @@ def result_of(text):
     m = re.search(r'청약\s*및\s*배정\s*현황.{0,400}?최초\s*배정', text)
     rows = {}
     if m:
-        for r in re.finditer(r'\|\s*([가-힣][^|\d]{0,24}?)\s*\|(?=\s*(?:[\d,]+|-)\s*\|)', text[m.end():m.end() + 2500]):
+        for r in re.finditer(r'\|\s*([가-힣A-Za-z][^|\d]{0,24}?)\s*\|(?=\s*(?:[\d,]+|-)\s*\|)', text[m.end():m.end() + 2500]):
             v = cells_after(text, m.end() + r.end())
             name = re.sub(r'\s', '', r[1])
             if len(v) != 10:
@@ -642,14 +642,27 @@ def result_of(text):
         out['alloc'] = [{'who': k, 'qty': int(q), 'pct': round(q / total[7] * 100, 2)} for k, q in got.items() if q]
         # 청약 수량은 합계와 맞거나, 금액을 공모가(또는 증거금 절반)로 나눈 값과 맞을 때만 쓴다.
         price = total[8] / total[7]
-        sure = gen and gen[3] and (sum(v[3] for v in rows.values()) == total[3] or any(abs(gen[4] / gen[3] - p) < 1 for p in (price, price / 2)))
+        near = lambda q, won: q and any(abs(won / q - p) < 1 for p in (price, price / 2))
+        if gen and gen[3] == gen[0] and near(gen[2], gen[4]) and not near(gen[3], gen[4]):
+            # 청약 건수 칸에 청약 수량을 잘못 적은 공시. 건수는 세부 배정표의 합계 줄에서 읽는다.
+            n = re.search(r'계\s*\|\s*([\d,]+)\s*\|\s*' + f'{int(gen[2]):,}' + r'\s*\|', text[m.end():])
+            gen = gen[:2] + [num(n[1]) if n else 0, gen[2]] + gen[4:]
+        sure = gen and gen[3] and (near(gen[3], gen[4]) or sum(v[3] for v in rows.values()) == total[3])
         if sure and max(gen[0], gen[7]):
+            split = [(num(e[1]), num(e[2])) for e in re.finditer(r'균등\s*방식\s*\|\s*([\d,]+)\s*\|[^|]*\|[^|]*\|\s*비례\s*방식\s*\|\s*([\d,]+)\s*\|', text[m.end():])]
             # 다른 쪽 물량이 넘어와 늘었으면 최종 물량으로, 미달이면 처음 물량으로 나눈다. 증권사가 발표하는 경쟁률과 같은 셈이다.
-            out['rate'] = round(gen[3] / max(gen[0], gen[7]), 2)
-            out['count'] = int(gen[2])
-            e = re.search(r'균등\s*방식\s*\|\s*([\d,]+)\s*\|[^|]*\|[^|]*\|\s*비례\s*방식\s*\|\s*([\d,]+)\s*\|', text[m.end():m.end() + 3500])
-            if e and gen[2] and num(e[1]) + num(e[2]) == gen[7]:
-                out['equalAvg'] = round(num(e[1]) / gen[2], 2)
+            # 추가 납입이 안 돼 증권사가 떠안은 몫도 일반 청약에 내놓은 물량이다.
+            left = got.get('인수회사', 0)
+            pool = max([gen[0], gen[7]] + [a + b for a, b in split if gen[7] < a + b <= gen[7] + left])
+            out['rate'] = round(gen[3] / pool, 2)
+            if gen[2]:
+                out['count'] = int(gen[2])
+                even = [a for a, b in split if a + b == gen[7]]
+                if not even:  # 추가 납입이 모자라 균등 물량이 줄면 증권사마다 주석에 최종 수량을 적는다. 모든 증권사 것이 있을 때만 더한다.
+                    last = re.findall(r'최종\s*균등배정\s*(?:주식)?\s*수는\s*([\d,]+)\s*주', text[m.end():])
+                    even = [sum(map(num, last))] if last and len(last) == len(re.findall(r'청약단위\s*\|\s*청약건수', text[m.end():])) else []
+                if even:
+                    out['equalAvg'] = round(even[-1] / gen[2], 2)
         inst = got.get('기관')
         for held, sums in held_tables(text):
             for q in (-2, -1):  # (수량, 비중) 또는 수량만
