@@ -47,6 +47,6 @@ const Prices = (() => {
     const p = s.withdrawn ? null : find(s), d = p?.days[0], offer = s.price || (p?.base > 0 ? p.base : null);
     return d && !d.halt && d.date === s.listing && offer ? { close: d.close, pct: (d.close / offer - 1) * 100 } : null;
   };
-  return { load, first, html: s => { shown = s; return html(s); } };
+  return { load, first, find, state: () => state, html: s => { shown = s; return html(s); } };
 })();
 globalThis.Prices = Prices;
