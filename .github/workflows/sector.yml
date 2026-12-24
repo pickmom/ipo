@@ -1,0 +1,18 @@
+name: 섹터 자료 읽기
+on:
+  workflow_dispatch:
+  push:
+    branches: ['claude/project-thread-2gu92q']
+    paths: ['tools/sector_read.py', '.github/workflows/sector.yml']
+permissions:
+  contents: read
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 공시에서 사업 내용 읽기
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/sector_read.py
