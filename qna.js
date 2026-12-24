@@ -41,7 +41,8 @@ globalThis.Qna = (() => {
     } catch (e) { if ([400, 401, 403].includes(e.status)) { logout(); draw(); throw fail('out'); } throw e; }
   }
 
-  const draw = () => { if (location.hash === '#qna') Q.draw?.(); };
+  /* 운영자 로그인은 소식 게시판(news.js)도 함께 쓴다. */
+  const draw = () => { if (/^#(qna$|news)/.test(location.hash)) Q.draw?.(); };
   async function load() {
     try {
       if (Q.login) Q.all = await admin('qna_admin_list');
@@ -77,7 +78,7 @@ globalThis.Qna = (() => {
   }
   function manage() {
     const a = Q.all, n = a?.posts.filter(p => p.answer == null).length;
-    return `<div class="qna"><section class="qh"><h1>Q&amp;A 답변하기</h1><p>${a ? (n ? `답변을 기다리는 질문이 ${n}개 있어요.` : '기다리는 질문이 없어요.') : Q.state === 'fail' ? '불러오지 못했어요.' : '불러오는 중이에요.'}</p><div class="bar"><button class="btn" data-q="reload">새로 고침</button><button class="btn" data-q="logout">로그아웃</button></div></section>
+    return `<div class="qna"><section class="qh"><h1>Q&amp;A 답변하기</h1><p>${a ? (n ? `답변을 기다리는 질문이 ${n}개 있어요.` : '기다리는 질문이 없어요.') : Q.state === 'fail' ? '불러오지 못했어요.' : '불러오는 중이에요.'}</p><div class="bar"><button class="btn" data-q="reload">새로 고침</button><button class="btn" data-q="logout">로그아웃</button>${globalThis.News ? '<a class="btn" href="#news">소식 쓰러 가기</a>' : ''}</div></section>
       ${a ? `<section><h2>받은 질문</h2>${a.posts.length ? `<ul class="rows">${a.posts.map(p => `<li><button data-q="reply" data-v="${p.id}"><span><strong>${esc(p.body.length > 60 ? p.body.slice(0, 60) + '…' : p.body)}</strong><small>${p.id}번 · ${esc(p.nick)} · ${day(p.at)}</small></span>${badge(p.answer != null)}</button></li>`).join('')}</ul>` : '<p>아직 받은 질문이 없어요.</p>'}</section>
       <section><h2>공개 Q&amp;A</h2><p>여기에 적은 질문과 답변은 모든 방문자에게 보여요.</p>${faqList(a.faq, true)}<button class="btn" data-q="faq">공개 Q&amp;A 쓰기</button></section>` : ''}</div>`;
   }
@@ -157,5 +158,6 @@ globalThis.Qna = (() => {
   dlg.addEventListener('close', () => { delete OPEN.pw; });
 
   let asked = false;
-  return { view() { if (!asked) { asked = true; load(); } return view(); }, onDraw(f) { Q.draw = f; } };
+  return { view() { if (!asked) { asked = true; load(); } return view(); }, onDraw(f) { Q.draw = f; },
+    esc, keep, rpc, admin, owner: () => !!Q.login, login: () => DO.login(), logout: () => DO.logout() };
 })();
