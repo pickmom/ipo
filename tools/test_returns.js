@@ -1,4 +1,4 @@
-const assert = require('node:assert'), { calc } = require('../returns.js');
+const assert = require('node:assert'), { calc, list } = require('../returns.js');
 const day = (date, open, high, close) => ({ date, open, high, low: 1, close, volume: 1, value: 1 });
 const px = {
   가: { base: 1000, days: [day('2025-03-03', 2000, 3000, 1500), day('2025-03-04', 1, 1, 1400), day('2025-03-05', 1, 1, 900), day('2025-03-06', 1, 1, 9999)] },
@@ -19,4 +19,9 @@ assert.equal(t.rows[0].avg, 1250);
 t = run({ one: true }); assert.equal(t.paid.length, 3); assert.equal(t.rows[0].sum, 1000 + 1000 + 500);
 t = run({ year: '2024' }); assert.equal(t.used.length, 0); assert.equal(t.rows[0].pct, null);
 t = run({ spac: true, year: '2024' }); assert.deepEqual([t.rows[0].pct, t.rows[0].sum, t.rows[3].sum], [100, 20000, -100]);
+t = run({}); let l = list(t);
+assert.deepEqual(l.map(x => x.name), ['다', '나', '가']);
+assert.deepEqual(l.map(x => x.at[0].won), [null, 500, 2000]); assert.equal(l[2].at[4].pct.toFixed(6), '-10.000000');
+assert.deepEqual(list(t, 1).map(x => x.name), ['가', '다', '나']);
+assert.equal(l.reduce((a, x) => a + (x.at[1].won || 0), 0), t.rows[1].sum);
 console.log('균등 배정 수익률 계산 시험 통과');
