@@ -41,7 +41,7 @@ const Prices = (() => {
   const html = s => s.withdrawn || !s.listing || s.listing > L.today() ? '' : `<section class="px" data-px="${esc(s.id)}"><h3>상장 후 5거래일 주가</h3><div>${body(s)}</div></section>`;
   let shown = null;
   const load = fetch('prices.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { data = j; state = 'ok'; }, e => { console.error(e); state = 'fail'; })
-    .then(() => { const el = shown && document.querySelector('.px[data-px]'); if (el && el.dataset.px === shown.id) el.lastElementChild.innerHTML = body(shown); });
+    .then(() => { const el = shown && document.querySelector('.px'); if (el && el.dataset.px === shown.id) el.lastElementChild.innerHTML = body(shown); });
   /* 상장 당일 종가와 공모가 대비 등락률. 달력 아래 목록에 쓴다. */
   const first = s => {
     const p = s.withdrawn ? null : find(s), d = p?.days[0], offer = s.price || (p?.base > 0 ? p.base : null);
