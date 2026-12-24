@@ -269,6 +269,7 @@ function openForm(kind, o, isNew) {
     d.tax = String(o.tax ?? rate().tax); d.fee = String(o.fee ?? rate().fee);
     /* 세금과 수수료를 금액으로 적은 기록(cost)은 금액 칸으로, 나머지는 비율 칸으로 연다. 합계만 저장된 예전 기록(one)은 합계 한 칸으로 보여 준다. */
     d.sells = (o.sells || []).map(x => ({ date: x.date, time: x.time || '', price: won(x.price), qty: won(x.qty), cost: won(x.cost), one: x.cost != null && x.taxAmt == null, taxAmt: won(x.taxAmt), feeAmt: x.taxAmt == null ? '' : won(x.cost - x.taxAmt) }));
+    if (!d.sells.length) d.sells.push(newSell());
     d.feeMode = d.sells.some(x => x.cost !== '') ? 'won' : 'pct';
     const s = stock(d.stockId); if (s) { d.subEnd ||= lastDay(s); d.listing ||= s.listing || ''; }
   }
@@ -289,15 +290,20 @@ function dateHint(d) {
   const diff = [['청약 마감일', lastDay(s), d.subEnd], ['상장일', s.listing, d.listing]].filter(x => x[1] && x[1] !== x[2]);
   return diff.length ? `일정에는 ${diff.map(x => `${x[0]}이 ${md(x[1])}`).join(', ')}로 되어 있어요.` : s.listing ? '일정에서 가져온 날짜예요. 다르면 고쳐 주세요.' : '상장일은 아직 정해지지 않았어요. 나중에 적어도 돼요.';
 }
+/* 매도 칸은 처음부터 하나 보인다. 아무것도 적지 않은 칸은 아직 안 판 것으로 보고 저장하지 않는다. */
+const newSell = () => ({ date: '', time: '', price: '', qty: '', cost: '', one: false, taxAmt: '', feeAmt: '', auto: '' });
+const half = (i, k) => !!$(`#f-s${i}-${k}`)?.validity.badInput;
+const untouched = (d, x, i) => !x.date && !x.time && !x.price && (!x.qty || x.qty === x.auto) && !(d.feeMode === 'won' && (x.cost || x.taxAmt || x.feeAmt)) && !half(i, 'date') && !half(i, 'time');
+const sellName = (d, i) => { const x = d.sells[i]; return `매도 ${i + 1}` + (x.date || x.qty ? ` (${[x.date && md(x.date), x.qty && x.qty + '주'].filter(Boolean).join(', ')})` : ''); };
+const sec = (c, id, h, body) => `<section class="sec ${c} w" aria-labelledby="${id}"><h3 id="${id}">${h}</h3><div class="f">${body}</div></section>`;
 /* 수수료 반영: 청약 수수료, 그리고 거래세와 매도 수수료를 비율이나 금액 가운데 하나로. */
 function feeBox(d) {
   const amt = (i, k, l) => `<label>${l}<input id="f-s${i}-${k}" data-s="${i}" data-k="${k}" data-t="num" inputmode="numeric" autocomplete="off" value="${esc(d.sells[i][k])}"></label>`;
-  return `<section class="feebox w" aria-labelledby="feeh"><h3 id="feeh">수수료 반영</h3><div class="f">
+  return sec('s-fee', 'feeh', '수수료 반영', `
     <h4 class="w">1) 청약 수수료</h4>${fld(['subFee', '청약할 때 낸 수수료 (원)', 'num', 'w'], d)}
     <h4 class="w" id="feew">2) 거래세와 매도 수수료</h4><div class="way w" role="radiogroup" aria-labelledby="feew">${[['pct', '비율(%)로 적기'], ['won', '금액(원)으로 적기']].map(([v, l]) => `<label><input type="radio" name="feeMode" id="f-fee-${v}" data-k="feeMode" value="${v}"${d.feeMode === v ? ' checked' : ''}>${l}</label>`).join('')}</div>
     ${d.feeMode === 'pct' ? fld(['tax', '거래세 (%)', 'rate'], d) + fld(['fee', '매도 수수료 (%)', 'rate'], d) + '<p class="soft w">수수료는 증권사마다 달라요. 다르면 고쳐 주세요.</p>'
-      : d.sells.length ? d.sells.map((x, i) => `${d.sells.length > 1 ? `<b class="w">매도 ${i + 1}</b>` : ''}${x.one ? amt(i, 'cost', '거래세와 수수료 합계 (원)').replace('<label', '<label class="w"') : amt(i, 'taxAmt', '거래세 (원)') + amt(i, 'feeAmt', '매도 수수료 (원)')}`).join('') + `<p class="soft w">증권사 거래 내역에 나온 금액을 적어 주세요. 비워 두면 거래세 ${esc(d.tax || 0)}%, 수수료 ${esc(d.fee || 0)}%로 계산해요.</p>`
-      : '<p class="soft w">위의 매도 추가를 누르면 금액을 적는 칸이 나와요.</p>'}</div></section>`;
+      : d.sells.map((x, i) => `${d.sells.length > 1 ? `<b class="w" id="f-n${i}"></b>` : ''}${x.one ? amt(i, 'cost', '거래세와 수수료 합계 (원)').replace('<label', '<label class="w"') : amt(i, 'taxAmt', '거래세 (원)') + amt(i, 'feeAmt', '매도 수수료 (원)')}`).join('') + `<p class="soft w">증권사 거래 내역에 나온 금액을 적어 주세요. 비워 두면 거래세 ${esc(d.tax || 0)}%, 수수료 ${esc(d.fee || 0)}%로 계산해요.</p>`}`);
 }
 /* 종목 목록. 최근 종목부터 달마다 묶는다. */
 const found = (l, q) => { const f = x => x.replace(/\s/g, '').toLowerCase(), t = f(q); return l.filter(s => f(s.name).includes(t)); };
@@ -314,12 +320,13 @@ function drawForm() {
   else {
     const st = pickable(d.stockId);
     const list = (id, o) => `<datalist id="l-${id}">${o}</datalist>`, s = stock(d.stockId);
-    h = `<h2>${F.isNew ? '기록 추가' : '기록 고치기'}</h2><form class="f" id="form" novalidate>${st.length > 20 ? `<label class="w">종목 찾기<input id="f-find" type="search" autocomplete="off" placeholder="종목명을 적어 주세요"></label>` : ''}<label class="w">종목<select id="f-stockId" data-k="stockId">${pick(st, d.stockId)}</select></label>
+    h = `<h2>${F.isNew ? '기록 추가' : '기록 고치기'}</h2><form class="f" id="form" novalidate>${list('owner', opts(uniq('owner')))}${list('broker', brokerList(s))}${sec('s-stock', 'stockh', '종목과 청약', `${st.length > 20 ? `<label class="w">종목 찾기<input id="f-find" type="search" autocomplete="off" placeholder="종목명을 적어 주세요"></label>` : ''}<label class="w">종목<select id="f-stockId" data-k="stockId">${pick(st, d.stockId)}</select></label>
     <div class="w" id="noname"${s ? ' hidden' : ''}>${fld(['name', '종목명', 'text'], d)}</div>${fld(['subEnd', '청약 마감일', 'date'], d)}${fld(['listing', '상장일', 'date'], d)}<p class="soft w" id="dhint"></p>
-    ${fld(['owner', '계좌 주인 (본인, 배우자 등)', 'text'], d)}${fld(['broker', '증권사', 'text'], d)}${list('owner', opts(uniq('owner')))}${list('broker', brokerList(s))}
-    ${fld(['offer', '공모가 (원)', 'num'], d)}${fld(['qty', '청약 수량 (주)', 'num'], d)}${fld(['deposit', '증거금 (비우면 50%로 계산)', 'num'], d)}${fld(['alloc', '배정 수량 (미배정은 0)', 'num'], d)}
-    ${d.sells.map((x, i) => `<div class="srow">${[['date', '매도일', 'date'], ['time', '매도 시간 (선택)', 'time'], ['price', '매도가 (원)'], ['qty', '매도 수량 (주)']].map(([k, l, ty]) => `<label>${l}<input id="f-s${i}-${k}" data-s="${i}" data-k="${k}" ${ty ? `type="${ty}"` : 'data-t="num" inputmode="numeric" autocomplete="off"'} value="${esc(x[k])}"></label>`).join('')}<button type="button" class="btn" data-a="delsell" data-v="${i}">빼기</button></div>`).join('')}
-    <button type="button" class="btn w" data-a="addsell">매도 추가</button>${feeBox(d)}${fld(['note', '메모', 'text', 'w'], d)}<div class="sum" id="sum"></div>`;
+    ${fld(['offer', '공모가 (원)', 'num'], d)}${fld(['broker', '증권사', 'text'], d)}${fld(['qty', '청약 수량 (주)', 'num'], d)}${fld(['deposit', '증거금 (비우면 50%로 계산)', 'num'], d)}${fld(['alloc', '배정 수량 (주, 미배정은 0)', 'num', 'w'], d)}`)}
+    ${sec('s-sell', 'sellh', '매도', `${fld(['owner', '계좌 주인 (본인, 배우자 등)', 'text', 'w'], d)}<p class="soft w">아직 팔지 않았으면 아래 칸은 비워 두세요.</p>
+    ${d.sells.map((x, i) => `<div class="srow">${d.sells.length > 1 ? `<b>매도 ${i + 1}</b><button type="button" class="btn" data-a="delsell" data-v="${i}">빼기</button>` : ''}${[['date', '매도일', 'date'], ['time', '매도 시간 (선택)', 'time'], ['price', '매도가 (원)'], ['qty', '매도 수량 (주)']].map(([k, l, ty]) => `<label>${l}<input id="f-s${i}-${k}" data-s="${i}" data-k="${k}" ${ty ? `type="${ty}"` : 'data-t="num" inputmode="numeric" autocomplete="off"'} value="${esc(x[k])}"></label>`).join('')}</div>`).join('')}
+    <button type="button" class="btn w" data-a="addsell">나누어 팔았으면 매도 추가</button>${d.sells.length === 1 && !F.isNew && !untouched(d, d.sells[0], 0) ? '<button type="button" class="btn w" data-a="delsell" data-v="0">매도 내역 비우기</button>' : ''}`)}
+    ${feeBox(d)}${fld(['note', '메모', 'text', 'w'], d)}<div class="sum" id="sum"></div>`;
   }
   dlg.innerHTML = h + `<p class="err w" id="err" role="alert">${esc(F.err)}</p><div class="bar w" style="margin:0"><button class="btn go" id="save">저장</button><button type="button" class="btn" data-a="cancel">취소</button><span class="sp"></span>${F.isNew ? '' : `${F.kind === 'plan' ? `<button type="button" class="btn" data-a="copyplan" data-v="${esc(F.id)}">다른 계좌로 복제</button><button type="button" class="btn" data-a="toledger" data-v="${esc(F.id)}">청약했어요, 투자기록으로</button>` : ''}${F.kind === 'rec' ? `<button type="button" class="btn" data-a="copyrec" data-v="${esc(F.id)}">다른 계좌로 복제</button>` : ''}<button type="button" class="btn bad" data-a="del">지우기</button>`}</div></form>`;
   if (!dlg.open) dlg.showModal(); sumUp();
@@ -327,27 +334,30 @@ function drawForm() {
 function readRec() {
   const F = S.form, d = F.d, old = S.recs.find(r => r.id === F.id) || {}, s = stock(d.stockId), n = {}, bad = [];
   for (const [k, l] of [['offer', '공모가'], ['qty', '청약 수량'], ['deposit', '증거금'], ['alloc', '배정 수량'], ['subFee', '청약 수수료'], ['tax', '거래세'], ['fee', '매도 수수료']]) { n[k] = num(d[k]); if (Number.isNaN(n[k])) { bad.push(l + '는 숫자로 적어 주세요.'); n[k] = null; } }
-  const sells = d.sells.map((x, i) => {
-    const ta = num(x.taxAmt), fa = num(x.feeAmt), o = { date: x.date, price: num(x.price), qty: num(x.qty), cost: null };
+  const sells = d.sells.flatMap((x, i) => {
+    if (untouched(d, x, i)) return [];
+    const no = d.sells.length > 1 ? `매도 ${i + 1}번: ` : '', ta = num(x.taxAmt), fa = num(x.feeAmt), o = { date: x.date, price: num(x.price), qty: num(x.qty), cost: null };
     if (x.time) o.time = x.time;
     if (d.feeMode === 'won') { if (x.one) o.cost = num(x.cost); else if (ta != null || fa != null) { o.cost = (ta ?? 0) + (fa ?? 0); o.taxAmt = ta ?? 0; } }
-    if (!L.isDate(o.date)) bad.push(`매도 ${i + 1}번의 매도일을 적어 주세요.`);
-    if (!(o.price > 0) || !(o.qty > 0)) bad.push(`매도 ${i + 1}번의 매도가와 수량을 확인해 주세요.`);
-    if (Number.isNaN(o.cost)) bad.push(`매도 ${i + 1}번의 거래세와 수수료는 숫자로 적어 주세요.`);
-    return o;
+    const miss = [!L.isDate(o.date) && '매도일', !(o.price > 0) && '매도가', !(o.qty > 0) && '매도 수량'].filter(Boolean);
+    if (miss.length) bad.push(`${no}주황색 칸의 ${miss.join(', ')}을 적어 주세요. 아직 팔지 않았으면 매도 칸을 모두 비워 주세요.`.replace('매도가을', '매도가를'));
+    if (half(i, 'time')) bad.push(`${no}매도 시간을 오전, 오후까지 모두 적거나 비워 주세요.`);
+    if (Number.isNaN(o.cost)) bad.push(`${no}파란색 칸의 거래세와 수수료는 숫자로 적어 주세요.`);
+    return [o];
   });
   const r = { ...old, ...n, id: F.id, stockId: s ? s.id : '', name: s ? s.name : d.name.trim(), owner: d.owner.trim(), broker: d.broker.trim(), note: d.note.trim(), subEnd: d.subEnd || '', refund: s?.refund || (s ? '' : d.refund), listing: d.listing || '', sells, tax: n.tax ?? 0, fee: n.fee ?? 0 };
   if (!r.name) bad.unshift('종목을 고르거나 종목명을 적어 주세요.');
   const sold = sells.reduce((a, x) => a + (x.qty || 0), 0);
   if (sells.length && !r.offer) bad.push('순수익을 계산하려면 공모가가 필요해요.');
   if (sells.length && r.alloc != null && sold > r.alloc) bad.push(`매도 수량 ${won(sold)}주가 배정 수량 ${won(r.alloc)}주보다 많아요.`);
-  if (sells.length && r.alloc == null) bad.push('배정 수량을 적어 주세요.');
+  if (sells.length && r.alloc == null) bad.push('연두색 칸의 배정 수량을 적어 주세요.');
   return { r, bad };
 }
 function sumUp() {
   const o = $('#sum'); if (!o) return;
   if (S.form.kind === 'plan') { const { p } = readPlan(), x = L.planItem(p, find(p)); o.innerHTML = x.deposit ? `증거금 <b>${won(x.deposit)}원</b>${p.fee ? ` + 수수료 ${won(p.fee)}원` : ''}<br><span class="soft">${x.date ? md(x.date) + '에 나가고 ' : ''}${x.refund ? md(x.refund) + '에 돌려받아요.' : '환불일은 아직 몰라요.'}${x.est ? ' 확정가 전이라 희망가 상단으로 계산했어요.' : ''}</span>` : '<span class="soft">종목과 청약 수량을 넣으면 증거금이 나와요.</span>'; return; }
   $('#dhint').textContent = dateHint(S.form.d);
+  S.form.d.sells.forEach((x, i) => { const e = $('#f-n' + i); if (e) e.textContent = sellName(S.form.d, i); });
   const { r } = readRec(), ok = r.sells.filter(x => x.price > 0 && x.qty > 0 && !Number.isNaN(x.cost)), c = L.calc({ ...r, sells: ok, created: L.today() });
   o.innerHTML = ok.length && r.offer ? `순수익 <b class="${tone(c.net)}">${sign(c.net)}</b> (${c.pct.toFixed(1)}%)<br><span class="soft">세금·수수료 ${won(c.cost)}원${r.subFee ? `, 청약 수수료 ${won(r.subFee)}원` : ''} 뺀 금액</span>` : `<span class="soft">${c.deposit ? `증거금 ${won(c.deposit)}원. ` : ''}매도 내역을 넣으면 순수익이 나와요.</span>`;
 }
@@ -548,8 +558,8 @@ const ACT = {
   },
   saveimg() { IMG && download(IMG.name, IMG.blob, 'image/png'); },
   async copyimg() { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': IMG.blob })]); toast('복사했어요. 블로그 글에 붙여 넣으면 돼요.'); } catch { toast('복사하지 못했어요. 이미지 받기로 저장해 주세요.'); } },
-  addsell() { const d = S.form.d, left = (num(d.alloc) || 0) - d.sells.reduce((a, x) => a + (num(x.qty) || 0), 0); d.sells.push({ date: '', time: '', price: '', qty: left > 0 ? won(left) : '', cost: '', one: false, taxAmt: '', feeAmt: '' }); S.form.dirty = true; drawForm(); $(`#f-s${d.sells.length - 1}-date`).focus(); },
-  delsell(v) { S.form.d.sells.splice(+v, 1); S.form.dirty = true; drawForm(); },
+  addsell() { const d = S.form.d, left = (num(d.alloc) || 0) - d.sells.reduce((a, x) => a + (num(x.qty) || 0), 0); const q = d.sells.some(x => x.qty) && left > 0 ? won(left) : ''; d.sells.push({ ...newSell(), qty: q, auto: q }); S.form.dirty = true; drawForm(); $(`#f-s${d.sells.length - 1}-date`).focus(); },
+  delsell(v) { const l = S.form.d.sells; l.splice(+v, 1); if (!l.length) l.push(newSell()); S.form.dirty = true; drawForm(); },
   async del() {
     const F = S.form;
     if (F.kind === 'plan') { const it = P().items.find(x => x.id === F.id); if (await tryDo(() => putPlan(p => { p.items = p.items.filter(x => x.id !== F.id); }), '계획을 지웠어요.', () => it && tryDo(() => putPlan(p => { p.items.push(it); }), '되돌렸어요.'))) shut(); return; }
