@@ -6,7 +6,7 @@ on:
     - cron: '7 12 * * *'    # 매일 21:07 (한국 시간)
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-bt9e1u']
+    branches: ['main']
     paths: ['qna.js', 'tools/test_qna.js', '.github/workflows/qna.yml']
 permissions:
   contents: read
