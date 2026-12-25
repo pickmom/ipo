@@ -115,4 +115,9 @@ got = d.result_of(SWAP)
 assert (got['rate'], got['count'], got['equalAvg']) == (546.14, 286346, 0.65), got
 got = d.result_of(SHORT)
 assert (got['rate'], got['count'], got['equalAvg']) == (2.38, 20089, 12.38), got
+assert d.float_of('당사의 상장예정주식수 26,867,010주 중 약 33.81%에 해당하는 9,084,000주는 상장 직후 유통가능물량입니다.') == (26867010, 9084000)
+assert d.float_of('상장예정주식수 49,439,111 DR 중 최대주주등의 의무보유 주식을 포함한 총 36,786,172 DR (공모 후 기준 74.4%)는 상장 직후 시장에서 유통 제한된 물량 이며, 이를 제외한 12,652,939 DR (공모 후 기준 25.6%)는 상장 직후 시장에서 유통가능한 물량입니다.') == (49439111, 12652939)
+assert d.is_ipo('상장예비심사 신규상장', True) and not d.is_ipo('상장예비심사 신규상장' + '구주주 ' * 30, True)
+DR = [{**R1, 'report_nm': '증권신고서(증권예탁증권)'}, {**R2, 'report_nm': '[발행조건확정]증권신고서(증권예탁증권)'}]
+assert len(d.offerings(DR)) == 1
 print('수요예측·발행실적 결과 시험 통과')
