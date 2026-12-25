@@ -1,0 +1,39 @@
+name: 새 공모주 섹터 초안
+# DART 일정 확인이 끝날 때마다 새 종목이 있으면 섹터 초안을 붙인다. 이미 있는 종목은 바꾸지 않는다.
+on:
+  workflow_run:
+    workflows: ['DART 공모주 일정 확인']
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: sector-draft
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref_name }}
+      - run: pip install -q scikit-learn==1.10.0
+      - name: 새 종목에 섹터 초안 붙이기
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/sector_draft.py
+      - name: 저장하고 공개 사이트에 반영
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet sectors.json && { echo '새로 붙일 초안이 없어요.'; exit 0; }
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add sectors.json
+          git commit -m '새 공모주 섹터 초안'
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
