@@ -31,6 +31,20 @@ assert later['since'] == .5 and 'factor' not in later
 H = k.history([R[0], row('20260102', 1000, 0, o='0', v='0')], '2026-01-01')[1]
 assert H['open'] is None and H['close'] == 1000 and H['factor'] == 1
 
+# 최근 주가: 무상증자 비율까지 곱하고, 거래정지면 표시
+assert k.last_of(h) == {'date': '2026-01-30', 'close': 525, 'factor': .5}
+assert k.last_of(k.history(R, '2026-01-01')) == {'date': '2026-01-30', 'close': 1000}
+assert k.last_of(k.history([R[0], row('20260102', 1000, 0, o='0', v='0')], '2026-01-01'))['halt'] is True
+assert k.last_of(None) is None
+day = k.dt.date(2026, 2, 1)
+z = lambda d, name='가': {'name': name, 'listing': '2026-01-01', 'dates': [d]}
+known = {('가', '2026-01-01'): {}, ('가1호스팩', '2026-01-01'): {}}
+got = lambda d: {('가', '2026-01-01'): {'date': d}}
+assert k.soon([z('2026-02-01')], known, {}, day, '2026-01-30') and k.soon([z('2026-03-13')], known, {}, day, '2026-01-30')
+assert not k.soon([z('2026-01-31'), z('2026-03-14'), z('2026-02-05', '나'), z('2026-02-05', '가1호스팩')], known, {}, day, '2026-01-30')
+assert not k.soon([z('2026-02-05')], known, got('2026-01-30'), day, '2026-01-30'), '이미 받은 날이면 다시 묻지 않는다'
+assert k.soon([z('2026-02-05')], known, got('2026-01-29'), day, '2026-01-30') and k.soon([z('2026-02-05')], known, got('2026-01-30'), day, '')
+
 s = {'name': '가', 'listing': '2026-01-01', 'releases': [{'after': '15일', 'date': '2026-01-16'}, {'after': '1개월', 'date': '2026-02-02'}]}
 c = {('가', '2026-01-01'): {}}
 rel = lambda n: {'after': '15일', 'release': '2026-01-16', 'at': 5, 'dates': [0] * n}
@@ -40,6 +54,6 @@ assert k.targets([s], c, {}, '2026-01-17') == [s]
 assert k.targets([s], {}, {}, '2026-01-17') == []
 assert k.targets([s], c, have(15), '2026-01-30') == [s] and k.targets([s], c, have(16), '2026-01-30') == []
 assert k.targets([s], c, have(16), '2026-02-03') == [s]
-o = {'checked': 'x', 'index': {'KOSDAQ': {'2026-01-02': 1.5}}, 'stocks': [{'name': '가'}, {'name': '나'}]}
-assert json.loads(k.dump(o)) == o and json.loads(k.dump({**o, 'index': {}, 'stocks': []}))['stocks'] == []
+o = {'checked': 'x', 'index': {'KOSDAQ': {'2026-01-02': 1.5}}, 'last': [{'name': '다'}], 'stocks': [{'name': '가'}, {'name': '나'}]}
+assert json.loads(k.dump(o)) == o and json.loads(k.dump({**o, 'index': {}, 'last': [], 'stocks': []}))['stocks'] == []
 print('보호예수 해제 앞뒤 시세 시험 통과')
