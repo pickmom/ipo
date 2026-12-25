@@ -155,7 +155,9 @@ def band_of(text):
     return top[0][0]
 
 
-def is_ipo(text):
+def is_ipo(text, strict=False):
+    if strict and len(re.findall(r'구\s*주주|신주\s*인수권\s*증서', text)) > 20:  # 이미 상장한 회사의 주주배정 증자도 상장 이야기를 많이 적는다
+        return False
     return '상장예비심사' in text and bool(re.search(r'신규\s*상장|기업공개', text))
 
 
@@ -283,6 +285,12 @@ def float_of(text):
         head = re.findall(r'유통\s*가능\s*(?:물량|주식)[^|]*\||매각\s*제한\s*(?:물량|주식)[^|]*\|', head)
         if total and a and b and a + b == total and len(head) > 1 and abs(a / total * 100 - float(m[3].strip('.'))) < 0.06:
             out.add((total, a if head[-2].startswith('유통') and head[-1].startswith('매각') else b))
+    if not out:  # 표 모양이 다르면 '상장예정주식수 100주 중 약 30%에 해당하는 30주는 유통가능' 문장을 본다
+        for m in re.finditer(r'상장\s*예정\s*주식\s*수\s*([\d,]{7,})\s*(?:주|DR)', text):
+            total, near = num(m[1]), text[m.end():m.end() + 500]
+            said = [(num(x[2]), x[1]) for x in re.finditer(r'([\d.]+)\s*%\s*에\s*해당하는\s*([\d,]{5,})\s*(?:주|DR)[^%]{0,30}?유통\s*가능', near)]
+            said += [(num(x[1]), x[2]) for x in re.finditer(r'([\d,]{5,})\s*(?:주|DR)\s*\([^)%]{0,20}?([\d.]+)\s*%\s*\)[^%]{0,30}?유통\s*가능', near)]
+            out |= {(total, a) for a, pct in said if a < total and abs(a / total * 100 - float(pct.strip('.'))) < 0.06}
     return out.pop() if len(out) == 1 else None
 
 
@@ -378,7 +386,7 @@ def demand_of(text):
     """발행조건확정 신고서의 수요예측 결과. (기관 경쟁률, 의무보유 확약 비율 %)
     기관 유형별 숫자를 더한 값이 합계 칸과 맞을 때만 쓴다."""
     rates = set()
-    for m in re.finditer(r'경쟁률\s*(?:\([^)|]*\))?\s*\|', text):
+    for m in re.finditer(r'경쟁률\s*(?:\([^)|]*\))?\s*(?:주\s*\d*\s*\))?\s*\|', text):
         v = cells_after(text, m.end())
         if len(v) >= 5 and v[-1] > 0 and abs(sum(v[:-1]) - v[-1]) <= max(0.1, v[-1] * 0.002):
             rates.add(v[-1])
@@ -765,7 +773,7 @@ def build(o, corp, old, doc=document, api=call):
     if not text:
         raise DartError('신고서 원문이 아직 없어요')
     # 발행조건확정 신고서는 바뀐 부분만 실어 상장 이야기가 없을 수 있으므로 첫 신고서도 본다
-    if not spac and not is_ipo(text) and not is_ipo(doc(first['rcept_no']) or ''):
+    if not spac and not is_ipo(text) and not is_ipo(doc(first['rcept_no']) or '', True):
         return None
     if used is not last:
         notes.append('가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요')
@@ -828,13 +836,17 @@ def build(o, corp, old, doc=document, api=call):
         # 확정 뒤에 다른 곳만 고친 신고서가 또 나오기도 하므로, 확정 공모가가 적힌 가장 최근 것을 쓴다
         settled = next((f for f in reversed(fixed) if final_price(doc(f['rcept_no']) or '')), fixed[-1])
         final = doc(settled['rcept_no'])
+        # 수요예측 표는 나중에 바로잡아 다시 내기도 하므로 가장 최근 것부터 찾는다
+        told = [doc(f['rcept_no']) or '' for f in reversed(fixed)]
+        newest = lambda read: next((x for x in map(read, told) if x), None)
         if not spac:
             s['price'] = final_price(final)
             if not s['price']:
                 notes.append('확정 공모가를 공시에서 읽지 못했어요')
-        rate, held = demand_of(final)
+        rate, held = newest(lambda t: demand_of(t)[0]), newest(lambda t: demand_of(t)[1:] if pledges_of(t) else None)
+        held = held[0] if held else None
         table, listed, free = (None, None, None) if spac else holders()
-        bids, pledges = bids_of(final, s['low'], s['high']), pledges_of(final)
+        bids, pledges = newest(lambda t: bids_of(t, s['low'], s['high'])), newest(pledges_of)
         if bids and pledges and bids[:2] != pledges[:2]:  # 같은 수요예측을 적은 두 표가 다르면 어느 쪽도 쓰지 않는다
             bids = pledges = held = None
         got = {}
