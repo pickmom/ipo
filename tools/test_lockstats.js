@@ -18,6 +18,8 @@ const lock = { index, stocks: [file('가', rel(plain)), file('나', rel(split, {
 const l = S.cases([stock('가'), stock('나'), stock('다', { spac: true }), stock('라'), stock('마', { lockPartial: true })], lock);
 assert.deepEqual(l.map(x => x.name), ['가', '나', '마'], '스팩과 덜 찬 해제는 뺀다');
 for (const x of l) { near(x.pre, -10); near(x.post, 20); near(x.pos, 100); }
+assert.deepEqual(l[0].won, [2000, 1800, 2160]); assert.equal(l[0].fit, null); assert.equal(l[0].moved, false);
+assert.deepEqual(l[1].won, [1000, 900, 540], '가격은 그날 실제 가격'); assert.equal(l[1].fit, 500, '공모가도 해제 전날 기준으로'); assert.equal(l[1].moved, true);
 near(l[0].mpre, 5); near(l[0].mpost, (115 / 105 - 1) * 100); near(l[1].mpost, 0);
 assert.equal(l[0].held, 45); assert.equal(l[2].pct, null, '기관 물량만 아는 종목은 물량으로 나누지 않는다');
 assert(S.SPLIT.good.bands[0].has(l[0])); assert(S.SPLIT.pct.bands[1].has(l[0])); assert(!S.SPLIT.pct.bands.some(b => b.has(l[2])));
