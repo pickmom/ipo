@@ -23,20 +23,41 @@ function toast(msg, undo) {
 const tryDo = async (fn, ok, undo) => { try { await fn(); if (ok) toast(ok, undo); return true; } catch (e) { console.error(e); toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return false; } };
 
 /* ---------- 화면 ---------- */
+/* 휴대폰 달력: 칸마다 높이를 글자에 맞추고 위에서부터 빈틈없이 쌓는다. 표의 줄을 함께 쓰면 옆 칸이 높을 때 같이 늘어나기 때문이다. 넓은 화면에서는 원래 줄로 되돌린다. */
+const PHONE = matchMedia('(max-width:600px)');
+function pack() {
+  const wks = [...main.querySelectorAll('.wk')].map(w => ({ w, ev: [...w.querySelectorAll('.ev')] }));
+  if (!wks.length || (!PHONE.matches && !wks[0].w.dataset.rows)) return;
+  for (const { w, ev } of wks) {
+    w.dataset.rows ||= w.style.gridTemplateRows;
+    w.style.gridTemplateRows = PHONE.matches ? '28px minmax(52px,auto) 8px' : w.dataset.rows;
+    for (const e of ev) { e.dataset.row ||= e.style.gridRowStart; e.style.gridRow = PHONE.matches ? 2 : e.dataset.row; e.style.marginTop = ''; }
+  }
+  if (!PHONE.matches) return;
+  for (const x of wks) x.h = x.ev.map(e => e.offsetHeight);
+  for (const { ev, h } of wks) {
+    const top = [0, 0, 0, 0, 0];
+    ev.map((e, i) => ({ e, h: h[i], row: +e.dataset.row, c: parseInt(e.style.gridColumnStart) - 1, n: parseInt(e.style.gridColumnEnd.replace('span', '')) || 1 })).sort((a, b) => a.row - b.row || a.c - b.c).forEach(({ e, h, c, n }) => {
+      const y = Math.max(...top.slice(c, c + n)); e.style.marginTop = y + 'px'; top.fill(y + h + 2, c, c + n);
+    });
+  }
+}
+addEventListener('resize', pack); document.fonts?.ready.then(pack);
 function render() {
   const v = view();
   document.querySelectorAll('nav a').forEach(a => a.hash === '#' + (v === 'news' ? 'home' : v) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   const f = document.activeElement, id = main.contains(f) && f.id, pos = id && f.selectionStart;
   main.innerHTML = { home, calendar, plan, ledger, stats, qna: () => Qna.view(), guide: () => Guide.view(location.hash.slice(1)), news: () => News.view() }[v]();
+  pack();
   $('#demo').hidden = !S.demo || v === 'plan' || v === 'qna' || v === 'guide' || v === 'news';
   if (id) { const e = document.getElementById(id); e?.focus(); if (pos != null && e?.setSelectionRange && e.type !== 'date') try { e.setSelectionRange(pos, pos); } catch {} }
 }
 const evText = e => {
   const s = e.s, b = !s.spac && L.brokers(s).join('/'); let t = KIND[e.kind] + esc(s.name) + (b ? `<span class="bk">(${esc(b)})</span>` : '');
   if (e.kind === 'sell') t += ` ${won(e.qty)}주`;
-  if (e.nth > 1) t += ` ${e.nth}일차`;
+  if (e.nth > 1) t += ` <span class="evn">${e.nth}일차</span>`;
   if (e.kind === 'lock') return KIND.lock + esc(s.name) + ` ${esc(e.after)}`;
-  if (e.kind === 'off') t += ' *철회*';
+  if (e.kind === 'off') t += ' <span class="evn">*철회*</span>';
   if (e.kind === 'list' && s.price) t += ` <span class="${L.priceClass(s)}">${won(s.price)}</span>`;
   return t;
 };
@@ -100,7 +121,7 @@ function calendar() {
     return `<div class="wk" style="grid-template-rows:28px repeat(${rows},minmax(var(--row),auto)) 12px">` +
       w.days.map((d, c) => `<div class="cell" style="grid-column:${c + 1}"></div>` + (d ? `<${S.editor ? 'button data-a="day" data-v="' + d + '"' : 'span'} class="day${isHol(d) ? ' hol' : ''}${d === now ? ' now' : ''}" style="grid-column:${c + 1}" ${S.editor ? `aria-label="${+d.slice(5, 7)}월 ${+d.slice(8)}일 메뉴"` : ''}>${d.slice(8)}</${S.editor ? 'button' : 'span'}>` : '')).join('') +
       (spot?.week === i ? `<img class="mark${spot.dated ? ' in' : ''}" src="logo.png" alt="" style="grid-column:${spot.col + 1}/span ${spot.span}">` : '') +
-      w.ev.map(e => `<button class="ev ${e.kind}${e.band ? ' two-r' : ''}" data-a="${e.rec ? 'rec' : 'stock'}" data-v="${esc(e.rec || e.s.id)}" style="grid-column:${e.col + 1}/span ${e.span};grid-row:${e.row + 2}">${evText(e)}</button>` + (e.band ? `<div class="band" style="grid-column:${e.col + 1};grid-row:${e.row + 3}">${won(e.s.low)}-${won(e.s.high)}</div>` : '')).join('') + '</div>';
+      w.ev.map(e => `<button class="ev ${e.kind}" data-a="${e.rec ? 'rec' : 'stock'}" data-v="${esc(e.rec || e.s.id)}" style="grid-column:${e.col + 1}/span ${e.span};grid-row:${e.row + 2}">${evText(e)}</button>` + (e.band ? `<div class="band" style="grid-column:${e.col + 1};grid-row:${e.row + 3}">${won(e.s.low)}-${won(e.s.high)}</div>` : '')).join('') + '</div>';
   }).join('') + '</div></div>';
   const box = sum.brokers.length + sum.spacBrokers.length ? `<div class="box">&lt;증권사&gt;<b>${tally(sum.brokers)}</b>${sum.spacBrokers.length ? `<b>스팩 : ${tally(sum.spacBrokers)}</b>` : ''}</div>` : '';
   /* 이달 목록 */
