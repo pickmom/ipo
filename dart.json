@@ -1,7 +1,159 @@
 {
- "checked": "2026-12-25T21:38+09:00",
+ "checked": "2026-12-25T21:41+09:00",
  "failed": [],
  "stocks": [
+  {
+   "id": "d20260610000622",
+   "name": "인제니아테라퓨틱스",
+   "spac": false,
+   "withdrawn": false,
+   "brokers": "삼성",
+   "subStart": "2026-07-30",
+   "subEnd": "2026-07-31",
+   "refund": "2026-08-04",
+   "listing": "2026-08-18",
+   "low": 12000,
+   "high": 14500,
+   "price": 12000,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000400",
+   "updated": "2026-12-25",
+   "notes": [],
+   "demand": {
+    "count": 307,
+    "prices": [
+     {
+      "k": "over",
+      "n": 10,
+      "pct": 1.67
+     },
+     {
+      "k": "top",
+      "n": 129,
+      "pct": 55.11
+     },
+     {
+      "k": "mid",
+      "n": 0,
+      "pct": 0.0
+     },
+     {
+      "k": "low",
+      "n": 72,
+      "pct": 30.64
+     },
+     {
+      "k": "under",
+      "n": 91,
+      "pct": 10.42
+     },
+     {
+      "k": "none",
+      "n": 5,
+      "pct": 2.16
+     }
+    ],
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 45000,
+      "pct": 0.0238
+     },
+     {
+      "after": "1개월",
+      "qty": 3750000,
+      "pct": 1.9829
+     },
+     {
+      "after": "15일",
+      "qty": 418407,
+      "pct": 0.2212
+     },
+     {
+      "after": "없음",
+      "qty": 184900059,
+      "pct": 97.772
+     }
+    ],
+    "value": 20265,
+    "margins": [
+     {
+      "year": 2023,
+      "pct": -23.3,
+      "est": false
+     },
+     {
+      "year": 2026,
+      "pct": 30.4,
+      "est": true
+     },
+     {
+      "year": 2027,
+      "pct": 42.4,
+      "est": true
+     }
+    ],
+    "peers": [
+     "유한양행",
+     "한미약품",
+     "종근당",
+     "HK이노엔"
+    ],
+    "special": "기술성장기업",
+    "putback": false,
+    "asOf": "2026-07-28",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000400"
+   },
+   "check": {
+    "rate": 50.4,
+    "lockPct": 2.23,
+    "floatPct": null,
+    "floatQty": null,
+    "asOf": "2026-07-28",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000400"
+   },
+   "result": {
+    "alloc": [
+     {
+      "who": "기관",
+      "qty": 3705496,
+      "pct": 74.11
+     },
+     {
+      "who": "일반",
+      "qty": 1250000,
+      "pct": 25.0
+     },
+     {
+      "who": "인수회사",
+      "qty": 44504,
+      "pct": 0.89
+     }
+    ],
+    "rate": 3.09,
+    "count": 20448,
+    "equalAvg": 19.34,
+    "locks": [
+     {
+      "after": "3개월",
+      "qty": 45000,
+      "pct": 1.21
+     },
+     {
+      "after": "1개월",
+      "qty": 72358,
+      "pct": 1.95
+     },
+     {
+      "after": "없음",
+      "qty": 3588138,
+      "pct": 96.83
+     }
+    ],
+    "asOf": "2026-08-04",
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260804000371"
+   },
+   "seen": "9-20260804000371"
+  },
   {
    "id": "d20260624000454",
    "name": "딜리셔스",
