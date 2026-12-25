@@ -32,6 +32,12 @@ assert.deepEqual(S.sum(five([-1, 1, 3, 4, 5])), { n: 5, pre: 1, post: 3, up: 80 
 assert.deepEqual(S.sum(five([-1, 1, 3, 4, 5]), true), { n: 5, pre: 1, post: 1, up: 60 });
 assert.equal(S.flow(l).length, 16); near(S.flow(l)[5].r, -10);
 
+const dd = S.daily([l[0]]), dn = S.daily([l[0]], true);
+assert.deepEqual(dd.map(d => d.n).slice(0, 7), [-5, -4, -3, -2, -1, 0, 1]);
+near(dd[5].day, -10); near(dd[5].cum, -10); near(dd[15].day, 20); assert.equal(dd[5].down, 100); assert.equal(dd[4].down, 0); near(dd[5].m, 5);
+near(dn[5].cum, -15); near(dn[5].day, -10 - (105 / 104 - 1) * 100); assert.equal(dn[4].down, 100, '제자리여도 지수가 올랐으면 지수보다 내린 것');
+near(l[1].day[6], 0, '나뉜 날은 내린 것이 아니다'); assert.equal(l[1].close[6], 450);
+
 const done = Array.from({ length: 12 }, (_, i) => ({ after: '1개월', pct: i < 10 ? 3 : 20 }));
 const soon = (pct, date = '2026-04-10', more) => S.upcoming([stock('바', { lockups: [{ after: '1개월', date, pct }], ...more })], done, '2026-04-01');
 assert.deepEqual([soon(3)[0].like.length, soon(3)[0].band], [10, '1~5%']);
