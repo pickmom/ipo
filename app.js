@@ -689,6 +689,7 @@ if (Store.local) {
 
 const typing = () => /^(r-tax|r-fee|cash-\d+)$/.test(document.activeElement?.id || '');
 globalThis.Qna?.onDraw(render); globalThis.News?.onDraw(render); globalThis.Posts?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); }, show: showStock });
+globalThis.LockStats?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); } });
 globalThis.Sectors?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); }, show: showStock });
 globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
 const upd = o => { Object.assign(S, o); if (!typing()) render(); };

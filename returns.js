@@ -79,7 +79,7 @@ const Returns = (() => {
     </ul><p>출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.</p></section></section>`;
   }
   /* 공모주 통계의 주제 목록. 통계를 더하려면 여기에 한 줄을 넣는다. id는 바로 가는 주소(#id)가 되므로 다른 탭 이름과 겹치지 않게 짓는다. */
-  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : [])];
+  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : []), ...(globalThis.LockStats ? [{ id: 'lockup', name: '보호예수', view: stocks => LockStats.view(stocks) }] : [])];
   /* 주소는 #id 또는 #id/나머지. 나머지는 그 주제가 알아서 읽는다. */
   const has = id => TOPICS.some(t => t.id === id.split('/')[0]);
   function view(id, stocks, set) {

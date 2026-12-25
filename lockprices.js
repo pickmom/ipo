@@ -21,11 +21,11 @@ const LockPrices = (() => {
   }
   const find = s => { const p = data?.stocks?.find(p => p.listing === s.listing && key(p) === key(s)); return p ? { ...p, releases: (p.releases || []).filter(r => ok(r) && s.lockups.some(u => u.after === r.after && u.date === r.release)) } : null; };
 
-  function chart(l, at, name) {
+  function chart(l, at, name, me = '이 종목') {
     const vals = l.flatMap(d => [d.r, d.m ?? 0]), hi = Math.max(...vals, 0), lo = Math.min(...vals, 0), H = 170, P = 14, W = 500, n = at + AFTER;
     const x = i => 8 + i / n * (W - 16), y = v => P + (hi === lo ? .5 : (hi - v) / (hi - lo)) * (H - P * 2), path = k => l.map((d, i) => d[k] == null ? '' : `L${x(i).toFixed(1)} ${y(d[k]).toFixed(1)}`).join('').replace('L', 'M');
     const at100 = i => `${(x(i) / W * 100).toFixed(2)}%`, has = l.some(d => d.m != null);
-    return `<div class="lk-g"><b class="k1">이 종목</b>${has ? `<b class="k2">${name}</b>` : ''}</div>
+    return `<div class="lk-g"><b class="k1">${me}</b>${has ? `<b class="k2">${name}</b>` : ''}</div>
     <div class="lk-c" data-n="${n}" tabindex="0" role="img" aria-label="해제 5거래일 전 종가를 0%로 둔 등락률 선 그래프. 숫자는 아래 표에 있어요."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="z" d="M0 ${y(0)}H${W}"/><path class="rel" d="M${x(at)} 0V${H}"/>${has ? `<path class="mk" d="${path('m')}"/>` : ''}<path class="me" d="${path('r')}"/><path class="cur" d="" hidden/></svg><span style="left:${at100(at)}">해제일</span></div>
     <p class="lk-r" aria-live="polite">그래프를 누르면 그날 숫자가 나와요.</p>`;
   }
@@ -52,6 +52,14 @@ const LockPrices = (() => {
     if (p?.releases.length) return panel(p);
     return `<p class="soft">${s.lockups.some(u => within(u) && u.date && u.date < L.add(L.today(), -4)) ? '이 종목의 해제 전후 주가는 자료에서 찾지 못했어요.' : '첫 해제일이 지나면 다음 영업일 오후부터 나와요.'}</p>`;
   }
+  /* 그래프에서 고른 날을 세로선으로 표시하고, 마우스·손가락·화살표 키로 고른 순번을 show에 넘긴다. 보호예수 통계(lockstats.js)도 함께 쓴다. */
+  const cursor = (c, k) => { const cur = c.querySelector('.cur'); c.dataset.i = k; cur.removeAttribute('hidden'); cur.setAttribute('d', `M${8 + k / +c.dataset.n * 484} 0V170`); };
+  function point(inside, show) {
+    const chartOf = e => { const c = e.target.closest?.('.lk-c'); return c?.closest(inside) ? c : null; };
+    const move = e => { const c = chartOf(e); if (!c) return; const b = c.getBoundingClientRect(); show(c, Math.round(((e.clientX - b.left) / b.width * 500 - 8) / 484 * +c.dataset.n)); };
+    document.addEventListener('pointermove', move); document.addEventListener('pointerdown', move);
+    document.addEventListener('keydown', e => { const c = chartOf(e), s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (c && s) { e.preventDefault(); show(c, c.dataset.i == null ? 0 : +c.dataset.i + s); } });
+  }
   const el = () => document.querySelector('.lkp > div'), draw = () => { const e = el(); if (e && stock) e.innerHTML = body(stock); };
   const load = () => job ??= fetch('lock-prices.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(j => { data = j; failed = false; }, e => { console.error(e); failed = true; job = null; });
   const html = s => {
@@ -63,17 +71,14 @@ const LockPrices = (() => {
   if (typeof document !== 'undefined') {
     document.addEventListener('toggle', e => { if (e.target.open && e.target.matches?.('details.rs') && e.target.querySelector('.lkp')) { failed = false; draw(); load().then(draw); } }, true);
     document.addEventListener('click', e => { const b = e.target.closest?.('[data-lk]'); if (!b) return; picked = b.dataset.lk; draw(); document.querySelector('.lkp [aria-pressed=true]')?.focus(); });
-    const show = (c, i) => {
+    point('.lkp', (c, i) => {
       const p = find(stock), r = p?.releases.find(r => r.after === picked); if (!r) return;
-      const l = days(r, data.index?.[p.market === 'KOSPI' ? 'KOSPI' : 'KOSDAQ']), n = +c.dataset.n, k = Math.max(0, Math.min(l.length - 1, i)), d = l[k], cur = c.querySelector('.cur'), gap = k - r.at;
-      c.dataset.i = k; cur.removeAttribute('hidden'); cur.setAttribute('d', `M${8 + k / n * 484} 0V170`);
+      const l = days(r, data.index?.[p.market === 'KOSPI' ? 'KOSPI' : 'KOSDAQ']), k = Math.max(0, Math.min(l.length - 1, i)), d = l[k], gap = k - r.at;
+      cursor(c, k);
       c.nextElementSibling.innerHTML = `<b>${md(d.date)} ${gap ? `(${Math.abs(gap)}일 ${gap < 0 ? '전' : '후'})` : '(해제일)'}</b> ${won(d.close)}원 ${k ? pct(d.r) : ''}${k && d.m != null ? ` · ${p.market === 'KOSPI' ? '코스피' : '코스닥'} ${pct(d.m)}` : ''}`;
-    };
-    const point = e => { const c = e.target.closest?.('.lk-c'); if (!c) return; const b = c.getBoundingClientRect(); show(c, Math.round(((e.clientX - b.left) / b.width * 500 - 8) / 484 * +c.dataset.n)); };
-    document.addEventListener('pointermove', point); document.addEventListener('pointerdown', point);
-    document.addEventListener('keydown', e => { const c = e.target.closest?.('.lk-c'), s = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (c && s) { e.preventDefault(); show(c, c.dataset.i == null ? 0 : +c.dataset.i + s); } });
+    });
   }
-  return { html, days };
+  return { html, days, chart, cursor, point, load, data: () => data, state: () => data ? 'ok' : failed ? 'fail' : 'wait' };
 })();
 globalThis.LockPrices = LockPrices;
 if (typeof module !== 'undefined') module.exports = LockPrices;
