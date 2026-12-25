@@ -66,7 +66,8 @@ def main():
         print(f'전체 {len(y)}종목 중 {sum(g == t for (g, _), t in zip(got, y))}개 맞음, 뚜렷한 {len(sure)}종목 중 {sum(sure)}개 맞음')
         return
 
-    todo = fresh(load(os.path.join(HERE, '..', 'dart.json'))['stocks'], stocks)
+    # 뒤늦게 찾아 넣은 지난 종목도 초안을 받도록 두 파일을 함께 본다
+    todo = fresh([s for f in ('dart.json', 'dart-past.json') for s in load(os.path.join(HERE, '..', f))['stocks']], stocks)
     print('새 종목:', [s['name'] for s in todo])
     if not todo:
         return
