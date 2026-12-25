@@ -25,6 +25,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'dart.json')
 PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들고 dart.json과 따로 둔다.
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
+SHARES = r'증권신고서\((?:지분증권|증권예탁증권)\)'  # 외국 회사는 주식 대신 증권예탁증권(DR)을 상장한다
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
 RULES = 9  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -722,7 +723,7 @@ def offerings(fs):
     out = []
     for f in sorted(fs, key=lambda x: x['rcept_no']):
         nm = f['report_nm'].replace(' ', '')
-        kind = 'reg' if '증권신고서(지분증권)' in nm else 'off' if '철회신고서' in nm else 'res' if '증권발행실적보고서' in nm else ''
+        kind = 'reg' if re.search(SHARES, nm) else 'off' if '철회신고서' in nm else 'res' if '증권발행실적보고서' in nm else ''
         if not kind:
             continue
         if kind == 'reg' and (not out or not nm.startswith('[') or out[-1]['off'] or out[-1]['res']):
@@ -761,12 +762,13 @@ def build(o, corp, old, doc=document, api=call):
 
     if not text:
         raise DartError('신고서 원문이 아직 없어요')
-    if not spac and not is_ipo(text):
+    # 발행조건확정 신고서는 바뀐 부분만 실어 상장 이야기가 없을 수 있으므로 첫 신고서도 본다
+    if not spac and not is_ipo(text) and not is_ipo(doc(first['rcept_no']) or ''):
         return None
     if used is not last:
         notes.append('가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요')
     d0 = dt.date.fromisoformat(dates(f"{first['rcept_dt'][:4]}.{first['rcept_dt'][4:6]}.{first['rcept_dt'][6:]}")[0])
-    gs = groups(api('estkRs.json', corp_code=corp, bgn_de=(d0 - dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d'), end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
+    gs = groups(api('stkdpRs.json' if '예탁증권' in first['nm'] else 'estkRs.json', corp_code=corp, bgn_de=(d0 - dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d'), end_de=(d0 + dt.timedelta(days=LOOKBACK)).strftime('%Y%m%d')))
     ids = {f['rcept_no'] for f in o['reg']}
     gen, sec, und = (pick(gs, t, ids) for t in ('일반사항', '증권의종류', '인수인정보'))
 
@@ -913,7 +915,7 @@ def main(past=False):
     while end > begin:  # 회사 지정 없이는 석 달까지만 조회된다
         start = max(end - dt.timedelta(days=80), begin)
         for f in filings(pblntf_detail_ty='C001', bgn_de=start.strftime('%Y%m%d'), end_de=end.strftime('%Y%m%d')):
-            if '증권신고서(지분증권)' in f['report_nm'].replace(' ', ''):
+            if re.search(SHARES, f['report_nm'].replace(' ', '')):
                 corps[f['corp_code']] = f['corp_name']
         end = start - dt.timedelta(days=1)
     if not corps:
