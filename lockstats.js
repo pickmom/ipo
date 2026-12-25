@@ -61,16 +61,16 @@ const LockStats = (() => {
   }
   /* 앞으로 풀릴 종목. 시점과 물량 구간이 같은 과거 사례를 붙이고, 그 사례가 LIKE건보다 적거나 물량을 모르면 시점만 같은 사례를 쓴다. */
   function upcoming(stocks, done, today, { days = SOON, lock, base = () => null } = {}) {
-    const end = Logic.add(today, days), by = new Map((lock?.stocks || []).map(p => [key(p) + p.listing, p])), out = [];
-    /* 지난 해제 때까지 모은 시세에서 무상증자 등으로 바뀐 비율. 공모가의 조정 값에 쓴다. */
+    const end = Logic.add(today, days), by = new Map((lock?.stocks || []).map(p => [key(p) + p.listing, p])), last = new Map((lock?.last || []).map(p => [key(p) + p.listing, p])), out = [];
+    /* 최근 주가가 있으면 그날까지, 없으면 지난 해제 때까지 모은 시세에서 무상증자 등으로 바뀐 비율. 공모가의 조정 값에 쓴다. */
     const scale = s => { const r = by.get(key(s) + s.listing)?.releases.at(-1); return r ? Object.values(r.factor || {}).reduce((t, f) => t * f, r.since || 1) : 1; };
     for (const s of stocks) {
       if (s.withdrawn || s.spac || !s.listing) continue;
-      const offer = s.price || base(s), k = scale(s);
+      const offer = s.price || base(s), now = last.get(key(s) + s.listing), k = now ? now.factor || 1 : scale(s);
       for (const u of s.lockups || []) {
         if (!u.date || u.date < today || u.date > end) continue;
         const same = done.filter(x => x.after === u.after), b = isN(u.pct) && !s.lockPartial ? SPLIT.pct.bands.find(b => b.has(u)) : null, near = b ? same.filter(b.has) : [], use = near.length >= LIKE;
-        out.push({ id: s.id, name: s.name, offer: offer || null, fit: offer && Math.abs(k - 1) > .005 ? offer * k : null, date: u.date, after: u.after, pct: isN(u.pct) ? u.pct : null, part: !!s.lockPartial, band: use ? b.name : '', like: use ? near : same });
+        out.push({ id: s.id, name: s.name, offer: offer || null, fit: offer && Math.abs(k - 1) > .005 ? offer * k : null, now: now ? { date: now.date, close: now.close, halt: !!now.halt, pos: offer ? (now.close / (offer * k) - 1) * 100 : null } : null, date: u.date, after: u.after, pct: isN(u.pct) ? u.pct : null, part: !!s.lockPartial, band: use ? b.name : '', like: use ? near : same });
       }
     }
     return out.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name, 'ko'));
@@ -97,9 +97,10 @@ const LockStats = (() => {
 
   function soon(l) {
     if (!l.length) return '';
-    const show = X.more ? l : l.slice(0, 10);
-    return `<section class="lks"><h3>앞으로 ${SOON}일 안에 풀리는 종목 <span>${l.length}건</span></h3><p>공모가는 그 종목의 값이고, 등락률은 그 종목의 전망이 아니라 해제 시점과 풀리는 물량이 비슷했던 <b>다른 종목들의 지난 기록</b>이에요. <b>건수를 누르면</b> 그 사례의 종목과 주가가 나와요.</p><p class="unit">%, ${X.net ? '지수를 뺀 값' : '주가 그대로'}</p>
-    <table class="sct lks-p lks-u"><thead><tr><td></td><th colspan="3" scope="colgroup">비슷한 지난 사례의 중앙값</th></tr><tr><th scope="col">종목</th><th scope="col">사례</th><th scope="col">5일 전<br>→ 해제일</th><th scope="col">해제일<br>→ 10일 후</th></tr></thead><tbody>${show.map(x => { const t = sum(x.like, X.net); return `<tr><th scope="row"><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>${offer(x)}<small>${md(x.date)} · 상장 ${esc(x.after)}${x.pct == null ? '' : ` · ${share(x.pct)}${x.part ? ' (기관만)' : ''}`}</small></th><td class="n">${count(`u-${x.id}-${x.after}`, x.like, `${x.name}과 비슷한 지난 사례`.replace(/(.)과 /, (_, c) => c + ((c.charCodeAt(0) - 44032) % 28 ? '과 ' : '와 ')), x.band ? `상장 ${x.after} 뒤에 전체 주식의 ${x.band}가 풀린 종목이에요.` : `상장 ${x.after} 뒤에 풀린 종목 전체예요. 물량은 서로 달라요.`, '', x.band ? '건' : '건*')}</td>${td(t.pre)}${td(t.post)}</tr>`; }).join('')}</tbody></table>
+    const show = X.more ? l : l.slice(0, 10), asOf = l.reduce((d, x) => x.now && x.now.date > d ? x.now.date : d, '');
+    const recent = x => x.now ? `<span class="nw">최근 ${won(x.now.close)}원${isN(x.now.pos) ? ` <em class="${+x.now.pos.toFixed(1) > 0 ? 'up' : +x.now.pos.toFixed(1) < 0 ? 'down' : ''}">${text(x.now.pos)}%</em>` : ''}${x.now.halt ? ' (거래정지)' : x.now.date < asOf ? ` (${md(x.now.date)})` : ''}</span>` : '';
+    return `<section class="lks"><h3>앞으로 ${SOON}일 안에 풀리는 종목 <span>${l.length}건</span></h3>${asOf ? `<p><b>최근</b>은 ${md(asOf)} 장마감 주가이고, 옆의 %는 공모가와 견준 값이에요.</p>` : ''}<p>오른쪽 등락률은 그 종목의 전망이 아니라 해제 시점과 풀리는 물량이 비슷했던 <b>다른 종목들의 지난 기록</b>이에요. <b>건수를 누르면</b> 그 사례의 종목과 주가가 나와요.</p><p class="unit">%, ${X.net ? '지수를 뺀 값' : '주가 그대로'}</p>
+    <table class="sct lks-p lks-u"><thead><tr><td></td><th colspan="3" scope="colgroup">비슷한 지난 사례의 중앙값</th></tr><tr><th scope="col">종목</th><th scope="col">사례</th><th scope="col">5일 전<br>→ 해제일</th><th scope="col">해제일<br>→ 10일 후</th></tr></thead><tbody>${show.map(x => { const t = sum(x.like, X.net); return `<tr><th scope="row"><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>${offer(x)}${recent(x)}<small>${md(x.date)} · 상장 ${esc(x.after)}${x.pct == null ? '' : ` · ${share(x.pct)}${x.part ? ' (기관만)' : ''}`}</small></th><td class="n">${count(`u-${x.id}-${x.after}`, x.like, `${x.name}과 비슷한 지난 사례`.replace(/(.)과 /, (_, c) => c + ((c.charCodeAt(0) - 44032) % 28 ? '과 ' : '와 ')), x.band ? `상장 ${x.after} 뒤에 전체 주식의 ${x.band}가 풀린 종목이에요.` : `상장 ${x.after} 뒤에 풀린 종목 전체예요. 물량은 서로 달라요.`, '', x.band ? '건' : '건*')}</td>${td(t.pre)}${td(t.post)}</tr>`; }).join('')}</tbody></table>
     ${l.length > show.length ? `<div class="bar"><button class="btn go" id="lks-more" data-ls="more" data-v="1">나머지 ${l.length - show.length}건 더 보기</button></div>` : ''}
     <p class="more2">종목 이름 아래는 해제일, 해제 시점, 전체 주식 중 풀리는 비율이에요.${show.some(x => x.fit) ? ' 공모가 옆의 조정은 상장 뒤 무상증자나 액면분할이 있어, 공모가를 지금 주식 수에 맞춰 바꾼 값이에요.' : ''}${show.some(x => x.like.length && !x.band) ? ` *는 물량까지 비슷한 사례가 ${LIKE}건보다 적거나 물량을 몰라서, 해제 시점만 같은 사례를 모두 모은 거예요.` : ''}${show.some(x => !x.like.length) ? ' -는 견줄 지난 사례가 없는 해제예요. 상장 6개월 뒤까지만 모으고 있어요.' : ''}</p></section>`;
   }

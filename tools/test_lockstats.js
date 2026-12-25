@@ -47,4 +47,7 @@ assert.equal(soon(3, '2026-06-01').length + soon(3, '2026-03-31').length, 0);
 const next = [stock('나', { lockups: [{ after: '3개월', date: '2026-05-05', pct: 3 }] })];
 assert.deepEqual([S.upcoming(next, [], '2026-04-10', { lock })[0].offer, S.upcoming(next, [], '2026-04-10', { lock })[0].fit], [1000, 250], '공모가는 사례가 없어도 나오고, 그동안의 분할을 맞춘다');
 assert.equal(S.upcoming([stock('나', { price: null, lockups: next[0].lockups })], [], '2026-04-10', { base: () => 700 })[0].offer, 700);
+const now = more => S.upcoming(next, [], '2026-04-10', { lock: { ...lock, last: [{ name: '나', listing: '2026-02-05', date: '2026-04-09', close: 300, ...more }] } })[0];
+assert.equal(S.upcoming(next, [], '2026-04-10', { lock })[0].now, null, '최근 주가가 없으면 비운다');
+near(now({ factor: .25 }).now.pos, 20); assert.equal(now({ factor: .25 }).fit, 250); near(now().now.pos, -70);
 console.log('보호예수 통계 시험 통과');
