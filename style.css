@@ -171,3 +171,5 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 @media(max-width:600px){.ret .sct .lk{font-size:16px}.ret .sct small{font-size:14px}}
 /* 휴대폰 달력: 증권사는 자리가 있으면 종목명 옆에, 없으면 다음 줄에. 칸 높이는 app.js의 pack()이 글자에 맞춘다. */
 @media(max-width:600px){.bk{display:inline-block;max-width:100%;font-size:12px;letter-spacing:-.03em;word-break:keep-all}.evn{white-space:nowrap}.wk .ev{align-self:start;min-height:26px}}
+.lks{margin-top:34px}.lks-net{margin-top:16px}.lks h4{margin:22px 0 10px;font-size:18px}.lks .bar{margin-top:14px}.lks-c{border:0;margin:0;padding:0;max-width:760px}.ret .lks-c .lk-r{font-size:17px}.lks .lk-all{max-width:760px}.lks .lk-all table{table-layout:auto}
+.ret .sct thead th{white-space:nowrap}.lks>h3+.seg{margin-top:12px}@media(max-width:600px){.lks .seg{margin-bottom:10px}}
