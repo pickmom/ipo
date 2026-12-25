@@ -202,6 +202,8 @@ def final_price(text):
     if not found:  # 표 모양이 다르면 '1주당 확정공모가액을 8,000원으로 결정' 문장을 본다
         for m in re.finditer(r'확정\s*공모\s*가(?:액|격)?(?:을|를|은|는)?\s*([\d,]+)\s*원으로\s*(?:최종\s*)?(?:결정|확정)', text):
             found.add(num(m[1]))
+    if len(found) > 1:  # 고치기 전 값도 섞였으면 '결정한 확정공모가액 10,000원'이라고 못 박은 값만 남긴다
+        found = {p for p in found if re.search(rf'결정(?:한|된)\s*확정\s*공모\s*가액(?:인)?\s*{p:,}\s*원', text)}
     if len(found) != 1:
         return None
     p = found.pop()
@@ -381,7 +383,7 @@ def demand_of(text):
         if len(v) >= 5 and v[-1] > 0 and abs(sum(v[:-1]) - v[-1]) <= max(0.1, v[-1] * 0.002):
             rates.add(v[-1])
     p = pledges_of(text)
-    return (rates.pop() if len(rates) == 1 else None), digits((1 - p[2][-1][1] / p[1]) * 100) if p else None
+    return (rates.pop() if len(rates) == 1 else None), digits((1 - dict(p[2]).get('없음', 0) / p[1]) * 100) if p else None
 
 
 def price_zone(label, low, high):
