@@ -689,6 +689,8 @@ def floats(res, planned, s):
     total, free = (s.get('demand') or {}).get('listed'), (s.get('check') or {}).get('floatQty')
     if not total or not free or not planned or 'locks' not in res:
         return {}
+    if planned < free == sum(a['qty'] for a in res['alloc']):  # 우리사주까지 더한 공모 물량을 그대로 적은 값이면 기존 주주 몫을 가를 수 없다
+        return {}
     hold = free - planned
     qty = hold + sum(a['qty'] for a in res['alloc'] if a['who'] != '우리사주') - sum(a['qty'] for a in res['locks'] if a['after'] != '없음')
     if hold < 0 or not 0 < qty <= total:
