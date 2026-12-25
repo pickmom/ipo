@@ -17,3 +17,5 @@
 - `returns.js`: 통계 탭의 공모주 통계(균등 배정 수익률). `prices.json`과 발행실적의 1인 평균 균등 배정 수량으로 브라우저에서 계산한다. 시험은 `node tools/test_returns.js`. 바로 가는 주소는 `#returns`.
 - `news.js`: 소식 게시판(`#news`)과 첫 화면의 소식 한 줄. 글은 Q&A와 같은 Supabase에 있고 운영자만 쓸 수 있다. 저장소 설정은 `tools/news.sql`, 시험은 `node tools/test_news.js`.
 - `posts.js`: 종목 창의 블로그 글 링크(기업분석, 수요예측, 발행실적)와 목록의 📝 표시. 글 번호는 Q&A와 같은 Supabase에 있고 운영자만 연결할 수 있다. 저장소 설정은 `tools/posts.sql`, 시험은 `node tools/test_posts.js`.
+- `sectors.js`, `sectors.json`: 통계 탭의 섹터별 통계(`#sectors`)와 종목 창의 섹터·테마. `sectors.json`은 초안이고, 운영자가 사이트에서 고친 값은 Q&A와 같은 Supabase에 있으며 늘 초안보다 먼저다. 저장소 설정은 `tools/sectors.sql`, 시험은 `node tools/test_sectors.js`.
+- `tools/sector_draft.py`: 새 공모주에 섹터 초안을 붙인다. `.github/workflows/sector-draft.yml`이 DART 일정 확인 뒤마다 돌린다. 이미 있는 종목은 바꾸지 않는다. 배우는 글은 `tools/sector_train.json`, 정확도는 `python3 tools/sector_draft.py --check`로 잰다.

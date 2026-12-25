@@ -79,11 +79,12 @@ const Returns = (() => {
     </ul><p>출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.</p></section></section>`;
   }
   /* 공모주 통계의 주제 목록. 통계를 더하려면 여기에 한 줄을 넣는다. id는 바로 가는 주소(#id)가 되므로 다른 탭 이름과 겹치지 않게 짓는다. */
-  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }];
-  const has = id => TOPICS.some(t => t.id === id);
+  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : [])];
+  /* 주소는 #id 또는 #id/나머지. 나머지는 그 주제가 알아서 읽는다. */
+  const has = id => TOPICS.some(t => t.id === id.split('/')[0]);
   function view(id, stocks, set) {
-    const now = TOPICS.find(t => t.id === id) || TOPICS[0];
-    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p><div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set)}`;
+    const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0];
+    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p><div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
   }
   return { calc, list, view, has };
 })();
