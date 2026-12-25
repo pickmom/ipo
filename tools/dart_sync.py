@@ -823,7 +823,9 @@ def build(o, corp, old, doc=document, api=call):
     fixed = [f for f in o['reg'] if '발행조건확정' in f['nm']]
     link = lambda f: {'asOf': '-'.join((f['rcept_dt'][:4], f['rcept_dt'][4:6], f['rcept_dt'][6:])), 'url': 'https://dart.fss.or.kr/dsaf001/main.do?rcpNo=' + f['rcept_no']}
     if fixed and not s['withdrawn']:
-        final = doc(fixed[-1]['rcept_no'])
+        # 확정 뒤에 다른 곳만 고친 신고서가 또 나오기도 하므로, 확정 공모가가 적힌 가장 최근 것을 쓴다
+        settled = next((f for f in reversed(fixed) if final_price(doc(f['rcept_no']) or '')), fixed[-1])
+        final = doc(settled['rcept_no'])
         if not spac:
             s['price'] = final_price(final)
             if not s['price']:
@@ -842,7 +844,7 @@ def build(o, corp, old, doc=document, api=call):
             got['locks'] = [{'after': a, 'qty': q, 'pct': round(q / pledges[1] * 100, 4)} for a, q in pledges[2] if q]
         got.update(facts_of(final, main_texts, s, listed))
         if got:
-            s['demand'] = {**got, **link(fixed[-1])}
+            s['demand'] = {**got, **link(settled)}
     elif not spac and not s['withdrawn']:  # 수요예측 전에는 신고서에 있는 값만 보여 준다
         (table, listed, free), rate, held = holders(), None, None
         got = facts_of(text, main_texts, s, listed)
@@ -852,7 +854,7 @@ def build(o, corp, old, doc=document, api=call):
         if table:
             s['lock'] = lockups(table)
         if free or rate or held is not None:
-            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else round(free / listed * 100, 2) if free else None, 'floatQty': free, **link(fixed[-1] if fixed else last)}
+            s['check'] = {'rate': rate, 'lockPct': held, 'floatPct': table[0][2] if table else round(free / listed * 100, 2) if free else None, 'floatQty': free, **link(settled if fixed else last)}
     if o['res'] and not s['withdrawn']:
         res = result_of(doc(o['res'][-1]['rcept_no']))
         planned = res.pop('planned', None)
@@ -914,9 +916,10 @@ def main(past=False):
     upto = end.strftime('%Y%m%d')
     while end > begin:  # 회사 지정 없이는 석 달까지만 조회된다
         start = max(end - dt.timedelta(days=80), begin)
-        for f in filings(pblntf_detail_ty='C001', bgn_de=start.strftime('%Y%m%d'), end_de=end.strftime('%Y%m%d')):
-            if re.search(SHARES, f['report_nm'].replace(' ', '')):
-                corps[f['corp_code']] = f['corp_name']
+        for kind in ('C001', 'C005'):  # 증권예탁증권 신고서는 C005에 들어 있다
+            for f in filings(pblntf_detail_ty=kind, bgn_de=start.strftime('%Y%m%d'), end_de=end.strftime('%Y%m%d')):
+                if re.search(SHARES, f['report_nm'].replace(' ', '')):
+                    corps[f['corp_code']] = f['corp_name']
         end = start - dt.timedelta(days=1)
     if not corps:
         raise DartError('증권신고서가 한 건도 조회되지 않았어요')
