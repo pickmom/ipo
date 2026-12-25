@@ -25,4 +25,5 @@ jobs:
           PART: ${{ matrix.part }}
           NAMES: ${{ inputs.names }}
           FIND: ${{ inputs.find }}
-        run: set -f; python3 tools/sector_read.py $NAMES
+          FULL: ${{ inputs.find == 'FULL' && '1' || '' }}
+        run: set -f; python3 tools/capital_read.py $NAMES
