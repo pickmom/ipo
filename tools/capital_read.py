@@ -16,7 +16,12 @@ from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from dart_sync import OUT, PAST, DartError, document  # noqa: E402
 
-KEYS = r'행사 ?가(?:격|액)|취득 ?(?:단가|가액|가격)|투자 ?단가|주당 ?(?:발행|취득|전환|인수)|발행 ?단가|전환 ?가(?:격|액)|증자 ?현황|괴리율|액면 ?분할|무상 ?증자'
+KEYS = {  # 이름: (찾을 낱말, 앞으로 몇 자, 뒤로 몇 자, 최대 몇 곳)
+    'issue': (r'주식 ?발행 ?\(감소\) ?일자|발행 ?\(감소\) ?일자|주당 ?발행 ?\(감소\) ?가액', 200, 7000, 2),
+    'option': (r'(?:부여 ?(?:주식)?수(?:량)?|미행사 ?(?:수량|주식)?)[^가-힣]{0,6}(?=.{0,900}행사 ?가(?:격|액))', 500, 4000, 3),
+    'broker': (r'인수인의 ?투자 ?내역', 0, 3500, 1),
+    'trade': (r'(?:구주|주식) ?(?:양수도|양도|매매)[^|.]{0,60}(?:주당|단가|1주)|주당 ?(?:양수도|양도|매매) ?(?:가|단가|금액)', 300, 900, 4),
+}
 
 
 class Late(BaseException):
@@ -27,16 +32,19 @@ def late(*_):
     raise Late('90초 넘게 걸림')
 
 
-def windows(text, before=500, after=1500):
-    out, end = [], -1
-    for m in re.finditer(KEYS, text):
-        a, b = max(0, m.start() - before), m.start() + after
-        if a <= end:
-            out[-1][1] = b
-        else:
-            out.append([a, b])
-        end = b
-    return [[a, text[a:b]] for a, b in out]
+def windows(text):
+    out = {}
+    for name, (find, before, after, most) in KEYS.items():
+        got, end = [], -1
+        for m in re.finditer(find, text):
+            if m.start() < end:
+                continue
+            end = m.start() + after
+            got.append(text[max(0, m.start() - before):end])
+            if len(got) == most:
+                break
+        out[name] = got
+    return out
 
 
 def read(s, again=2):
