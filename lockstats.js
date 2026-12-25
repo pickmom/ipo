@@ -24,6 +24,7 @@ const LockStats = (() => {
         out.push({
           id: s.id, name: s.name, after: r.after, date: r.dates[at], pct: isN(u.pct) && !s.lockPartial ? u.pct : null,
           pre: go(adj, 0, at), post: go(adj, at, at + AFTER), mpre: go(ix, 0, at), mpost: go(ix, at, at + AFTER),
+          dates: r.dates, close: r.close, day: adj.map((_, i) => i ? go(adj, i - 1, i) : null), mday: ix.map((_, i) => i ? go(ix, i - 1, i) : null), from: adj.map((_, i) => go(adj, 0, i)), at,
           path: at === 5 ? adj.map((_, i) => go(adj, 0, i)) : null, mpath: at === 5 ? ix.map((_, i) => go(ix, 0, i)) : null,
           /* 그날 실제로 거래된 가격. 무상증자 등이 있었으면 공모가도 해제 전날 기준으로 맞춘 값(fit)을 함께 둔다. moved는 이 기간 안에 기준가가 바뀐 것. */
           won: [r.close[0], r.close[at], r.close[at + AFTER]], offer: offer || null, fit: offer && Math.abs(cum[at - 1] - 1) > .005 ? offer * cum[at - 1] : null, moved: cum[at + AFTER] !== cum[0],
@@ -50,6 +51,14 @@ const LockStats = (() => {
   };
   /* 날마다의 중앙값. chart에 맞춰 { r, m }으로 낸다. */
   const flow = l => { const p = l.filter(x => x.path); return p.length ? p[0].path.map((_, i) => ({ r: median(p.map(x => x.path[i])), m: median(p.map(x => x.mpath[i])) })) : []; };
+  /* 거래일마다 { n: 해제일에서 떨어진 날수, day: 전날 대비 중앙값, cum: 5일 전 대비 중앙값, down: 전날보다 내린 비율, m: 지수의 5일 전 대비 중앙값 }. net이면 지수를 뺀 값으로 셈한다. */
+  function daily(l, net = false) {
+    const p = l.filter(x => x.path), less = (a, b) => net ? isN(a) && isN(b) ? a - b : null : a;
+    return p.length ? p[0].path.map((_, i) => {
+      const d = i ? p.map(x => less(x.day[i], x.mday[i])).filter(isN) : [];
+      return { n: i - 5, day: median(d), cum: i ? median(p.map(x => less(x.path[i], x.mpath[i]))) : 0, down: d.length ? d.filter(v => v < 0).length / d.length * 100 : null, m: i ? median(p.map(x => x.mpath[i])) : 0 };
+    }) : [];
+  }
   /* 앞으로 풀릴 종목. 시점과 물량 구간이 같은 과거 사례를 붙이고, 그 사례가 LIKE건보다 적거나 물량을 모르면 시점만 같은 사례를 쓴다. */
   function upcoming(stocks, done, today, { days = SOON, lock, base = () => null } = {}) {
     const end = Logic.add(today, days), by = new Map((lock?.stocks || []).map(p => [key(p) + p.listing, p])), out = [];
@@ -99,16 +108,26 @@ const LockStats = (() => {
     if (!X.open) return `<div class="each"><button class="btn go" id="lks-open" data-ls="open" data-v="1">${esc(X.after)} 해제 종목별로 보기 (${l.length}건)</button></div>`;
     return `<section class="lks" id="lks-each"><h3>${esc(X.after)} 해제 종목 <span>${l.length}건</span></h3>${table(l, X.sort, X.all, 'lkssort', 'all', X.by)}<button class="btn" id="lks-shut" data-ls="open" data-v="">종목 목록 접기</button></div></section>`;
   }
+  /* 종목 하나의 날짜별 주가. 펼친 종목은 OPEN에 기억한다. */
+  const OPEN = new Set(), mark = v => isN(v) ? `<div role="cell" class="${+v.toFixed(1) > 0 ? 'up' : +v.toFixed(1) < 0 ? 'down' : ''}">${text(v)}%</div>` : '<div role="cell"></div>';
+  const each16 = x => `<tr class="dy"><td colspan="5"><div role="table" aria-label="${esc(x.name)} 날짜별 주가"><div role="row" class="h"><div role="columnheader">거래일</div><div role="columnheader">장마감</div><div role="columnheader">전날<br>대비</div><div role="columnheader">5일 전<br>대비</div></div>${x.dates.map((d, i) => `<div role="row"${i === x.at ? ' class="on"' : ''}><div role="rowheader">${when(i - x.at)}<small>${+d.slice(5, 7)}/${+d.slice(8)}</small></div><div role="cell"><b>${won(x.close[i])}</b></div>${mark(x.day[i])}${mark(i ? x.from[i] : null)}</div>`).join('')}</div></td></tr>`;
   /* 종목마다 공모가, 세 시점의 주가, 등락률. 맨 끝의 버튼 줄(.bar)은 부르는 쪽에서 닫는다. by로 나눈 값이 기본 줄에 없으면 덧붙인다. */
   function table(l, sort, whole, pick, more, by) {
     const all = [...l].sort((a, b) => ORDER[sort][1](a, b) || a.name.localeCompare(b.name, 'ko')), show = whole ? all : all.slice(0, FIRST);
     const extra = x => [['rate', 'good'].includes(by) && x.rate != null && `경쟁률 ${won(x.rate)}`, ['held', 'good'].includes(by) && x.held != null && `확약 ${+x.held.toFixed(1)}%`].filter(Boolean).map(t => ` · <i>${t}</i>`).join('');
     return `<label class="sort" for="${pick}">순서<select id="${pick}">${Object.entries(ORDER).map(([v, [t]]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     <p>해제일의 등락률은 5일 전과, 10일 후의 등락률은 해제일과 견준 값이에요.</p>
-    <p class="unit">주가는 장마감, 원</p><table class="sct lks-p"><thead><tr><th scope="col">종목</th><th scope="col">5일 전</th><th scope="col">해제일</th><th scope="col">10일 후</th><th scope="col">지수</th></tr></thead><tbody>${show.map(x => `<tr><th scope="row"><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>${offer(x)}<small>${ymd(x.date)} 해제${x.pct == null ? '' : ` · <i>${share(x.pct)} 풀림</i>`}${x.pos == null ? '' : ` · <i>전날 공모가 대비 ${text(x.pos)}%</i>`}${extra(x)}${x.moved ? '<br>이 기간에 무상증자 등이 있어 등락률은 맞춰서 계산했어요.' : ''}</small></th>${at(x.won[0])}${at(x.won[1], x.pre)}${at(x.won[2], x.post)}${at(null, x.mpost)}</tr>`).join('')}</tbody></table>
+    <p class="unit">주가는 장마감, 원</p><table class="sct lks-p"><thead><tr><th scope="col">종목</th><th scope="col">5일 전</th><th scope="col">해제일</th><th scope="col">10일 후</th><th scope="col">지수</th></tr></thead><tbody>${show.map(x => `<tr><th scope="row"><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>${offer(x)}<small>${ymd(x.date)} 해제${x.pct == null ? '' : ` · <i>${share(x.pct)} 풀림</i>`}${x.pos == null ? '' : ` · <i>전날 공모가 대비 ${text(x.pos)}%</i>`}${extra(x)}${x.moved ? '<br>이 기간에 무상증자 등이 있어 등락률은 맞춰서 계산했어요.' : ''}</small><button class="lk ct dyb" id="${pick}-${esc(x.id)}-${esc(x.after)}" data-ls="days" data-v="${esc(x.id)}/${esc(x.after)}" aria-expanded="${OPEN.has(`${x.id}/${x.after}`)}">${OPEN.has(`${x.id}/${x.after}`) ? '날짜별 주가 접기' : '날짜별 주가 보기'}</button></th>${at(x.won[0])}${at(x.won[1], x.pre)}${at(x.won[2], x.post)}${at(null, x.mpost)}</tr>${OPEN.has(`${x.id}/${x.after}`) ? each16(x) : ''}`).join('')}</tbody></table>
     <p class="more2">지수는 해제일부터 10일 후까지의 등락률이에요. 코스피 종목은 코스피, 코스닥 종목은 코스닥이에요.${show.some(x => x.fit) ? ' 공모가 옆의 조정은 상장 뒤 무상증자나 액면분할이 있어, 공모가를 해제 전날 주식 수에 맞춰 바꾼 값이에요.' : ''}</p><div class="bar">${show.length < all.length ? `<button class="btn go" id="lks-${more}" data-ls="${more}" data-v="1">나머지 ${all.length - show.length}건 더 보기</button>` : ''}`;
   }
 
+  const when = n => n ? `${Math.abs(n)}일 ${n < 0 ? '전' : '후'}` : '해제일';
+  function days(l) {
+    const all = daily(l, X.net), show = X.long ? all : all.filter(d => d.n <= 5);
+    return `<p class="unit">%, 중앙값, ${X.net ? '지수를 뺀 값' : '주가 그대로'}</p><table class="sct"><thead><tr><th scope="col">거래일</th><th scope="col">전날<br>대비</th><th scope="col">5일 전<br>대비</th><th scope="col">${X.net ? '지수보다<br>내린 비율' : '전날보다<br>내린 비율'}</th>${X.net ? '' : '<th scope="col">지수<br>(5일 전 대비)</th>'}</tr></thead><tbody>${show.map(d => `<tr${d.n ? '' : ' class="avg"'}><th scope="row">${when(d.n)}</th>${d.n === -5 ? '<td class="n">기준</td><td class="n">0.0</td><td class="n">-</td>' : `${td(d.day)}${td(d.cum)}<td class="n">${d.down == null ? '-' : Math.round(d.down) + '%'}</td>`}${X.net ? '' : d.n === -5 ? '<td class="n">0.0</td>' : td(d.m)}</tr>`).join('')}</tbody></table>
+    <div class="bar"><button class="btn" id="lks-long" data-ls="long" data-v="${X.long ? '' : '1'}">${X.long ? '5일 후까지만 보기' : '10일 후까지 모두 보기'}</button></div>
+    <p class="more2">전날 대비를 모두 더해도 5일 전 대비와 같지 않아요. 날마다 한가운데 있는 종목이 달라서예요.</p>`;
+  }
   const WHAT = { pct: '전체 주식 가운데 그때 풀린 비율로 나눈 종목이에요.', pos: '해제 전날 주가가 공모가보다 얼마나 높거나 낮았는지로 나눈 종목이에요.', rate: '수요예측 때 기관 경쟁률로 나눈 종목이에요.', held: '기관이 배정받은 물량 중 의무보유 확약 비율로 나눈 종목이에요.', good: '기관 경쟁률 1,000 대 1 이상, 확약 40% 이상에 해당하는지로 나눈 종목이에요.' };
   function casebox() {
     const o = LISTS.get(D.id), d = document.querySelector('#dlg'); if (!o) return;
@@ -137,7 +156,7 @@ const LockStats = (() => {
     <p class="more2"><b>건수를 누르면</b> 그 숫자에 들어간 종목의 공모가와 주가가 나와요. 15일은 상장한 지 얼마 안 된 때라, 보호예수와 관계없이 상장 직후 주가가 내려가는 시기와 겹쳐요.</p></section>
     <section class="lks"><h3>시점을 골라 자세히 보기</h3><div class="seg" role="group" aria-label="해제 시점">${main.map(a => press('after', a, a === X.after, a)).join('')}</div>
     <h4>날마다의 흐름${X.net ? ' (주가 그대로)' : ''}</h4><div class="px lks-c">${P.chart(f, 5, '지수', `${X.after} 해제 종목`)}</div>
-    <details class="lk-all"><summary>날짜별 숫자 보기</summary><table class="sct"><thead><tr><th scope="col">거래일</th><th scope="col">종목</th><th scope="col">지수</th></tr></thead><tbody>${f.map((d, i) => `<tr><th scope="row">${i === 5 ? '해제일' : `${Math.abs(i - 5)}일 ${i < 5 ? '전' : '후'}`}</th>${i ? td(d.r) + td(d.m) : '<td class="n">0</td><td class="n">0</td>'}</tr>`).join('')}</tbody></table></details>
+    ${days(now)}
     <h4>조건별로 나눠 보기</h4><div class="seg" role="group" aria-label="나누는 조건">${Object.entries(SPLIT).map(([k, v]) => press('by', k, k === X.by, v.name)).join('')}</div>
     <p class="unit">%, ${X.net ? '지수를 뺀 값' : '주가 그대로'}</p><table class="sct">${heads(cut.head)}<tbody>${line(`${esc(X.after)} 전체`, sum(now, X.net), count('c-all', now, `상장 ${X.after} 해제`, '이 시점에 보호예수가 풀린 종목 전체예요.', X.by), ' class="avg"')}${groups.map(([n, g, on], i) => line(n, g, count(`c-${i}`, on, `상장 ${X.after} 해제 · ${cut.name}: ${n}`, WHAT[X.by], X.by))).join('')}</tbody></table>
     <p class="more2">${X.by === 'good' ? '기관 경쟁률이 1,000 대 1 이상인지, 기관이 배정받은 물량 중 의무보유 확약이 40% 이상인지로 나눴어요. ' : ''}건수가 적은 줄은 한두 종목에 숫자가 크게 달라져요.${groups.some(([, g]) => g.n < FEW) ? ` ${FEW}건보다 적으면 -로 두었어요.` : ''}${left ? ` ${cut.out} 뺀 종목이 ${left}건 있어요.` : ''}</p></section>
@@ -154,6 +173,7 @@ const LockStats = (() => {
   }
 
   const DO = {
+    long: v => { X.long = !!v; },
     net: v => { X.net = !!v; }, after: v => { X.after = v; X.all = false; }, by: v => { X.by = v; }, all: () => { X.all = true; }, more: () => { X.more = true; },
     open: v => { X.open = !!v; X.all = false; }
   };
@@ -171,6 +191,11 @@ const LockStats = (() => {
     }, true);
     document.addEventListener('click', e => {
       const b = e.target.closest('button[data-ls]'), k = b?.dataset.ls; if (!b) return;
+      if (k === 'days') {
+        const v = b.dataset.v, id = b.id, box = b.closest('.lks-d'), y = dlg.scrollTop; OPEN.has(v) ? OPEN.delete(v) : OPEN.add(v);
+        if (box) { casebox(); dlg.scrollTop = y; } else X.draw?.();
+        return document.getElementById(id)?.focus({ preventScroll: true });
+      }
       if (BOX[k]) return BOX[k](b.dataset.v);
       DO[k]?.(b.dataset.v); X.draw?.(); if (k === 'open') document.querySelector(X.open ? '#lks-each' : '#lks-open')?.scrollIntoView({ block: X.open ? 'start' : 'center' });
     });
@@ -184,7 +209,7 @@ const LockStats = (() => {
     };
     LockPrices.point('.lks-c', show);
   }
-  return { on, view, cases, sum, flow, upcoming, median, SPLIT };
+  return { on, view, cases, sum, flow, daily, upcoming, median, SPLIT };
 })();
 globalThis.LockStats = LockStats;
 if (typeof module !== 'undefined') module.exports = LockStats;
