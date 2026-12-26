@@ -27,7 +27,7 @@ PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들�
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 SHARES = r'증권신고서\((?:지분증권|증권예탁증권)\)'  # 외국 회사는 주식 대신 증권예탁증권(DR)을 상장한다
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 10  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 11  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -580,6 +580,40 @@ def special_of(text):
     return None if own or sum(len(re.findall(p, text)) for _, p in SPECIAL) > 3 else ''
 
 
+GRADES = ('AAA', 'AA', 'A', 'BBB', 'BB', 'B')
+GRADE = r'(?<![A-Za-z가-힣0-9\-])["\'“”‘’(]?(AAA|AA|A|BBB|BB|B)["\'“”‘’)]?(?![A-Za-z0-9\-+])'
+GRADE_PAIR = GRADE + r'\s*(?:등급)?(?:\s*(?:,|/|및|와|과|·)\s*(?:각각\s*)?' + GRADE + r'\s*(?:등급)?)?'
+
+
+def grades_of(text):
+    """기술평가 등급. 높은 등급부터 적는다. ['A', 'BBB']는 평가기관 두 곳, ['A']는 한 곳에서만 평가받은 회사(소재·부품·장비 등)다.
+    회사가 받은 등급을 적은 문장만 보고 신용등급과 상장 요건(A등급 이상일 것)은 뺀다. 문장마다 다르면 절반을 넘는 것만 쓴다."""
+    two, one = Counter(), Counter()
+    for s in re.split(r'(?<=다)\.|\|', text):
+        if not re.search(r'평가\s*기관|기술\s*(?:성|력)?\s*평가|전문\s*평가', s) or not re.search(r'통보|부여|취득|획득|수령|받|기반이\s*된', s) or re.search(r'신용\s*등급|회사채|등급["\'”’]?\s*\)?\s*이상', s):
+            continue
+        t = re.sub(r'\s+', ' ', s)
+        found = [m for m in re.finditer(GRADE_PAIR, t) if '등급' in t[m.start():m.end() + 6]]
+        pairs = {tuple(sorted((m[1], m[2]), key=GRADES.index)) for m in found if m[2]}
+        if pairs:
+            if len(pairs) == 1:
+                two[pairs.pop()] += 1
+        elif len(found) == 2:
+            two[tuple(sorted((m[1] for m in found), key=GRADES.index))] += 1
+        elif len(found) == 1:
+            before = t[:found[0].start()]
+            both = re.search(r'(?:모두|각각|동일(?:하게|한))[^,]{0,25}$', before) or re.search(r'(?:2|두|양)\s*개?\s*(?:의\s*)?(?:전문)?\s*(?:평가)?\s*기관[^,]{0,60}$', before)
+            (two if both else one)[(found[0][1],) * (2 if both else 1)] += 1
+    votes = two or one
+    top, n = votes.most_common(1)[0] if votes else (None, 0)
+    return list(top) if n * 2 > sum(votes.values()) else None
+
+
+def model_of(text):
+    """기술 대신 사업모델을 평가받은 기술성장기업인지."""
+    return any(not re.search(r'해당하지|해당\s*사항|아닌', m[0]) for m in re.finditer(r'(?:당사|동사)(?:는|의)[^.|]{0,200}기술성장\s*기업\s*\(\s*사업\s*모델\s*기업[^.|]{0,120}', text)) or None
+
+
 CORP = r'㈜|\(주\)|주식회사'
 
 
@@ -740,6 +774,9 @@ def facts_of(final, texts, s, listed):
         out['margins'] = margins_of(full, int(s['id'][1:5]))
         out['peers'] = next((x for x in map(peers_of, reversed(docs)) if x), None)
         out['special'] = special_of(full)
+        if out['special'] == '기술성장기업':
+            out['grades'] = next((x for x in map(grades_of, sorted(docs, key=len, reverse=True)) if x), None)
+            out['model'] = model_of(full)
         out.update(putback_terms(docs))
         if out['putback']:
             out.update(PUTBACK_CONFIRMED.get(s['name'], {}))

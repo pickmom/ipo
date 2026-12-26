@@ -5,7 +5,7 @@ on:
     - cron: '47 9 * * 1-5'    # 평일 18:47 (한국 시간)
   workflow_dispatch:
   push:
-    branches: ['claude/project-thread-7ruq8j']
+    branches: ['claude/project-thread-f0y22q']
     paths: ['tools/**', '.github/workflows/dart.yml']
 permissions:
   contents: write
