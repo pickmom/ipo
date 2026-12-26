@@ -5,6 +5,8 @@ const Returns = (() => {
   const POINTS = [['상장일 시초가', d => d[0].open], ['상장일 최고가', d => d[0].high], ['상장일 장마감', d => d[0].close], ['2일차 장마감', d => d[1].close], ['3일차 장마감', d => d[2].close]];
   const mean = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
+  const median = a => { const l = [...a].sort((x, y) => x - y), n = l.length; return n ? (l[(n - 1) >> 1] + l[n >> 1]) / 2 : null; };
+
   /* 다섯 줄을 서로 견줄 수 있도록, 3거래일 주가가 모두 있는 종목만 모든 줄에 똑같이 넣는다.
      배정 수량을 모르는 종목은 수익률에는 넣고 수익금에서만 뺀다. one이면 배정 수량 대신 1주로 셈한다. */
   function calc(stocks, find, { year = '', spac = false, one = false, today }) {
@@ -21,6 +23,9 @@ const Returns = (() => {
       const won = t.paid.map(x => (at(x.days) - x.offer) * x.qty);
       return { name, pct: mean(t.used.map(x => (at(x.days) / x.offer - 1) * 100)), avg: mean(won), sum: won.length ? won.reduce((a, b) => a + b, 0) : null };
     });
+    /* 상장일 장마감이 공모가와 견주어 어땠는지. 평균은 크게 오른 몇 종목에 끌려가므로 중앙값과 공모가 아래로 끝난 종목 수를 함께 둔다. */
+    const first = t.used.map(x => (x.days[0].close / x.offer - 1) * 100);
+    t.first = { n: first.length, mean: mean(first), mid: median(first), below: first.filter(v => v < 0).length };
     return t;
   }
 
@@ -40,6 +45,14 @@ const Returns = (() => {
     if (!t.used.length) return `<section><h3>${title}</h3><p>이 해에 3거래일이 지난 종목이 아직 없어요.</p></section>`;
     const n = t.used.length === t.paid.length ? `${t.used.length}종목` : `수익률 ${t.used.length}종목, 수익금 ${t.paid.length}종목`;
     return `<section><h3>${title} <span>${n}</span></h3><table><thead><tr><td></td><th scope="col">평균<br>수익률</th><th scope="col">종목당 평균<br>${one ? '1주 이익' : '수익금'}</th><th scope="col">전 종목<br>합계</th></tr></thead><tbody>${t.rows.map((r, i) => `<tr${i === 3 ? ' class="gap"' : ''}><th scope="row">${r.name}</th>${cell(r.pct, pct)}${cell(r.avg, won)}${cell(r.sum, won)}</tr>`).join('')}</tbody></table></section>`;
+  }
+
+  function first(a, b) {
+    if (!a.n && !b.n) return '';
+    const v = x => x == null ? '-' : `<b class="${+pct(x) > 0 ? 'up' : +pct(x) < 0 ? 'down' : ''}">${+pct(x) > 0 ? '+' : ''}${pct(x)}%</b>`, low = x => x.n ? `<b>${Math.round(x.below / x.n * 100)}%</b><small>${x.below}종목</small>` : '-';
+    const few = [['일반 공모주', a], ['스팩', b]].filter(([, x]) => x.n && x.n < 10).map(([name, x]) => `${name}는 ${x.n}종목`.replace('스팩는', '스팩은'));
+    return `<section class="r1"><h3>상장일 장마감과 공모가</h3><table class="sct"><thead><tr><td></td><th scope="col">일반 공모주<small>${a.n}종목</small></th><th scope="col">스팩<small>${b.n}종목</small></th></tr></thead><tbody>${[['평균 수익률', v(a.mean), v(b.mean)], ['중앙값', v(a.mid), v(b.mid)], ['공모가 아래로<br>끝난 종목', low(a), low(b)]].map(([n, x, y]) => `<tr><th scope="row">${n}</th><td class="n">${x}</td><td class="n">${y}</td></tr>`).join('')}</tbody></table>
+    <p class="more2"><b>중앙값</b>은 수익률 순서로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 평균은 크게 오른 몇 종목 때문에 더 높아질 수 있어요.${few.length ? ` ${few.join(', ')}뿐이라 한두 종목에 숫자가 크게 달라져요.` : ''}</p></section><h3 class="r2">판 때마다 견주기</h3>`;
   }
 
   const FIRST = 30, SHORT = ['시초가', '최고가', '장마감', '2일차', '3일차'], tone = t => /^-/.test(t) ? 'down' : /[1-9]/.test(t) ? 'up' : '', plus = t => tone(t) === 'up' ? '+' + t : t;
@@ -65,12 +78,12 @@ const Returns = (() => {
     const [g, s] = [false, true].map(spac => calc(stocks, P.find, { year, spac, one, today }));
     const out = k => [...g[k], ...s[k]], left = (k, why) => out(k).length ? `<li>${why} ${out(k).length}종목: ${out(k).map(esc).join(', ')}</li>` : '';
     return `<section class="ret">${head}<p>${year ? `${year}년에` : `${FROM}년부터 지금까지`} 상장한 종목을 공모가에 받아 팔았을 때예요.</p>
-    <div class="seg" role="group" aria-label="상장한 해">${btn('retyear', '', !year, '전체')}${years.map(y => btn('retyear', y, year === y, `${y}년`)).join('')}</div>
+    <div class="seg" role="group" aria-label="상장한 해">${btn('retyear', '', !year, '전체')}${years.map(y => btn('retyear', y, year === y, `${y}년`)).join('')}</div>${first(g.first, s.first)}
     <div class="seg" role="group" aria-label="수익금 계산 수량">${btn('retqty', '', !one, '평균 배정 수량 기준')}${btn('retqty', '1', one, '1주 기준')}</div>
     <p class="tell">${one ? '수익금은 종목마다 1주를 받았다고 보고 계산한 값이고, 세금과 수수료는 빼지 않았어요.' : '수익금은 1인 평균 배정 수량으로 계산한 값이라 실제로 받은 금액과 다르고, 세금과 수수료는 빼지 않았어요.'}</p>
     <p class="unit">수익률은 %, 금액은 원</p><div class="pair">${table('일반 공모주', g, one)}${table('스팩', s, one)}</div>${each(g, s, set)}
     <section class="base"><h3>이렇게 계산했어요</h3><ul>
-    <li><b>평균 수익률</b>은 종목마다 공모가 대비 수익률을 구해 평균 낸 값이에요.</li>
+    <li><b>평균 수익률</b>은 종목마다 공모가 대비 수익률을 구해 평균 낸 값이에요. 지난 기록이고 앞으로도 같다는 뜻은 아니에요.</li>
     ${one ? '<li><b>1주 이익</b>은 그때 가격에서 공모가를 뺀 금액이에요.</li>' : '<li><b>수익금</b>은 1주 이익에 1인 평균 균등 배정 수량을 곱한 금액이에요. 평균 수량은 균등 배정 물량을 청약 건수로 나눈 값이고, 증권발행실적보고서에서 가져와요.</li><li>평균 수량이 1주보다 적은 종목은 추첨이라 실제로는 1주를 받거나 못 받아요. 받는 수량은 증권사와 청약 수량에 따라서도 달라요.</li>'}
     <li><b>전 종목 합계</b>는 모든 종목에 한 계좌씩 청약했다고 보고 ${one ? '1주씩 받은 이익을' : '수익금을'} 더한 금액이에요.</li>
     <li>최고가는 상장일에 가장 높았던 가격이에요. 그 값에 모두 판 경우라 실제로는 이보다 적기 쉬워요.</li>
@@ -79,12 +92,12 @@ const Returns = (() => {
     </ul><p>출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.</p></section></section>`;
   }
   /* 공모주 통계의 주제 목록. 통계를 더하려면 여기에 한 줄을 넣는다. id는 바로 가는 주소(#id)가 되므로 다른 탭 이름과 겹치지 않게 짓는다. */
-  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : []), ...(globalThis.LockStats ? [{ id: 'lockup', name: '보호예수', view: stocks => LockStats.view(stocks) }] : [])];
+  const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Trends ? [{ id: 'monthly', name: '월별 추이', view: Trends.monthView }, { id: 'timing', name: '매도 시점', view: Trends.timeView }, { id: 'allot', name: '배정 수량', view: Trends.allotView }] : []), ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : []), ...(globalThis.LockStats ? [{ id: 'lockup', name: '보호예수', view: stocks => LockStats.view(stocks) }] : [])];
   /* 주소는 #id 또는 #id/나머지. 나머지는 그 주제가 알아서 읽는다. */
   const has = id => TOPICS.some(t => t.id === id.split('/')[0]);
-  function view(id, stocks, set) {
-    const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0], lock = now.id === 'lockup', at = Logic.when((lock ? globalThis.LockPrices.data() : { checked: globalThis.Prices.checked() })?.checked);
-    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p>${at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보${lock ? '와 지수시세정보' : ''}, 금융감독원 DART</p>` : ''}<div class="topics" role="group" aria-label="통계 주제">${TOPICS.map((t, i) => `<a class="t${i + 1}" href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
+  function view(id, stocks, set, dart) {
+    const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0], lock = now.id === 'lockup', allot = now.id === 'allot', at = allot ? dart : Logic.when((lock ? globalThis.LockPrices.data() : { checked: globalThis.Prices.checked() })?.checked);
+    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p>${at && allot ? `<p class="asof">공시 확인: ${at}<br>출처: 금융감독원 DART</p>` : at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보${lock ? '와 지수시세정보' : ''}, 금융감독원 DART</p>` : ''}<div class="topics" role="group" aria-label="통계 주제">${TOPICS.map(t => `<a class="t-${t.id}" href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
   }
   return { calc, list, view, has };
 })();
