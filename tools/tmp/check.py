@@ -1,20 +1,22 @@
-import re,sys,os,json
+import re,sys,os
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..'))
 import dart_sync as D
-fs=D.filings(pblntf_ty='C',bgn_de='20261214',end_de='20261226')
-N=['태석광학','제이앤티지','이나인페이','씨아이에스케미칼','비앤비코리아','범한메카텍','피지티','비엔케이']
-code={}
-for f in fs:
-    if any(n in f['corp_name'] for n in N): print('공시',f['corp_name'],f['rcept_dt'],f['rcept_no'],f['report_nm'],f.get('rm')); code[f['corp_name']]=f['corp_code']
-for n,c in code.items():
-    if '태석' in n:
-        j=D.call('estkRs.json',corp_code=c,bgn_de='20261101',end_de='20261226'); print(json.dumps(j.get('group'),ensure_ascii=False)[:2500])
 R={'태석광학':'20261215000287','제이앤티지':'20261215000498','이나인페이':'20261221000229','씨아이에스케미칼':'20261216000154','비앤비코리아':'20261223000712','범한메카텍':'20261224000178','피지티':'20261216000283'}
-K={'태석광학':['최소청약','최소 청약','20,200원 '],'제이앤티지':['최소청약','최소 청약','매출액은 20','91,1'],'이나인페이':['최소청약','최소 청약'],'씨아이에스케미칼':['최소청약','최소 청약','기술평가 결과','영업손실은','3분기 누적 영업','6,000원','블랙매스'],'비앤비코리아':['최소청약','최소 청약','73.2','31,9','영업이익은','70,000원','미스트','캡슐'],'범한메카텍':['최소청약','최소 청약','공모희망가','28,000원','환매청구권을','64,5','64,6','당기순손실','185.33','이익미실현'],'피지티':['최소청약','최소 청약','47,46','40,14','3분기 누적 매출','영업손실','18,000원']}
-with ThreadPoolExecutor(4) as p: T=dict(zip(R,p.map(D.document,R.values())))
+K={'태석광학':['15개 브랜드','개 브랜드','L04','재고자산은','재작성','826,000주(','현금및현금성자산은','뷰맵'],
+'제이앤티지':['유일','독점','시설자금','수소','B사','영업활동 현금','바나듐','장기공급','단독 공급'],
+'이나인페이':['제1호','월간','이용자','외환차익','회원','국가','환율 변동','개인정보 유출','회수'],
+'씨아이에스케미칼':['탄산리튬','고객사는','부채비율은','2028년 추정','엘앤에프','공급계약','광양','NET(신기술)','생산능력','흑자'],
+'비앤비코리아':['3분기 누적 영업이익','누적 매출액','3분기 누적 매출','제4공장','김포','하이트진로','해외 매출','영업이익률','수주'],
+'범한메카텍':['수주잔고','해외 매출','42.0','차입금','중대재해','SMR','두산','누적 매출액','LNG'],
+'피지티':['장기공급','장기 공급','HDO','50.16','탈중국','95%','에스케이온','SK온','증설','시장점유율','시장 점유율','시설자금']}
+with ThreadPoolExecutor(7) as p: T=dict(zip(R,p.map(D.document,R.values())))
 for n,t in T.items():
-    t=re.sub(r'\s+',' ',t); print('=====',n,len(t))
-    for k in ['청약기일 |','수요예측 일시 |']+K[n]:
-        at=[m.start() for m in re.finditer(re.escape(k),t)]; print(f'-- {k} ({len(at)})')
-        for i in at[:2]: print('   ',t[max(0,i-80):i+170])
+    t=re.sub(r'\s+',' ',t); print('=====',n)
+    for k in K[n]:
+        seen=set(); c=0; print('--',k)
+        for m in re.finditer(re.escape(k),t):
+            s=t[max(0,m.start()-110):m.start()+190]
+            if s.count('|')>4 or s[90:200] in seen: continue
+            seen.add(s[90:200]); print('   ',s); c+=1
+            if c==3: break
