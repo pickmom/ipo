@@ -3,12 +3,14 @@ const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
+  /* 달력 화면(https://pickmom.github.io/ipo/#calendar)을 여는 QR. 한 줄이 16진수 하나, 29x29칸(오류 보정 M). 주소를 바꾸면 새로 만들어야 한다. */
+  const QR = '1fcf1e7f 10406841 175a165d 175bc85d 175e1f5d 10553541 1fd5557f 107100 17c0e97c 11b5ff1 6c3a860 319300a 9510e0c 14269ff1 1075f86c 98ea152 1af8690c 162d1ff5 12543574 13af4002 146f2bf7 1bd11f 1fc6f75c 10568711 175e69f4 17500f8f 175f3afe 1049515a 1fd74edc'.split(' ').map(h => parseInt(h, 16)), QS = QR.length * 4, QT = '찍으면 최신 일정';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
   async function draw(month, stocks, isHol, credit, source) {
     const sum = L.summary(month, stocks), [y, m] = month.split('-').map(Number);
     const tally = l => l.map(([b, n]) => b + (n > 1 ? n : '')).join(', ');
-    const words = credit + source + '자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
+    const words = credit + source + QT + '자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
     await Promise.all([600, 700].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans KR"`, words).catch(() => {})));
     const logo = await load('logo.png');
     const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -27,8 +29,10 @@ const Picture = (() => {
     font(17);
     const boxW = CW * 2.5, lines = sum.brokers.length + sum.spacBrokers.length ? [...(sum.brokers.length ? wrap(tally(sum.brokers), boxW - 30) : []), ...(sum.spacBrokers.length ? wrap('스팩 : ' + tally(sum.spacBrokers), boxW - 30) : [])] : [];
     const boxH = lines.length ? 46 + lines.length * 27 : 0, last = weeks.at(-1), inside = !last.ev.some(e => e.col + e.span > 2);
-    const hs = weeks.map((w, i) => Math.max(24 + (w.rows + 1) * ROW, 98, w === last && inside && boxH ? boxH + 44 : 0));
-    const top = 117, H = top + hs.reduce((a, b) => a + b, 0) + (boxH && !inside ? boxH + 24 : 12) + 30;
+    /* QR: 달력 아래 왼쪽, 증권사 상자 옆. 상자가 달력 안에 있으면 마지막 주의 빈 월·화 칸에 넣고, 빈 칸이 없으면 역시 달력 아래에 둔다. */
+    const qrCol = boxH && inside ? [0, 1].findIndex(c => !last.ev.some(e => e.col <= c && e.col + e.span > c)) : -1;
+    const hs = weeks.map((w, i) => Math.max(24 + (w.rows + 1) * ROW, 98, w === last && inside && boxH ? boxH + 44 : 0, w === last && qrCol >= 0 ? QS + 66 : 0));
+    const top = 117, H = top + hs.reduce((a, b) => a + b, 0) + (qrCol >= 0 ? 12 : Math.max(inside ? 0 : boxH, QS + 4) + 24) + 30;
     const k = 2; c.width = W * k; c.height = H * k; g.scale(k, k); g.textBaseline = 'middle';
     const text = (t, x, y, col = INK, al = 'left') => { g.fillStyle = col; g.textAlign = al; g.fillText(t, x, y); };
     const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
@@ -46,7 +50,7 @@ const Picture = (() => {
     const wm = Math.min(CW * 5, gridH * 1000 / 680);
     g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .055); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
     /* 로고 칸. 증권사 상자가 놓일 자리는 피한다. */
-    const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1));
+    const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1) && !(w === weeks.length - 1 && c === qrCol));
     let yy = top;
     weeks.forEach((w, wi) => {
       /* 막대, 칸 선, 글자 순서로 그려서 두 칸에 걸친 글자를 선이 가르지 않게 한다. */
@@ -75,6 +79,9 @@ const Picture = (() => {
       rect(bx, by, boxW, boxH, '#fff'); g.strokeStyle = '#e66f3f'; g.lineWidth = 3; g.strokeRect(bx, by, boxW, boxH);
       font(16, 600); text('<증권사>', bx + 13, by + 22); font(17); lines.forEach((t, i) => text(t.trimEnd(), bx + 13, by + 49 + i * 27));
     }
+    const qx = qrCol < 0 ? X + 8 : X + qrCol * CW + 20, qy = qrCol < 0 ? yy + 16 : yy - QS - 36;
+    QR.forEach((row, i) => { for (let j = 0; j < QR.length; j++) if (row >> (QR.length - 1 - j) & 1) rect(qx + j * 4, qy + i * 4, 4, 4, '#000'); });
+    if (qrCol < 0) { font(22); text(QT, qx + QS + 18, qy + QS / 2); } else { font(18); text(QT, qx - 6, qy + QS + 20); }
     font(16); text(source, 15, H - 19, '#555');
     return c;
   }
