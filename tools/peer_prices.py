@@ -57,10 +57,14 @@ def main():
                 peers = [q if isinstance(q, str) else q.get('name', '') for q in peers]
                 for q in peers + [x for x in extra.get(s['name'], '').split(',') if x]:
                     need.setdefault(q, set()).add(dt.date.fromisoformat(s['subEnd']))
-    with ThreadPoolExecutor(6) as ex:
-        got = dict(ex.map(read, need.items()))
+    part, parts = map(int, os.environ.get('PART', '0/1').split('/'))
+    got = {}
+    with ThreadPoolExecutor(4) as ex:
+        for name, v in ex.map(read, [(k, need[k]) for k in sorted(need)][part::parts]):
+            got[name] = v
+            print(len(got), name, len(v), flush=True)
     every = set().union(*need.values())
-    for k, name in INDEXES.items():
+    for k, name in INDEXES.items() if part == 0 else ():
         rows = p.rows(api=INDEX_API, idxNm=name, **span(min(every) - dt.timedelta(days=SPAN), max(every)))
         got['지수 ' + k] = {r['basDt']: [float(r['clpr']), float(r['fltRt'])] for r in rows if r['idxNm'] == name}
     print(len(got), '개, 없음:', [k for k, v in got.items() if not v], '오류:', [(k, v['error']) for k, v in got.items() if 'error' in v])

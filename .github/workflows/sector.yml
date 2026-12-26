@@ -20,9 +20,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 비교 회사 주가 읽기
-        if: ${{ inputs.find == 'PEERS' && matrix.part == '0/6' }}
+        if: ${{ inputs.find == 'PEERS' }}
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          PART: ${{ matrix.part }}
           NAMES: ${{ inputs.names }}
         run: |
           set -f
