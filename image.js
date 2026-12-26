@@ -1,7 +1,7 @@
 /* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 투자기록은 넣지 않는다. */
 const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' };
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
@@ -19,6 +19,8 @@ const Picture = (() => {
 
     /* 청약 줄에 붙는 표시(기술A/BBB, 환매3개월 등). 이름 뒤에 다 들어가지 않으면 다음 줄에 적는다. */
     const tagOf = e => { const t = e.kind === 'sub' && e.nth === 1 ? L.tags(e.s).join('·') : ''; return t && `*${t}*`; };
+    /* 상장 유형과 환매청구권은 색을 달리해 이어 쓴다. */
+    const drawTag = (t, x, y) => { for (const p of t.split(/(?=환매)/)) { text(p, x, y, p.startsWith('환매') ? TAG.put : TAG.type); x += g.measureText(p).width; } };
     const weeks = L.layout(month, stocks, isHol, { tall: e => { const t = tagOf(e); font(14.5); return !!t && g.measureText('청/' + L.label(e.s) + t).width > e.span * CW - 8; } });
 
     /* 증권사 상자: 마지막 주 오른쪽 세 칸이 비어 있으면 그 안에, 아니면 달력 아래에 둔다. */
@@ -55,11 +57,11 @@ const Picture = (() => {
       for (const e of w.ev) {
         const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
         const tag = tagOf(e), tall = e.tall ? ROW : 0;
-        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/' }[e.kind] + L.label(s) + (tall ? '' : tag) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
+        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
         const p = (e.kind === 'list' || e.kind === 'put') && s.price ? ' ' + won(s.price) : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
         text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
-        if (tall) text(fit(tag, room, 14.5), x + 4, y0 + ROW * 1.5);
+        if (tall) drawTag(fit(tag, room, 14.5), x + 4, y0 + ROW * 1.5); else if (tag) drawTag(tag, x + 4 + g.measureText(name).width, y0 + ROW / 2 + 1);
         if (p) { const nw = g.measureText(name).width; font(14.5); text(p, x + 4 + nw, y0 + ROW / 2 + 1, PRICE[L.priceClass(s)] || '#111'); }
         if (e.band) { font(14.5); text(`${won(s.low)}-${won(s.high)}`, x + CW - 4, y0 + tall + ROW * 1.5 + 1, INK, 'right'); }
       }

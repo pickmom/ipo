@@ -59,7 +59,7 @@ function render() {
 }
 const evText = e => {
   const s = e.s, b = !s.spac && L.brokers(s).join('/'); let t = KIND[e.kind] + esc(s.name) + (b ? `<span class="bk">(${esc(b)})</span>` : '');
-  if (e.kind === 'sub' && e.nth === 1) { const g = L.tags(s); if (g.length) t += `<span class="tg">${g.map((x, i) => `<span>${i ? '' : '*\u2060'}${esc(x)}${i < g.length - 1 ? '·' : '*'}</span>`).join('<wbr>')}</span>`; }
+  if (e.kind === 'sub' && e.nth === 1) { const g = L.tags(s); if (g.length) t += `<span class="tg">${g.map((x, i) => `<span${x.startsWith('환매') ? ' class="pt"' : ''}>${i ? '' : '*\u2060'}${esc(x)}${i < g.length - 1 ? '·' : '*'}</span>`).join('<wbr>')}</span>`; }
   if (e.kind === 'sell') t += ` ${won(e.qty)}주`;
   if (e.nth > 1) t += ` <span class="evn">${e.nth}일차</span>`;
   if (e.kind === 'lock') return KIND.lock + esc(s.name) + ` ${esc(e.after)}`;
