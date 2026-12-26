@@ -94,6 +94,13 @@ assert d.margins_of(YEAR, 2026) == []
 assert d.margins_of(YEAR * 2, 2026) == [{'year': 2024, 'pct': -11.6, 'est': False}, {'year': 2025, 'pct': 9.7, 'est': False}, {'year': 2026, 'pct': 10.0, 'est': True}]
 assert d.putback_of(['일반청약자에 대한 환매청구권을 부여하지 않습니다.']) == (False, None)
 assert d.putback_of(['일반청약자에게 상장일로부터 6개월까지 환매청구권을 부여합니다.']) == (True, 6)
+head = '일반청약자 환매청구권 | 부여사유 | 행사가능 투자자 | 부여수량 | 행사기간 | 행사가격 |'
+give = head + ' 투자자 보호 | 일반청약자 | 250,000 | 상장일로부터6개월까지 | 20,700 | 【주요사항보고서】'
+more = ' 일반청약자의 권리행사가격은 공모가격의 90%로 합니다. 행사가능기간 | 상장일부터 6개월까지(단, 6개월이 되는 날이 비영업일인 경우에는 다음영업일까지) |'
+assert d.putback_terms(['', give + more]) == {'putback': True, 'putbackMonths': 6, 'putbackRate': 90, 'putbackRoll': True}
+assert d.putback_terms([give + more.replace('6개월까지', '3개월까지')])['putbackMonths'] is None, '표와 본문이 다르면 비운다'
+assert d.putback_terms([head + ' - | - | - | - | - | 일반청약자에게 환매청구권을 부여합니다.']) == {'putback': False}
+assert d.putback_terms(['일반청약자에 대한 환매청구권을 부여하지 않습니다.']) == {'putback': False}
 assert d.special_of('당사는 기술성장기업으로 코스닥시장 상장을 추진합니다. 당사는 기술성장특례를 적용받습니다.') == '기술성장기업'
 assert d.special_of('당사는 코스닥시장 상장을 추진합니다.') == ''
 assert d.peers_of('최종적으로 ㈜와이즈넛, 비아이매트릭스, Brains Technology, Inc. 총 3개사를 비교기업으로 선정하였습니다.') == ['와이즈넛', '비아이매트릭스', 'Brains Technology Inc']

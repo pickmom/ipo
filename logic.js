@@ -50,7 +50,7 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
   function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null } = {}) {
     const on = k => !kinds || kinds.includes(k);
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
@@ -67,6 +67,7 @@ const Logic = (() => {
         if (s.withdrawn) continue;
         if (on('list') && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
         if (on('lock') && locks?.(s)) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
+        if (on('put')) { const p = putback(s, '', isHol); if (p && at(p.day) >= 0) ev.push({ s, kind: 'put', col: at(p.day), span: 1, o: 3.5 }); }
         if (on('refund') && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
       }
       if (on('sell')) for (const x of sells) if (at(x.date) >= 0) ev.push({ s: { name: x.name }, rec: x.id, qty: x.qty, kind: 'sell', col: at(x.date), span: 1, o: 4 });
@@ -185,8 +186,42 @@ const Logic = (() => {
     return out;
   }
 
+  /* 일반청약자 환매청구권. 신고서에서 확인한 종목만 답한다. 기간은 상장일부터 센 달의 같은 날까지다(그 달에 없는 날이면 말일). 공시에 그렇게 적힌 종목(putbackRoll)은 마지막 날이 쉬는 날이면 다음 영업일로 민다.
+     months를 확인하지 못했으면 end가 비고, rate(공모가의 %)를 확인하지 못했으면 price가 비어 있다. */
+  function putback(s, now, isHol = () => false) {
+    const d = s?.demand; if (!d || d.putback !== true || s.withdrawn) return null;
+    let end = '';
+    if (d.putbackMonths && s.listing) { const [y, m, day] = s.listing.split('-').map(Number), n = d.putbackMonths; end = ymd(new Date(y, m - 1 + n, Math.min(day, new Date(y, m + n, 0).getDate()))); while (d.putbackRoll && (weekend(end) || isHol(end))) end = add(end, 1); }
+    /* day: 달력에 놓을 날. 마지막 날이 쉬는 날인데 미룬다는 말이 공시에 없으면, 늦지 않도록 그 앞 영업일에 놓는다. */
+    let day = end; while (day && (weekend(day) || isHol(day))) day = add(day, -1);
+    return { end, day, months: d.putbackMonths || null, rate: d.putbackRate || null, price: d.putbackRate && s.price ? Math.round(s.price * d.putbackRate / 100) : null, on: !!end && s.listing <= now && now <= end, over: !!end && now > end, left: end ? daysTo(end, now) : null };
+  }
+
+  /* 환매청구권의 지금 가격. 지수가 상장 직전 거래일보다 10% 넘게 내리면 공모가의 rate% × (1.1 + 지수 등락률)로 낮아진다. fall: 지수 등락률(%). */
+  const putPrice = (price, fall) => price == null ? null : fall < -10 ? Math.floor(price * (1.1 + fall / 100)) : price;
+
   /* 투자기록에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
   const monthOf = (r, c) => (c.events.length ? c.events[c.events.length - 1].date : r.subEnd || r.created || today()).slice(0, 7);
+
+  /* 아직 팔지 않은 주식을 종목별로 묶는다. 배정 수량보다 판 수량이 적으면 남은 만큼이 보유분이고, 다 팔면 저절로 빠진다.
+     info(r): 그 기록의 { key, listing, spac, price }. price: { date, close, factor, old } 최근 장마감 주가이고 없으면 null, old는 더는 새 주가가 나오지 않는 종목.
+     factor는 상장 뒤 무상증자나 액면분할로 기준가가 바뀐 비율이다. 공모가 기준으로 되돌려 견준다.
+     held: 상장한 종목, wait: 배정받고 상장을 기다리는 종목. 둘 다 상장일이 오래된 것부터. */
+  function holdings(recs, now, info) {
+    const map = new Map();
+    for (const r of recs) {
+      const left = calc(r).left; if (!left) continue;
+      const i = info(r), g = map.get(i.key) || { key: i.key, name: r.name, listing: i.listing || '', wait: !!i.wait || i.listing > now, spac: !!i.spac, price: i.price || null, offer: r.offer || null, rows: [], left: 0, cost: 0, value: 0 };
+      g.rows.push({ r, left }); g.left += left; g.cost += (r.offer || 0) * left;
+      if (g.price) g.value += g.price.close / (i.price?.factor || 1) * left;
+      if (!r.offer) g.noOffer = true;
+      map.set(i.key, g);
+    }
+    const all = [...map.values()].sort((a, b) => (a.listing || '9').localeCompare(b.listing || '9') || a.name.localeCompare(b.name, 'ko'));
+    for (const g of all) { g.days = g.listing && !g.wait ? daysTo(now, g.listing) : null; g.gain = g.price && !g.price.old && !g.noOffer && !g.wait ? g.value - g.cost : null; g.pct = g.gain == null ? null : g.gain / g.cost * 100; }
+    const held = all.filter(g => !g.wait), priced = held.filter(g => g.gain != null), sum = (l, k) => l.reduce((a, g) => a + g[k], 0);
+    return { held, wait: all.filter(g => g.wait), cost: sum(held, 'cost'), priced: priced.length, base: sum(priced, 'cost'), value: sum(priced, 'value'), gain: sum(priced, 'gain') };
+  }
 
   function totals(recs, now) {
     const t = { all: 0, year: 0, month: 0 };
@@ -238,6 +273,6 @@ const Logic = (() => {
     for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
     return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

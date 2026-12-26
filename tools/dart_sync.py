@@ -27,7 +27,7 @@ PAST = os.path.join(ROOT, 'dart-past.json')  # 지난 일정. 한 번만 만들�
 PAST_FROM, PAST_SHOW = '20230901', '2024-01-01'
 SHARES = r'증권신고서\((?:지분증권|증권예탁증권)\)'  # 외국 회사는 주식 대신 증권예탁증권(DR)을 상장한다
 LOOKBACK = 150  # 증권신고서 첫 제출부터 상장까지 넉넉히 다섯 달
-RULES = 9  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
+RULES = 10  # 읽는 규칙을 바꾸면 올린다. 그러면 이미 읽은 공시도 다시 읽는다.
 KST = dt.timezone(dt.timedelta(hours=9))
 
 BROKERS = {
@@ -529,6 +529,33 @@ def putback_of(texts):
     return None, None
 
 
+def putback_terms(texts):
+    """환매청구권 조건. 신고서 첫머리의 '일반청약자 환매청구권' 표가 가장 확실하고, 표가 없는 신고서뿐이면 본문의 글로 읽는다.
+    putbackMonths: 상장일부터 몇 개월. 표와 세부사항이 서로 다르면 비운다. putbackRate: 공모가의 몇 %. putbackRoll: 마지막 날이 쉬는 날이면 다음 영업일까지."""
+    texts, months = list(texts), set()
+    has, m = putback_of(texts)
+    for text in texts:
+        rows = re.findall(r'환매청구권\s*\|\s*부여사유[^\d]{0,60}?행사가격\s*\|(.{0,170})', text)
+        if rows:  # 정정 전과 정정 후가 함께 실리면 뒤의 것이 정정 후다
+            if re.match(r'(?:\s*-\s*\|){3}', rows[-1]):
+                return {'putback': False}
+            n = re.search(r'상장\s*(?:일)?\s*(?:부터|로부터|후|이후)\s*(\d+)\s*개월', rows[-1])
+            if n:
+                has = True
+                months.add(int(n[1]))
+                break
+    if not has:
+        return {'putback': has}
+    whole = ' '.join(own_words(t) for t in texts)
+    detail = re.findall(r'행사\s*가능\s*기간\s*\|\s*상장일\s*(?:부터|로부터)\s*(\d+)\s*개월\s*까지', whole) + re.findall(r'일반청약자의\s*환매청구권은\s*상장일\s*(?:부터|로부터)\s*(\d+)\s*개월\s*까지', whole)
+    months |= {int(x) for x in detail}
+    if not months and m:
+        months = {m}
+    rate = {int(x) for x in re.findall(r'권리행사가격은?[^.|]{0,40}?공모가격의(\d+)%', re.sub(r'\s', '', whole))}
+    return {'putback': True, 'putbackMonths': months.pop() if len(months) == 1 else None, 'putbackRate': rate.pop() if len(rate) == 1 else None,
+            'putbackRoll': True if re.search(r'개월이\s*되는\s*날이\s*비영업일인\s*경우에는\s*다음\s*영업일', whole) else None}
+
+
 SPECIAL = (('이익미실현', r'이익\s*미실현\s*(?:기업|요건|특례)'), ('성장성 추천', r'성장성\s*추천'), ('기술성장기업', r'기술성장\s*(?:기업|특례)|기술\s*(?:평가)?\s*특례'))
 
 
@@ -708,7 +735,7 @@ def facts_of(final, texts, s, listed):
         out['margins'] = margins_of(full, int(s['id'][1:5]))
         out['peers'] = next((x for x in map(peers_of, reversed(docs)) if x), None)
         out['special'] = special_of(full)
-        out['putback'], out['putbackMonths'] = putback_of(docs)
+        out.update(putback_terms(docs))
     out['brokerQty'] = next((x for x in (brokers_of(y, full) for y in docs) if x), None)
     if len(out['brokerQty'] or []) != len(s['brokers'].split('/')):  # 증권사 하나라도 빠졌으면 물량이 모자라 보이므로 쓰지 않는다
         out['brokerQty'] = None
