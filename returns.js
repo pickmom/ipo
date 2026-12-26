@@ -83,8 +83,8 @@ const Returns = (() => {
   /* 주소는 #id 또는 #id/나머지. 나머지는 그 주제가 알아서 읽는다. */
   const has = id => TOPICS.some(t => t.id === id.split('/')[0]);
   function view(id, stocks, set) {
-    const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0];
-    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p><div class="topics" role="group" aria-label="통계 주제">${TOPICS.map((t, i) => `<a class="t${i + 1}" href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
+    const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0], lock = now.id === 'lockup', at = Logic.when((lock ? globalThis.LockPrices.data() : { checked: globalThis.Prices.checked() })?.checked);
+    return `<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p>${at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보${lock ? '와 지수시세정보' : ''}, 금융감독원 DART</p>` : ''}<div class="topics" role="group" aria-label="통계 주제">${TOPICS.map((t, i) => `<a class="t${i + 1}" href="#${t.id}"${t === now ? ' aria-current="true"' : ''}>${t.name}</a>`).join('')}</div>${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
   }
   return { calc, list, view, has };
 })();
