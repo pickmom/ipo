@@ -7,12 +7,15 @@ factor: 상장 뒤 무상증자, 액면분할 같은 일로 거래소가 기준�
 import datetime as dt
 import json
 import os
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import lock_sync as k
 import price_sync as p
 
 OUT = os.path.join(p.ROOT, 'last-prices.json')
+GIVE_UP = 6       # 처음부터 잇따라 이만큼 실패하면 자료 쪽이 멈춘 것으로 본다
+BUDGET = 20 * 60  # 이 시간이 지나면 받은 만큼 저장하고 나머지는 다음 실행이 채운다
 GAP = 14   # 이보다 오래 멈췄으면 이어 붙이지 않고 처음부터 다시 읽는다
 
 
@@ -62,12 +65,19 @@ def main():
         newest = k.iso(d)
         print(d, f'{len(by)}건', flush=True)
 
+    t0, tried = time.monotonic(), {'ok': 0, 'bad': 0}
+
     def first(x):
+        if not tried['ok'] and tried['bad'] >= GIVE_UP or time.monotonic() - t0 > BUDGET:
+            return '다음 실행으로 미룸'
         try:
-            return k.read_last(x, x['code'], today)
+            got = k.read_last(x, x['code'], today)
+            tried['ok'] += 1
+            return got
         except p.PriceError as e:
+            tried['bad'] += 1
             return str(e)
-    todo, bad = [x for n, x in want.items() if n not in keep], 0
+    todo, bad = sorted((x for n, x in want.items() if n not in keep), key=lambda x: x['listing'], reverse=True), 0
     with ThreadPoolExecutor(3) as ex:
         for x, got in zip(todo, ex.map(first, todo)):
             if not isinstance(got, dict):
