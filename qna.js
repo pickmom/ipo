@@ -61,7 +61,8 @@ globalThis.Qna = (() => {
     <li>광고 글과 비밀번호 맞히기를 막으려고 접속 주소를 알아볼 수 없게 바꿔 하루 이틀만 보관해요.</li>
     <li>글은 저장 서비스 Supabase의 서울 서버에 맡겨 보관하고, 다른 곳에는 주지 않아요.</li>
     <li>동의하지 않아도 되지만, 그러면 질문을 남길 수 없어요. 만 14세 미만은 이용할 수 없어요.</li>
-    <li>운영자는 자산메이커 픽맘이에요. 비밀번호를 잊었거나 글을 지워 달라는 요청은 <a href="https://blog.naver.com/raphaelmom_22" target="_blank" rel="noopener">블로그</a>로 알려 주세요.</li></ul></details>`;
+    <li>운영자는 자산메이커 픽맘이에요. 글을 지워 달라는 요청은 <a href="https://blog.naver.com/raphaelmom_22" target="_blank" rel="noopener">블로그</a>로 알려 주세요. 비밀번호는 운영자도 볼 수 없어서 찾아 드릴 수 없어요.</li></ul></details>`;
+  const LOST = '<b>비밀번호는 찾아 드릴 수 없으니, 잊으셨다면 새 질문으로 남겨 주세요.</b>';
   const badge = on => `<em class="qs${on ? ' on' : ''}">${on ? '답변 완료' : '답변 대기'}</em>`;
   const faqList = (l, edit) => `<div class="qf">${l.map(f => `<details><summary>${esc(f.q)}</summary><p>${text(f.a)}</p>${edit ? `<button class="btn" data-q="faq" data-v="${f.id}">고치기</button>` : ''}</details>`).join('')}</div>`;
 
@@ -75,9 +76,8 @@ globalThis.Qna = (() => {
     const list = Q.state === 'wait' ? '<p>질문을 불러오는 중이에요.</p>' : Q.state === 'fail' ? '<p>질문을 불러오지 못했어요.</p><button class="btn" data-q="reload">다시 불러오기</button>'
       : !Q.posts.length ? '<p>아직 질문이 없어요. 첫 질문을 남겨 보세요.</p>'
       : `<ul class="rows">${Q.posts.map(p => `<li><button data-q="open" data-v="${p.id}"><span><strong><span aria-hidden="true">🔒</span> ${my.includes(p.id) ? '내가 남긴 질문' : '비공개 질문입니다'}</strong><small>${p.id}번 · ${day(p.at)}</small></span>${badge(p.done)}</button></li>`).join('')}</ul>${Q.posts.length < Q.total && Q.posts.at(-1).id > 1 ? '<button class="btn" data-q="older">이전 질문 더 보기</button>' : ''}`;
-    return `<div class="qna"><section class="qh"><h1>Q&amp;A</h1><p>궁금한 점을 남기면 픽맘이 답해 드려요. 질문과 답변은 질문한 분과 픽맘만 볼 수 있어요.</p><button class="btn go" data-q="ask">질문 남기기</button><p class="rl">바로 이야기하고 싶다면 <a href="${ROOM}" target="_blank" rel="noopener">카카오톡 오픈 채팅방</a>으로 오세요.</p></section>
-      ${Q.faq.length ? `<section><h2>자주 묻는 질문</h2>${faqList(Q.faq)}</section>` : ''}
-      <section><h2>비공개 질문</h2>${Q.state === 'ok' && Q.posts.length ? '<p>내 질문을 누르고 비밀번호를 넣으면 답변을 볼 수 있어요.</p>' : ''}${list}</section>
+    return `<div class="qna"><section class="qh"><h1>Q&amp;A</h1><p>궁금한 점을 남기면 픽맘이 답해 드려요. 질문과 답변은 질문한 분과 픽맘만 볼 수 있어요.</p>${Q.faq.length ? `</section><section><h2>자주 묻는 질문</h2><p>같은 질문이 있는지 먼저 확인해 보세요.</p>${faqList(Q.faq)}</section><section class="qh">` : ''}<button class="btn go" data-q="ask">질문 남기기</button><p class="rl">바로 이야기하고 싶다면 <a href="${ROOM}" target="_blank" rel="noopener">카카오톡 오픈 채팅방</a>으로 오세요.</p></section>
+      <section><h2>비공개 질문</h2>${Q.state === 'ok' && Q.posts.length ? `<p>내 질문을 누르고 비밀번호를 넣으면 답변을 볼 수 있어요. ${LOST}</p>` : ''}${list}</section>
       ${PRIVACY}<button class="lk qo" data-q="login">운영자 로그인</button></div>`;
   }
   function manage() {
@@ -99,11 +99,11 @@ globalThis.Qna = (() => {
     older,
     ask() {
       const d = keep(sessionStorage, DRAFT) || {};
-      show(`<h2>질문 남기기</h2><form data-f="ask"><label>닉네임<input name="nick" maxlength="20" autocomplete="off" value="${esc(d.nick)}" required></label>${pwBox('비밀번호 (6자 이상)', 'new-password')}<p class="qt">답변을 볼 때 필요해요. 잊으면 다시 알려 드릴 수 없어요.</p>
+      show(`<h2>질문 남기기</h2><form data-f="ask"><label>닉네임<input name="nick" maxlength="20" autocomplete="off" value="${esc(d.nick)}" required></label>${pwBox('비밀번호 (6자 이상)', 'new-password')}<p class="qt">답변을 볼 때 필요해요. 잊으면 찾아 드릴 수 없으니 적어 두세요.</p>
         <label>질문<textarea name="body" rows="6" minlength="5" maxlength="1000" required>${esc(d.body)}</textarea></label><p class="qt"><b>전화번호, 계좌번호, 주민등록번호는 적지 마세요.</b></p>
         ${PRIVACY}<label class="ck qc"><input type="checkbox" name="ok" required><span>만 14세 이상이고, 개인정보 안내에 동의해요.</span></label>${buttons('질문 남기기')}</form>`);
     },
-    open(v) { show(`<h2>${+v}번 질문 열기</h2><form data-f="open" data-v="${+v}"><p>질문을 남길 때 정한 비밀번호를 넣어 주세요.</p>${pwBox('비밀번호', 'off')}${buttons('열기')}</form>`); $('input').focus(); },
+    open(v) { show(`<h2>${+v}번 질문 열기</h2><form data-f="open" data-v="${+v}"><p>질문을 남길 때 정한 비밀번호를 넣어 주세요. ${LOST}</p>${pwBox('비밀번호', 'off')}${buttons('열기')}</form>`); $('input').focus(); },
     askdel() { $('.qdel').innerHTML = '<p class="err">질문과 답변이 모두 지워지고 되돌릴 수 없어요.</p><button class="btn bad" data-q="del">지우기</button>'; },
     async del() { await rpc('qna_delete', { p_id: OPEN.id, p_pw: OPEN.pw }); keep(localStorage, MINE, mine().filter(x => x !== OPEN.id)); show(`<h2>질문을 지웠어요</h2><div class="bar"><button class="btn go" data-a="close">닫기</button></div>`); return load(); },
     login() { show(`<h2>운영자 로그인</h2><form data-f="login"><p>픽맘 전용이에요. 질문하실 때는 로그인하지 않아도 돼요.</p><label>이메일<input name="email" type="email" autocomplete="username" required></label><label>비밀번호<input name="pw" type="password" autocomplete="current-password" required></label>${buttons('로그인')}</form>`); $('input').focus(); },

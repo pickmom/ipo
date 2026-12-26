@@ -8,6 +8,8 @@ const Logic = (() => {
   const dow = s => parse(s).getDay();
   const weekend = s => dow(s) % 6 === 0;
   const today = () => ymd(new Date());
+  /* 자료 파일의 확인 시각('2026-12-26T21:28+09:00', 늘 한국 시간)을 읽기 쉽게 바꾼다. 없거나 모양이 다르면 빈 글자. */
+  const when = t => { const m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(t || ''); return m ? `${m[1]}년 ${+m[2]}월 ${+m[3]}일 ${+m[4]}시${+m[5] ? ` ${+m[5]}분` : ''}` : ''; };
 
   /* 평일에 걸리는 공휴일. 음력 명절과 대체공휴일은 해마다 추가한다. */
   const HOLIDAYS = {
@@ -282,6 +284,6 @@ const Logic = (() => {
     for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
     return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, tags, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
+  return { ymd, parse, isDate, add, dow, weekend, today, when, HOLIDAYS, holidayFn, nextBiz, brokers, label, tags, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

@@ -225,3 +225,11 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 @media(max-width:760px){.room{grid-template-columns:minmax(0,1fr);padding:20px 18px;gap:14px}.room .ri{display:none}.room h2{font-size:24px}}
 .room p b{display:inline-block}
 .room .rt2{font-size:20px;font-weight:700;margin-bottom:8px}
+/* 기준일과 출처, 저장 안내, 달력 색 설명 */
+.asof{font-size:17px;max-width:none;word-break:keep-all;color:var(--soft)}.ttl>span{word-break:keep-all;line-height:1.35}
+.keep{background:var(--cream);border-radius:8px;padding:12px 16px;margin:0 0 18px;max-width:none;font-size:17px;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;justify-content:space-between;word-break:keep-all}.keep a,.keep .lk{color:var(--go);font-weight:700;font-size:17px}.empty+.keep{margin-top:18px}#dlg .keep{margin:12px 0 0}
+.lgd{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:16px}.lgd li{display:flex;align-items:center;gap:7px;white-space:nowrap}.lgd b{color:#1d1916;padding:2px 9px;font-size:15px}
+.does{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px}.does li{display:grid;grid-template-columns:172px minmax(0,1fr);gap:4px 16px;align-items:center;word-break:keep-all;font-size:17px}
+.hero .who{margin:20px 0 0}
+@media(max-width:600px){.does li{grid-template-columns:minmax(0,1fr)}.does .btn{justify-self:start}.does li+li{margin-top:6px}.hero .who{margin-top:14px}.lgd{gap:8px 14px}}
+@media(max-width:600px){.hero .who{max-width:calc(100% - 126px);gap:8px;font-size:14.5px}.hero .who img{width:54px;height:54px}.hero .who b{font-size:18px;display:block}.hero .who br{display:none}.hero .who em{margin:4px 0 0;display:inline-block}}

@@ -111,10 +111,12 @@ const LocalStore = () => {
     addEventListener('storage', e => { if (e.key === null || Object.values(K).includes(e.key)) send(); });
     try {
       const get = async f => { const r = await fetch(f, { cache: 'no-cache' }); if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); };
-      const soft = f => get(f).then(x => x.stocks || []).catch(e => { console.error(e); return []; });
+      const soft = f => get(f).catch(e => { console.error(e); return {}; });
       const [j, auto, past] = await Promise.all([get('schedule.json'), soft('dart.json'), soft('dart-past.json')]);
-      const ids = new Set(auto.map(s => s.id));
-      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], [...past.filter(s => !ids.has(s.id)), ...auto], Logic.holidayFn(j.holidays || {})), true);
+      const now = auto.stocks || [], ids = new Set(now.map(s => s.id));
+      /* DART를 실제로 확인한 시각. from보다 앞선 달은 지난 자료(dart-past.json)라 그 파일의 시각을 쓴다. */
+      on.checked?.({ at: auto.checked, from: now.map(s => s.subStart).filter(Boolean).sort()[0]?.slice(0, 7), past: past.checked });
+      on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], [...(past.stocks || []).filter(s => !ids.has(s.id)), ...now], Logic.holidayFn(j.holidays || {})), true);
     } catch (e) { console.error(e); on.fail('공모주 일정을 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'); }
   }
   return {
