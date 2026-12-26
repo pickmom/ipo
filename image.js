@@ -47,9 +47,14 @@ const Picture = (() => {
     const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1));
     let yy = top;
     weeks.forEach((w, wi) => {
+      /* 막대, 칸 선, 글자 순서로 그려서 두 칸에 걸친 글자를 선이 가르지 않게 한다. */
+      for (const e of w.ev) rect(X + e.col * CW, yy + 24 + e.row * ROW, e.span * CW, ROW * (e.tall ? 2 : 1), BG[e.kind]);
+      g.strokeStyle = '#bfbfbf'; g.lineWidth = 1; g.beginPath();
+      for (let i = 0; i <= 5; i++) { g.moveTo(X + i * CW + .5, yy); g.lineTo(X + i * CW + .5, yy + hs[wi]); }
+      g.moveTo(X, yy + hs[wi] + .5); g.lineTo(R, yy + hs[wi] + .5); g.stroke();
       for (const e of w.ev) {
         const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
-        const tag = tagOf(e), tall = e.tall ? ROW : 0; rect(x, y0, e.span * CW, ROW + tall, BG[e.kind]);
+        const tag = tagOf(e), tall = e.tall ? ROW : 0;
         const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/' }[e.kind] + L.label(s) + (tall ? '' : tag) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
         const p = (e.kind === 'list' || e.kind === 'put') && s.price ? ' ' + won(s.price) : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
@@ -59,10 +64,7 @@ const Picture = (() => {
         if (e.band) { font(14.5); text(`${won(s.low)}-${won(s.high)}`, x + CW - 4, y0 + tall + ROW * 1.5 + 1, INK, 'right'); }
       }
       w.days.forEach((d, i) => { if (d) { font(15); text(d.slice(8), X + CW * (i + 1) - 23, yy + 13, isHol(d) ? '#e00000' : INK, 'right'); } });
-      if (spot?.week === wi && logo) { const lw = 165, lh = lw * logo.height / logo.width, dy = spot.dated ? 22 : 0; rect(X + spot.col * CW, yy + dy, spot.span * CW, hs[wi] - dy, '#fff'); if (dy) rect(X + spot.col * CW, yy, CW - 50, dy, '#fff'); g.drawImage(logo, X + spot.col * CW + (spot.span * CW - lw) / 2, yy + dy + (hs[wi] - dy - lh) / 2, lw, lh); }
-      g.strokeStyle = '#bfbfbf'; g.lineWidth = 1; g.beginPath();
-      for (let i = 0; i <= 5; i++) { g.moveTo(X + i * CW + .5, yy); g.lineTo(X + i * CW + .5, yy + hs[wi]); }
-      g.moveTo(X, yy + hs[wi] + .5); g.lineTo(R, yy + hs[wi] + .5); g.stroke();
+      if (spot?.week === wi && logo) { const lw = 165, lh = lw * logo.height / logo.width, dy = spot.dated ? 22 : 0; rect(X + spot.col * CW + 1, yy + dy, spot.span * CW - 1, hs[wi] - dy, '#fff'); if (dy) rect(X + spot.col * CW + 1, yy, CW - 51, dy, '#fff'); g.drawImage(logo, X + spot.col * CW + (spot.span * CW - lw) / 2, yy + dy + (hs[wi] - dy - lh) / 2, lw, lh); }
       yy += hs[wi];
     });
     rect(X, top - 2, CW * 5, 2, '#111');
