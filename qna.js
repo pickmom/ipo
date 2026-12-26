@@ -67,7 +67,7 @@ globalThis.Qna = (() => {
 
   /* 픽맘의 카카오톡 오픈 채팅방. 첫 화면에는 카드로, Q&A에는 한 줄로 나온다. */
   const ROOM = 'https://open.kakao.com/o/p5e3EQ2i';
-  const room = () => `<section class="room"><span class="ri" aria-hidden="true">💬</span><div><p>자산메이커 픽맘의 카카오톡 오픈 채팅방</p><h2>모든 재테크 수단 동원하기</h2><p>공모주, 주식, 앱테크 이야기를 편하게 나누는 방이에요. 궁금한 건 언제든 물어보세요. <b>종목 추천은 하지 않아요.</b></p></div><a class="btn" href="${ROOM}" target="_blank" rel="noopener">오픈 채팅방 들어가기</a></section>`;
+  const room = () => `<section class="room"><span class="ri" aria-hidden="true">💬</span><div><p>자산메이커 픽맘의 카카오톡 오픈 채팅방</p><h2>재테크 비상금 캐는 방</h2><p class="rt2">공모주ㆍ피클ㆍ앱테크ㆍ주식</p><p>돈 모으는 이야기를 편하게 나누는 방이에요. 궁금한 건 언제든 물어보세요. <b>종목 추천은 하지 않아요.</b></p></div><a class="btn" href="${ROOM}" target="_blank" rel="noopener">오픈 채팅방 들어가기</a></section>`;
 
   function view() {
     if (Q.login) return manage();
