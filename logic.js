@@ -183,6 +183,26 @@ const Logic = (() => {
   /* 투자기록에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
   const monthOf = (r, c) => (c.events.length ? c.events[c.events.length - 1].date : r.subEnd || r.created || today()).slice(0, 7);
 
+  /* 아직 팔지 않은 주식을 종목별로 묶는다. 배정 수량보다 판 수량이 적으면 남은 만큼이 보유분이고, 다 팔면 저절로 빠진다.
+     info(r): 그 기록의 { key, listing, spac, price }. price: { date, close, factor, old } 최근 장마감 주가이고 없으면 null, old는 더는 새 주가가 나오지 않는 종목.
+     factor는 상장 뒤 무상증자나 액면분할로 기준가가 바뀐 비율이다. 공모가 기준으로 되돌려 견준다.
+     held: 상장한 종목, wait: 배정받고 상장을 기다리는 종목. 둘 다 상장일이 오래된 것부터. */
+  function holdings(recs, now, info) {
+    const map = new Map();
+    for (const r of recs) {
+      const left = calc(r).left; if (!left) continue;
+      const i = info(r), g = map.get(i.key) || { key: i.key, name: r.name, listing: i.listing || '', wait: !!i.wait || i.listing > now, spac: !!i.spac, price: i.price || null, offer: r.offer || null, rows: [], left: 0, cost: 0, value: 0 };
+      g.rows.push({ r, left }); g.left += left; g.cost += (r.offer || 0) * left;
+      if (g.price) g.value += g.price.close / (i.price?.factor || 1) * left;
+      if (!r.offer) g.noOffer = true;
+      map.set(i.key, g);
+    }
+    const all = [...map.values()].sort((a, b) => (a.listing || '9').localeCompare(b.listing || '9') || a.name.localeCompare(b.name, 'ko'));
+    for (const g of all) { g.days = g.listing && !g.wait ? daysTo(now, g.listing) : null; g.gain = g.price && !g.price.old && !g.noOffer && !g.wait ? g.value - g.cost : null; g.pct = g.gain == null ? null : g.gain / g.cost * 100; }
+    const held = all.filter(g => !g.wait), priced = held.filter(g => g.gain != null), sum = (l, k) => l.reduce((a, g) => a + g[k], 0);
+    return { held, wait: all.filter(g => g.wait), cost: sum(held, 'cost'), priced: priced.length, base: sum(priced, 'cost'), value: sum(priced, 'value'), gain: sum(priced, 'gain') };
+  }
+
   function totals(recs, now) {
     const t = { all: 0, year: 0, month: 0 };
     for (const r of recs) for (const e of calc(r).events) {
@@ -212,6 +232,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, holdings, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

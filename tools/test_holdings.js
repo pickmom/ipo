@@ -1,0 +1,13 @@
+const assert = require('node:assert'), L = require('../logic.js');
+const r = (id, name, alloc, sells = [], o) => ({ id, name, owner: id, offer: 1000, alloc, tax: .2, fee: 0, listing: '2026-01-05', sells: sells.map(qty => ({ date: '2026-01-06', price: 1, qty })), ...o });
+const P = { 가: { date: '2026-02-01', close: 1200 }, 나: { date: '2026-02-01', close: 600, factor: .5 }, 폐지: { date: '2026-01-20', close: 1, old: true } };
+const info = x => ({ key: x.name, listing: x.listing, spac: false, price: P[x.name] });
+const h = L.holdings([r('a', '가', 5, [2]), r('b', '가', 4), r('c', '가', 3, [3]), r('d', '가', 0), r('e', '가', null), r('f', '나', 2), r('g', '앞날', 7, [], { listing: '2026-02-03' }), r('h', '폐지', 1), r('i', '모름', 1, [], { listing: '' })], '2026-02-02', info);
+assert.deepEqual(h.held.map(g => [g.name, g.left, g.rows.length, g.days, g.gain]), [['가', 7, 2, 28, 1400], ['나', 2, 1, 28, 400], ['폐지', 1, 1, 28, null], ['모름', 1, 1, null, null]]);
+assert.deepEqual([h.wait.map(g => g.name), h.cost, h.priced, h.base, h.value, h.gain], [['앞날'], 11000, 2, 9000, 10800, 1800]);
+assert.equal(L.holdings([], '2026-02-02', info).held.length, 0);
+global.Logic = L; const R = require('../recent.js');
+assert.equal(R.find({ name: '가', listing: 'x' }), null);
+R.set({ stocks: [{ name: '가', listing: '2026-01-05', date: '2026-02-01', close: 9 }, { name: '나', listing: '2026-01-05', date: '2026-01-09', close: 9, factor: .5 }] });
+assert.deepEqual([R.find({ name: ' 가', listing: '2026-01-05' }).old, R.find({ name: '나', listing: '2026-01-05' }).old, R.find({ name: '가', listing: '2026-01-06' })], [false, true, null]);
+console.log('보유 종목 시험 통과');
