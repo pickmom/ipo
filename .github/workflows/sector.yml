@@ -25,5 +25,9 @@ jobs:
           PART: ${{ matrix.part }}
           NAMES: ${{ inputs.names }}
           FIND: ${{ inputs.find }}
-          FULL: ${{ inputs.find == 'FULL' && '1' || '' }}
-        run: set -f; python3 tools/capital_read.py $NAMES
+          FULL: ${{ startsWith(inputs.find, 'FULL') && '1' || '' }}
+          LATEST: ${{ endsWith(inputs.find, 'LATEST') && '1' || '' }}
+        run: |
+          set -f
+          git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- dart.json dart-past.json
+          python3 tools/capital_read.py $NAMES

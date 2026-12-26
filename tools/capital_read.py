@@ -2,7 +2,7 @@
 공시에 적힌 글만 뽑고 계산은 하지 않는다. 결과는 작업 기록에만 나온다.
 
 사용법: DART_API_KEY=... python3 tools/capital_read.py [회사 이름 ...]   (이름이 없으면 스팩과 철회를 뺀 상장 종목)
-FULL=1이면 문서 전체를 낸다.
+FULL=1이면 문서 전체를 낸다. LATEST=1이면 처음 낸 신고서 대신 마지막으로 고친 신고서를 읽는다.
 """
 import base64
 import gzip
@@ -50,9 +50,10 @@ def windows(text):
 def read(s, again=2):
     signal.signal(signal.SIGALRM, late)
     signal.alarm(90)
-    out = {'id': s['id'], 'name': s['name']}
+    number = s['url'][-14:] if os.environ.get('LATEST') else s['id'][1:]
+    out = {'id': s['id'], 'name': s['name'], 'read': number}
     try:
-        text = document(s['id'][1:])
+        text = document(number)
         out['size'] = len(text)
         out['text' if os.environ.get('FULL') else 'parts'] = text if os.environ.get('FULL') else windows(text)
     except (DartError, Late) as e:
