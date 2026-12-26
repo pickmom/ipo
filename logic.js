@@ -50,9 +50,9 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     only: 'sub' | 'refund' | 'list' | 'lock' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
-  function layout(month, stocks, isHol, { only = '', sells = [], locks = null } = {}) {
-    const on = k => !only || only === k;
+     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+  function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null } = {}) {
+    const on = k => !kinds || kinds.includes(k);
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
       const days = wk.map(d => d < `${month}-01` ? null : d), ev = [];
