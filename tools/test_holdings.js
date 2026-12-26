@@ -10,6 +10,8 @@ const pb = (listing, o) => L.putback({ listing, price: 23000, demand: { putback:
 assert.deepEqual([pb('2026-08-25').end, pb('2026-08-25').price, pb('2026-08-25').on, pb('2026-08-25').left], ['2027-02-25', 20700, true, 61]);
 assert.deepEqual([pb('2026-08-31').end, pb('2026-08-06', { putbackRoll: true }).end, pb('2026-08-06').end], ['2027-02-28', '2027-02-09', '2027-02-06']);
 assert.deepEqual([pb('2026-06-26').on, pb('2026-06-25').over, pb('2026-08-25', { putbackMonths: null }).end, pb('2026-08-25', { putback: false })], [true, true, '', null]);
+const cal = (listing, o) => L.layout('2027-02', [{ id: 'a', name: '가', listing, price: 1000, demand: { putback: true, putbackMonths: 6, ...o } }], () => false, { kinds: ['put'] }).flatMap(w => w.ev.map(e => [e.kind, w.days[e.col]]));
+assert.deepEqual([cal('2026-08-25'), cal('2026-08-06', { putbackRoll: true }), cal('2026-08-06'), cal('2026-08-25', { putbackMonths: null })], [[['put', '2027-02-25']], [['put', '2027-02-08']], [['put', '2027-02-05']], []]);
 global.Logic = L; const R = require('../recent.js');
 assert.equal(R.find({ name: '가', listing: 'x' }), null);
 R.set({ stocks: [{ name: '가', listing: '2026-01-05', date: '2026-02-01', close: 9 }, { name: '나', listing: '2026-01-05', date: '2026-01-09', close: 9, factor: .5 }] });

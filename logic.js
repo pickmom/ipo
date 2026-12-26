@@ -50,9 +50,9 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     only: 'sub' | 'refund' | 'list' | 'lock' | 'sell' 중 하나면 그 일정만. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
-  function layout(month, stocks, isHol, { only = '', sells = [], locks = null } = {}) {
-    const on = k => !only || only === k;
+     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+  function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null } = {}) {
+    const on = k => !kinds || kinds.includes(k);
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
       const days = wk.map(d => d < `${month}-01` ? null : d), ev = [];
@@ -67,6 +67,7 @@ const Logic = (() => {
         if (s.withdrawn) continue;
         if (on('list') && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
         if (on('lock') && locks?.(s)) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
+        if (on('put')) { const p = putback(s, '', isHol); if (p && at(p.day) >= 0) ev.push({ s, kind: 'put', col: at(p.day), span: 1, o: 3.5 }); }
         if (on('refund') && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
       }
       if (on('sell')) for (const x of sells) if (at(x.date) >= 0) ev.push({ s: { name: x.name }, rec: x.id, qty: x.qty, kind: 'sell', col: at(x.date), span: 1, o: 4 });
@@ -186,7 +187,9 @@ const Logic = (() => {
     const d = s?.demand; if (!d || d.putback !== true || s.withdrawn) return null;
     let end = '';
     if (d.putbackMonths && s.listing) { const [y, m, day] = s.listing.split('-').map(Number), n = d.putbackMonths; end = ymd(new Date(y, m - 1 + n, Math.min(day, new Date(y, m + n, 0).getDate()))); while (d.putbackRoll && (weekend(end) || isHol(end))) end = add(end, 1); }
-    return { end, months: d.putbackMonths || null, rate: d.putbackRate || null, price: d.putbackRate && s.price ? Math.round(s.price * d.putbackRate / 100) : null, on: !!end && s.listing <= now && now <= end, over: !!end && now > end, left: end ? daysTo(end, now) : null };
+    /* day: 달력에 놓을 날. 마지막 날이 쉬는 날인데 미룬다는 말이 공시에 없으면, 늦지 않도록 그 앞 영업일에 놓는다. */
+    let day = end; while (day && (weekend(day) || isHol(day))) day = add(day, -1);
+    return { end, day, months: d.putbackMonths || null, rate: d.putbackRate || null, price: d.putbackRate && s.price ? Math.round(s.price * d.putbackRate / 100) : null, on: !!end && s.listing <= now && now <= end, over: !!end && now > end, left: end ? daysTo(end, now) : null };
   }
 
   /* 환매청구권의 지금 가격. 지수가 상장 직전 거래일보다 10% 넘게 내리면 공모가의 rate% × (1.1 + 지수 등락률)로 낮아진다. fall: 지수 등락률(%). */
@@ -244,6 +247,27 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, stats };
+  /* 한 달의 손익을 기록별로 푼다. 월별 막대와 같은 기준(첫 매도 달에 청약 수수료와 대출비용을 뺀다)이라 items의 net을 더하면 stats의 그 달 값이 된다.
+     tried, got은 그 달에 청약한 횟수와 당첨 횟수다. */
+  function monthStats(recs, month) {
+    const t = { month, net: 0, basis: 0, fees: 0, tried: 0, got: 0, items: [] };
+    for (const r of recs) {
+      const c = calc(r), ev = c.events.filter(e => e.date.startsWith(month));
+      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(month)) { t.tried++; if (r.alloc > 0) t.got++; }
+      if (!ev.length) continue;
+      const sells = (r.sells || []).filter(x => x.date.startsWith(month)).sort((a, b) => a.date < b.date ? -1 : 1);
+      const net = ev.reduce((a, e) => a + e.net, 0), basis = sells.reduce((a, x) => a + x.qty * (r.offer || 0), 0), amt = sells.reduce((a, x) => a + x.qty * x.price, 0);
+      t.items.push({ r, sells, net, basis, fees: amt - basis - net });
+      t.net += net; t.basis += basis; t.fees += amt - basis - net;
+    }
+    return t;
+  }
+  /* 월별 손익을 종목이나 계좌처럼 한 가지 기준으로 묶는다. 많이 번 순서. */
+  function groupBy(items, key) {
+    const m = new Map();
+    for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
+    return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
+  }
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

@@ -1,14 +1,14 @@
 /* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 투자기록은 넣지 않는다. */
 const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' };
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
   async function draw(month, stocks, isHol, credit, source) {
     const weeks = L.layout(month, stocks, isHol), sum = L.summary(month, stocks), [y, m] = month.split('-').map(Number);
     const tally = l => l.map(([b, n]) => b + (n > 1 ? n : '')).join(', ');
-    const words = credit + source + '자산메이커 픽맘' + stocks.map(L.label).join('') + '년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
+    const words = credit + source + '자산메이커 픽맘' + stocks.map(L.label).join('') + '환매청상/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
     await Promise.all([600, 700].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans KR"`, words).catch(() => {})));
     const logo = await load('logo.png');
     const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -46,8 +46,8 @@ const Picture = (() => {
       for (const e of w.ev) {
         const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
         rect(x, y0, e.span * CW, ROW, BG[e.kind]);
-        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
-        const p = e.kind === 'list' && s.price ? ' ' + won(s.price) : '';
+        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
+        const p = (e.kind === 'list' || e.kind === 'put') && s.price ? ' ' + won(s.price) : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
         text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
         if (p) { const nw = g.measureText(name).width; font(14.5); text(p, x + 4 + nw, y0 + ROW / 2 + 1, PRICE[L.priceClass(s)] || '#111'); }

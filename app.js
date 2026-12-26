@@ -5,12 +5,17 @@ const won = n => n == null ? '' : Math.round(n).toLocaleString('ko-KR');
 const sign = n => (n > 0 ? '+' : '') + won(n) + '원', tone = n => n > 0 ? 'up' : n < 0 ? 'down' : '';
 const md = s => s ? `${+s.slice(5, 7)}/${+s.slice(8)}(${'일월화수목금토'[L.dow(s)]})` : '';
 const num = v => { const t = String(v ?? '').replace(/[,\s원]/g, ''); return t === '' ? null : /^\d+(\.\d+)?$/.test(t) ? +t : NaN; };
-const VIEWS = ['home', 'calendar', 'plan', 'ledger', 'stats', ...(globalThis.Qna ? ['qna'] : []), ...(globalThis.Guide ? ['guide'] : []), ...(globalThis.News ? ['news'] : [])], KIND = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', lock: '보/', sell: '매/' };
-const S = { month: L.today().slice(0, 7), only: '', mine: false, demo: null, stocks: [], recs: [], set: {}, setOk: false, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', year: L.today().slice(0, 4), ret: { year: '', one: false, open: false, spac: false, sort: 'new', all: false }, form: null };
+const VIEWS = ['home', 'calendar', 'plan', 'ledger', 'stats', ...(globalThis.Qna ? ['qna'] : []), ...(globalThis.Guide ? ['guide'] : []), ...(globalThis.News ? ['news'] : [])], KIND = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/', lock: '보/', sell: '매/' };
+/* 달력에서 켜고 끄는 일정 종류. my는 내 매도와 내가 기록한 종목의 보호예수 해제다. 고른 내용은 이 브라우저에 남는다. */
+const KINDS = [['sub', '청약'], ['refund', '환불'], ['list', '상장'], ['put', '환매'], ['lock', '보호예수'], ['my', '내 일정']], BASE = ['sub', 'refund', 'list', 'put', 'my'], KEEP = 'gongmoju.kinds';
+/* v2: '환매'가 생긴 뒤에 고른 것이라는 표시. 그 전에 저장한 분에게는 환매를 켜서 보여 준다. */
+const kindsNow = () => { try { const l = JSON.parse(localStorage.getItem(KEEP)); if (Array.isArray(l)) return KINDS.map(x => x[0]).filter(k => l.includes(k) || (k === 'put' && l.length && !l.includes('v2'))); } catch {} return [...BASE]; };
+const setKinds = l => { S.kinds = l; try { localStorage.setItem(KEEP, JSON.stringify([...l, 'v2'])); } catch {} };
+const S = { month: L.today().slice(0, 7), kinds: kindsNow(), mine: false, demo: null, stocks: [], recs: [], set: {}, setOk: false, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', year: L.today().slice(0, 4), ret: { year: '', one: false, open: false, spac: false, sort: 'new', all: false }, form: null };
 const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '투자기록은 본인에게만 보여요.';
 const rate = () => ({ tax: S.set.tax ?? 0.2, fee: S.set.fee ?? 0.015 });
 const isHol = s => L.holidayFn(S.hol)(s), stock = id => S.stocks.find(s => s.id === id);
-const view = () => { const h = location.hash.slice(1); return h === 'backup' || h === 'holding' ? 'ledger' : h === 'mystats' || globalThis.Returns?.has(h) ? 'stats' : globalThis.Guide?.has(h) ? 'guide' : globalThis.News?.has(h) ? 'news' : VIEWS.includes(h) ? h : 'home'; };
+const view = () => { const h = location.hash.slice(1); return h === 'backup' || h === 'holding' ? 'ledger' : h.split('/')[0] === 'mystats' || globalThis.Returns?.has(h) ? 'stats' : globalThis.Guide?.has(h) ? 'guide' : globalThis.News?.has(h) ? 'news' : VIEWS.includes(h) ? h : 'home'; };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -58,7 +63,7 @@ const evText = e => {
   if (e.nth > 1) t += ` <span class="evn">${e.nth}일차</span>`;
   if (e.kind === 'lock') return KIND.lock + esc(s.name) + ` ${esc(e.after)}`;
   if (e.kind === 'off') t += ' <span class="evn">*철회*</span>';
-  if (e.kind === 'list' && s.price) t += ` <span class="${L.priceClass(s)}">${won(s.price)}</span>`;
+  if ((e.kind === 'list' || e.kind === 'put') && s.price) t += ` <span class="${L.priceClass(s)}">${won(s.price)}</span>`;
   return t;
 };
 /* 종목 한 줄: 종목명, 날짜(종목명과 같은 크기), 공모가, 증권사. 좁으면 글씨를 줄이지 않고 다음 줄로 넘긴다. */
@@ -96,7 +101,7 @@ function home() {
     ['상장일 손익', '매도가와 수량을 적으면 순수익이 계산돼요.', '<a href="#ledger">투자기록 열기</a>'],
     ['통계로 돌아보기', '월별, 계좌별 수익을 확인해요.', '<a href="#mystats">통계 보기</a>']
   ].map(([t, d, go]) => `<li><h3>${t}</h3><p>${d}</p><p class="go2">${go}</p></li>`).join('')}</ol></section>
-  <section class="tabs3"><h2>탭마다 하는 일</h2><ul>${tab('calendar', '1. 달력', '한 달의 공모주 일정을 한 장으로 봐요.', ['청약은 초록, 스팩은 하늘, 환불은 회색, 상장은 살구색이에요.', '원하는 달로 바로 가고, 청약이나 상장만 골라 볼 수도 있어요.', '한 달 달력을 이미지 한 장으로 받을 수 있어요.'], '<i class="sub" style="grid-area:1/1/2/3"></i><i class="list" style="grid-area:1/4/2/5"></i><i class="spac" style="grid-area:2/2/3/4"></i><i class="refund" style="grid-area:2/5/3/6"></i><i class="sub" style="grid-area:3/3/4/5"></i><i class="list" style="grid-area:3/1/4/2"></i>')}${tab('plan', '2. 계획', '가족 계좌의 증거금을 미리 맞춰 봐요.', ['계좌마다 나가는 날과 돌려받는 날을 이어서 계산해요.', '다음 청약에 쓸 돈이 모자라면 얼마인지 알려 줘요.', '청약한 뒤에는 투자기록으로 바로 옮겨요.'], '<p><span>청약</span><b>-400,000원</b></p><p><span>환불</span><b>+400,000원</b></p><p><span>다음 청약</span><b class="okc">가능</b></p>')}${tab('ledger', '3. 투자기록', '계좌마다 청약부터 매도까지 적어요.', ['달마다 묶어서 소계를 보여 줘요.', '연도, 계좌, 증권사로 찾아볼 수 있어요.', '엑셀용 파일과 백업 파일로 내려받아요.'], '<p><span>본인</span><b class="up">+38,000원</b></p><p><span>배우자</span><b class="up">+21,500원</b></p><p><span>자녀</span><b class="down">-2,000원</b></p>')}${tab('stats', '4. 통계', '얼마나 벌었는지 한눈에 봐요.', ['월별 수익과 해마다 쌓인 수익이 나와요.', '당첨 횟수와 수익 낸 매도 횟수를 세어 줘요.', '증권사, 계좌, 종목별로 비교해요.', ...(globalThis.Returns ? ['상장한 공모주의 균등 배정 수익률도 볼 수 있어요.'] : [])], [35, 60, 22, 80, 48, 95].map(h => `<i style="height:${h}%"></i>`).join(''))}${globalThis.Qna ? tab('qna', '5. Q&amp;A', '궁금한 점을 픽맘에게 물어봐요.', ['내가 남긴 질문은 나와 픽맘만 볼 수 있어요.', '질문할 때 정한 비밀번호로 열면 답변이 보여요.', '자주 묻는 질문은 누구나 볼 수 있어요.'], '<p><span>🔒 비공개 질문</span><b>답변 완료</b></p><p><span>🔒 비공개 질문</span><b>답변 완료</b></p><p><span>🔒 비공개 질문</span><b>답변 대기</b></p>') : ''}</ul></section>
+  <section class="tabs3"><h2>탭마다 하는 일</h2><ul>${tab('calendar', '1. 달력', '한 달의 공모주 일정을 한 장으로 봐요.', ['청약은 초록, 스팩은 하늘, 환불은 회색, 상장은 살구색, 환매청구권 마지막 날은 분홍이에요.', '원하는 달로 바로 가고, 청약, 환불, 상장을 각각 켜고 끌 수 있어요.', '한 달 달력을 이미지 한 장으로 받을 수 있어요.'], '<i class="sub" style="grid-area:1/1/2/3"></i><i class="list" style="grid-area:1/4/2/5"></i><i class="spac" style="grid-area:2/2/3/4"></i><i class="refund" style="grid-area:2/5/3/6"></i><i class="sub" style="grid-area:3/3/4/5"></i><i class="list" style="grid-area:3/1/4/2"></i>')}${tab('plan', '2. 계획', '가족 계좌의 증거금을 미리 맞춰 봐요.', ['계좌마다 나가는 날과 돌려받는 날을 이어서 계산해요.', '다음 청약에 쓸 돈이 모자라면 얼마인지 알려 줘요.', '청약한 뒤에는 투자기록으로 바로 옮겨요.'], '<p><span>청약</span><b>-400,000원</b></p><p><span>환불</span><b>+400,000원</b></p><p><span>다음 청약</span><b class="okc">가능</b></p>')}${tab('ledger', '3. 투자기록', '계좌마다 청약부터 매도까지 적어요.', ['달마다 묶어서 소계를 보여 줘요.', '연도, 계좌, 증권사로 찾아볼 수 있어요.', '엑셀용 파일과 백업 파일로 내려받아요.'], '<p><span>본인</span><b class="up">+38,000원</b></p><p><span>배우자</span><b class="up">+21,500원</b></p><p><span>자녀</span><b class="down">-2,000원</b></p>')}${tab('stats', '4. 통계', '얼마나 벌었는지 한눈에 봐요.', ['월별 수익과 해마다 쌓인 수익이 나와요.', '당첨 횟수와 수익 낸 매도 횟수를 세어 줘요.', '증권사, 계좌, 종목별로 비교해요.', ...(globalThis.Returns ? ['상장한 공모주의 균등 배정 수익률도 볼 수 있어요.'] : [])], [35, 60, 22, 80, 48, 95].map(h => `<i style="height:${h}%"></i>`).join(''))}${globalThis.Qna ? tab('qna', '5. Q&amp;A', '궁금한 점을 픽맘에게 물어봐요.', ['내가 남긴 질문은 나와 픽맘만 볼 수 있어요.', '질문할 때 정한 비밀번호로 열면 답변이 보여요.', '자주 묻는 질문은 누구나 볼 수 있어요.'], '<p><span>🔒 비공개 질문</span><b>답변 완료</b></p><p><span>🔒 비공개 질문</span><b>답변 완료</b></p><p><span>🔒 비공개 질문</span><b>답변 대기</b></p>') : ''}</ul></section>
   <section class="know"><h2>알아두세요</h2><ul><li>${WHERE}</li>${Store.local && !APP.on ? '<li>휴대폰 홈 화면에 추가하면 앱처럼 열 수 있어요. <button class="lk" data-a="install">설치 방법 보기</button></li>' : ''}<li>투자기록이 어떻게 보이는지 궁금하면 <button class="lk" data-a="tour">예시로 둘러보세요</button>.</li></ul></section>`;
 }
 
@@ -106,13 +111,14 @@ function calendar() {
   const [y, m] = S.month.split('-').map(Number), now = L.today(), mineIds = new Set(R().map(r => r.stockId).filter(Boolean));
   const stocks = S.mine ? S.stocks.filter(s => mineIds.has(s.id)) : S.stocks, sum = L.summary(S.month, stocks);
   const sells = R().flatMap(r => (r.sells || []).map(x => ({ id: r.id, name: r.name, date: x.date, qty: x.qty, price: x.price, owner: r.owner })));
-  const wks = L.layout(S.month, stocks, isHol, { only: S.only, sells, locks: s => S.only === 'lock' || mineIds.has(s.id) });
+  const on = k => S.kinds.includes(k), hasLock = S.stocks.some(s => s.lockups?.length), lockOn = s => on('lock') || mineIds.has(s.id);
+  const wks = L.layout(S.month, stocks, isHol, { kinds: [...S.kinds, ...(on('my') ? ['sell', 'lock'] : [])], sells, locks: lockOn });
   /* 다음 청약 | 다음 상장 */
   const up = L.upcoming(S.stocks, now), when = s => md(s.subStart) + (s.subEnd && s.subEnd !== s.subStart ? ` ~ ${md(s.subEnd)}` : '');
   const panel = (k, t, o, date, live) => `<section class="${k}"><h2>${t}${o.first.length ? ` <b>${o.days === 1 ? '내일' : o.days ? o.days + '일 뒤' : live}</b>` : ''}</h2>${o.first.map(s => `<button data-a="stock" data-v="${esc(s.id)}"><span class="ln">${lineUp(s, date(s))}</span></button>`).join('') || '<p>아직 등록된 일정이 없어요.</p>'}${o.later.length ? `<ul>${o.later.map(s => `<li><button data-a="stock" data-v="${esc(s.id)}"><span class="ln">${lineUp(s, date(s))}</span></button></li>`).join('')}</ul>` : ''}</section>`;
   const next = !S.ok ? '' : `<div class="next">${panel('n-sub', '다음 청약', up.sub, when, '지금 청약 중')}${panel('n-list', '다음 상장', up.list, s => md(s.listing), '오늘')}</div>`;
-  const tabs = [['sub', '청약'], ['refund', '환불'], ['list', '상장'], ...(S.stocks.some(s => s.lockups?.length) ? [['lock', '보호예수']] : []), ['sell', '내 매도']];
-  const bar = `<div class="bar"><div class="tabs" role="group" aria-label="일정 종류">${tabs.map(([k, t]) => `<button class="btn ${k}" data-a="only" data-v="${k}" aria-pressed="${S.only === k}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label><span class="sp"></span><button class="btn" data-a="image">이미지로 저장</button>${S.editor ? '<button class="btn" data-a="newstock">일정 추가</button>' : ''}</div>`;
+  const tabs = KINDS.filter(([k]) => k !== 'lock' || hasLock);
+  const bar = `<div class="bar"><div class="tabs" role="group" aria-label="달력에 보일 일정">${tabs.map(([k, t]) => `<button class="btn ${k}" id="kind-${k}" data-a="kind" data-v="${k}" aria-pressed="${on(k)}">${t}</button>`).join('')}</div><label class="ck"><input type="checkbox" id="mine"${S.mine ? ' checked' : ''}>내가 기록한 종목만 보기</label><span class="sp"></span><button class="btn" data-a="image">이미지로 저장</button>${S.editor ? '<button class="btn" data-a="newstock">일정 추가</button>' : ''}</div>`;
   /* 달력 */
   const tally = l => l.map(([b, n]) => esc(b) + (n > 1 ? n : '')).join(', ');
   const spot = L.logoSpot(wks);
@@ -129,9 +135,15 @@ function calendar() {
   const line = (d, k, a, id, name, sub, key) => `<li><button data-a="${a}" data-v="${esc(id)}"><b class="${k}">${+d.slice(8)}<small>${'일월화수목금토'[L.dow(d)]}요일</small></b><span><strong>${esc(name)}${a === 'stock' ? memoMark(stock(id)) : ''}</strong><small>${sub}</small>${key ? `<small class="key">${key}</small>` : ''}</span>${a === 'stock' ? MORE : ''}</button></li>`;
   const group = (k, f, t) => { const l = stocks.filter(s => s[f]?.startsWith(S.month) && (k === 'sub' || !s.withdrawn)).sort((a, b) => a[f] < b[f] ? -1 : a[f] > b[f] ? 1 : (a.seq || 0) - (b.seq || 0)); return part(`이달 ${t} 종목`, l.map(s => line(s[f], s.withdrawn ? 'off' : k === 'sub' && s.spac ? 'spac' : k, 'stock', s.id, s.name, [s.withdrawn ? '공모 철회' : price(s), esc(L.brokers(s).join(', '))].filter(Boolean).join(' · ') + (k === 'sub' ? ' ' + sector(s) : ''), keyFig(k, s)))); };
   const part = (t, l) => `<section><h2>${t} <small>${l.length}</small></h2>${l.length ? `<ul class="rows">${l.join('')}</ul>` : `<p class="soft">${S.ok ? '이 달에는 없어요.' : '불러오는 중이에요.'}</p>`}</section>`;
-  const mySells = () => part('이달 내 매도', sells.filter(x => x.date.startsWith(S.month)).sort((a, b) => a.date < b.date ? -1 : 1).map(x => line(x.date, 'sell', 'rec', x.id, x.name, [esc(x.owner), `${won(x.price)}원 × ${won(x.qty)}주`].filter(Boolean).join(' · '))));
-  const lists = { '': () => group('sub', 'subStart', '청약') + group('list', 'listing', '상장'), sub: () => group('sub', 'subStart', '청약'), refund: () => group('refund', 'refund', '환불'), list: () => group('list', 'listing', '상장'), lock: () => part('이달 보호예수 해제', stocks.flatMap(s => s.withdrawn ? [] : (s.lockups || []).filter(u => u.date?.startsWith(S.month)).map(u => ({ s, u }))).sort((a, b) => a.u.date < b.u.date ? -1 : 1).map(({ s, u }) => line(u.date, 'lock', 'stock', s.id, s.name, lockText(u)))), sell: mySells }[S.only]();
-  return next + bar + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제(내가 기록한 종목) · ' : ''}매 내 매도${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div>${lists.includes('data-a="stock"') ? TIP() : ''}<div class="two lists">${lists}</div>`;
+  const byDay = l => l.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).map(x => x.h);
+  const locks = f => stocks.filter(s => !s.withdrawn && f(s)).flatMap(s => (s.lockups || []).filter(u => u.date?.startsWith(S.month)).map(u => ({ d: u.date, h: line(u.date, 'lock', 'stock', s.id, s.name, lockText(u)) })));
+  /* 내 일정: 보호예수를 켜 두었으면 해제일은 그 목록에 이미 있으니 매도만 적는다. 기록이 없는 분에게 빈 목록을 보이지 않는다. */
+  const my = () => { const l = byDay([...sells.filter(x => x.date.startsWith(S.month)).map(x => ({ d: x.date, h: line(x.date, 'sell', 'rec', x.id, x.name, [esc(x.owner), `${won(x.price)}원 × ${won(x.qty)}주`].filter(Boolean).join(' · ')) })), ...(on('lock') ? [] : locks(s => mineIds.has(s.id)))]); return l.length || S.kinds.length === 1 ? part('이달 내 일정', l) : ''; };
+  const puts = () => { const l = stocks.map(s => ({ s, p: L.putback(s, now, isHol) })).filter(x => x.p?.day.startsWith(S.month)); return l.length || S.kinds.length === 1 ? part('이달 환매청구권이 끝나는 종목', byDay(l.map(({ s, p }) => ({ d: p.day, h: line(p.day, 'put', 'stock', s.id, s.name, [price(s), esc(L.brokers(s).join(', '))].filter(Boolean).join(' · '), `<span class="pb on">환매청구권 ${ymdk(p.end)}까지</span>${p.price ? `, 공모가의 ${p.rate}%` : ''}`) })))) : ''; };
+  const LIST = { sub: () => group('sub', 'subStart', '청약'), list: () => group('list', 'listing', '상장'), refund: () => group('refund', 'refund', '환불'), put: puts, lock: () => hasLock ? part('이달 보호예수 해제', byDay(locks(() => true))) : '', my };
+  const lists = Object.keys(LIST).filter(on).map(k => LIST[k]()).join('');
+  const none = tabs.some(([k]) => on(k)) ? '' : '<div class="off0"><p>일정을 모두 꺼 두었어요. 위에서 보고 싶은 일정을 눌러 켜 주세요.</p><button class="btn go" data-a="kinds0">청약, 환불, 상장 모두 켜기</button></div>';
+  return next + bar + none + sheet + `<div class="foot"><p class="soft">청 청약 · 환 환불 · 상 상장 · 환매 환매청구권 마지막 날 · ${S.stocks.some(s => s.lockups?.length) ? '보 보호예수 해제 · ' : ''}매 내 매도<br>내 일정은 내 매도${hasLock ? '와 내가 기록한 종목의 보호예수 해제' : ''}예요.${S.editor ? '<br>날짜를 누르면 일정을 넣거나 휴일로 표시할 수 있어요.' : ''}</p>${box}</div>${lists.includes('data-a="stock"') ? TIP() : ''}<div class="two lists">${lists}</div>`;
 }
 
 /* ---------- 투자기록 ---------- */
@@ -154,8 +166,8 @@ function ledger() {
   return `<h1 class="vh">투자기록</h1>` + seg + totalBox() + body + tools();
 }
 /* 환매청구권. 배정받은 기록이면 이미 팔았어도 기간을 알려 준다. */
-const ymdk = d => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
-const putLine = r => { const p = r.alloc ? r.put || L.putback(stock(r.stockId), L.today(), isHol) : null, left = p && L.calc(r).left; return p ? `<small class="pb${p.on && left ? ' on' : ''}">환매청구권 ${!p.end ? '있음 (기간 미확인)' : ymdk(p.end) + (p.over ? '에 끝남' : '까지')}${p.over || left ? '' : ' (판 주식에는 쓸 수 없음)'}</small>` : ''; };
+const ymdk = d => `${d.slice(0, 4)}년\u00a0${+d.slice(5, 7)}월\u00a0${+d.slice(8)}일`;
+const putLine = r => { const p = r.alloc ? r.put || L.putback(stock(r.stockId), L.today(), isHol) : null, left = p && L.calc(r).left; return p ? `<small><span class="pb${p.on ? ' on' : ''}">환매청구권 ${!p.end ? '있음 (기간 미확인)' : ymdk(p.end) + (p.over ? '에 끝남' : '까지')}</span>${!p.on || left ? '' : ' (판 주식에는 쓸 수 없음)'}</small>` : ''; };
 function putBox(g) {
   const s = stock(g.rows[0].r.stockId), p = g.rows[0].r.put || L.putback(s, L.today(), isHol); if (!p) return '';
   const u = s?.demand?.url || s?.url || '', link = /^https:\/\/dart\.fss\.or\.kr\//.test(u) ? ` <a href="${esc(u)}" target="_blank" rel="noopener">공시 보기</a>` : '';
@@ -204,23 +216,52 @@ function bars(o) {
   return l.map(([k, v]) => `<div class="hb"><span>${esc(k)}</span><div class="t"><i class="${v < 0 ? 'm' : ''}" style="width:${Math.max(Math.abs(v) / hi * 100, 1)}%"></i></div><span class="n ${tone(v)}">${v ? sign(v) : '0원'}</span></div>`).join('') || '<p class="soft">이 해의 수익 기록이 없어요.</p>';
 }
 const short = n => Math.abs(n) < 1e4 ? won(n) : (n / 1e4).toFixed(Math.abs(n) < 1e5 ? 1 : 0).replace(/\.0$/, '') + '만';
-function chart(ms) {
+/* 막대를 누르면 그 달의 상세 화면(#mystats/2026-12)으로 간다. */
+function chart(ms, year) {
   const hi = Math.max(0, ...ms), lo = Math.min(0, ...ms), H = 190, k = H / (hi - lo || 1), z = hi * k;
-  return `<div class="vb" style="height:${H + 48}px" role="img" aria-label="${ms.map((v, i) => `${i + 1}월 ${won(v)}원`).join(', ')}">${ms.map((v, i) => `<div>${v ? `<i class="${v < 0 ? 'm' : ''}" style="top:${22 + (v > 0 ? z - v * k : z)}px;height:${Math.max(Math.abs(v) * k, 2)}px"></i><b style="top:${v > 0 ? 22 + z - v * k - 20 : 22 + z - v * k + 2}px">${short(v)}</b>` : ''}</div>`).join('')}<u style="top:${22 + z}px"></u></div><div class="vx">${ms.map((_, i) => `<span>${i + 1}<i>월</i></span>`).join('')}</div>`;
+  return `<div class="vb" style="height:${H + 48}px" role="group" aria-label="월별 수익">${ms.map((v, i) => `<a href="#mystats/${year}-${String(i + 1).padStart(2, '0')}" aria-label="${i + 1}월 ${won(v)}원, 자세히 보기">${v ? `<i class="${v < 0 ? 'm' : ''}" style="top:${22 + (v > 0 ? z - v * k : z)}px;height:${Math.max(Math.abs(v) * k, 2)}px"></i><b style="top:${v > 0 ? 22 + z - v * k - 20 : 22 + z - v * k + 2}px">${short(v)}</b>` : ''}</a>`).join('')}<u style="top:${22 + z}px"></u></div><div class="vx">${ms.map((_, i) => `<span>${i + 1}<i>월</i></span>`).join('')}</div>`;
 }
 /* 공개 사이트의 통계 탭은 둘로 나뉜다. #returns처럼 주제 이름이 붙은 주소는 사이트가 주는 공모주 통계, #mystats는 내 기록의 통계다.
    #stats로 들어오면 기록이 있는 사람에게는 내 통계를, 없는 사람에게는 공모주 통계를 먼저 보여 준다. */
 function stats() {
   if (!globalThis.Returns) return myStats();
-  const h = location.hash.slice(1), ipo = Returns.has(h) || (h !== 'mystats' && !R().length);
+  const h = location.hash.slice(1), ipo = Returns.has(h) || (h.split('/')[0] !== 'mystats' && !R().length);
   return `<div class="seg which"><a class="btn" href="#returns"${ipo ? ' aria-current="true"' : ''}>공모주 통계</a><a class="btn" href="#mystats"${ipo ? '' : ' aria-current="true"'}>내 통계</a></div>${ipo ? '<h1 class="vh">공모주 통계</h1>' + Returns.view(h, S.stocks, S.ret) : myStats()}`;
 }
 function myStats() {
   if (!S.recOk) return '<p class="soft">기록을 불러오는 중이에요.</p>';
+  const m = location.hash.match(/^#mystats\/(\d{4}-(?:0[1-9]|1[0-2]))$/)?.[1];
+  if (m) return monthView(m);
   const t = L.stats(R(), S.year); let run = 0;
   const cum = Object.entries(t.years).sort().map(([y, v]) => `<tr><th scope="row">${y}년</th><td class="n ${tone(v)}">${sign(v)}</td><td class="n">누적 ${sign(run += v)}</td></tr>`).join('');
-  return `<h1 class="vh">통계</h1>${totalBox()}<section><div class="bar"><h2>${S.year}년 월별 수익</h2><span class="sp"></span><button class="btn" data-a="yr" data-v="-1">이전 해</button><button class="btn" data-a="yr" data-v="1">다음 해</button></div>${chart(t.months)}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>
+  return `<h1 class="vh">통계</h1>${totalBox()}<section><div class="bar ybar"><h2>${S.year}년 월별 수익</h2><span class="sp"></span><button class="btn go" data-a="statmonths" aria-haspopup="dialog">달 고르기</button><button class="btn" data-a="yr" data-v="-1">이전 해</button><button class="btn" data-a="yr" data-v="1">다음 해</button></div>${R().length ? '<p class="tip mtip">막대를 누르면 그 달의 종목과 계좌를 자세히 볼 수 있어요.</p>' : ''}${chart(t.months, S.year)}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>
   <div class="two st"><section><h2>${S.year}년 성적</h2><dl><dt>당첨</dt><dd>${t.tried}번 중 ${t.got}번</dd><dt>수익 매도</dt><dd>${t.done}건 중 ${t.win}건</dd><dt>연 수익</dt><dd class="${tone(t.net)}">${t.net ? sign(t.net) : '0원'}</dd>${t.basis ? `<dt>수익률</dt><dd>${(t.net / t.basis * 100).toFixed(1)}%</dd>` : ''}</dl></section><section><h2>해마다 쌓인 수익</h2>${cum ? `<table><tbody>${cum}</tbody></table>` : '<p class="soft">아직 기록이 없어요.</p>'}</section><section><h2>증권사별</h2>${bars(t.broker)}</section><section><h2>계좌별</h2>${bars(t.owner)}</section><section><h2>종목별</h2>${bars(t.name)}</section></div>`;
+}
+/* 한 달의 상세 화면. 종목별과 계좌별 줄을 누르면 그 안의 기록이 펼쳐지고, 기록을 누르면 기록 창이 열린다. */
+const owned = r => r.owner || '이름 없음', brokered = r => r.broker || '증권사 없음', pct = g => g.basis ? `${g.net > 0 ? '+' : ''}${(g.net / g.basis * 100).toFixed(1)}%` : '';
+const zero = n => n ? sign(n) : '0원', ymText = m => `${m.slice(0, 4)}년 ${+m.slice(5)}월`, near = (m, n) => L.ymd(new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).slice(0, 7);
+function monthView(m) {
+  S.year = m.slice(0, 4);
+  const t = L.monthStats(R(), m), last = near(m, -1), diff = t.net - L.monthStats(R(), last).net, stocks = L.groupBy(t.items, r => r.name), sold = stocks.filter(g => g.items.some(x => x.sells.length));
+  const head = `<h1 class="vh">${ymText(m)} 내 통계</h1><div class="ttl mhead"><a class="btn" href="#mystats">한 해 보기</a><div class="mv"><a class="btn" href="#mystats/${last}">이전 달</a><h2><button class="btn" data-a="statmonths" aria-haspopup="dialog" title="연도와 달 고르기">${ymText(m)}</button></h2><a class="btn" href="#mystats/${near(m, 1)}">다음 달</a></div><span></span></div>`;
+  const c = (l, v, sub = '', k = '', tn = '') => `<div class="${k}"><span>${l}</span><b class="${tn}">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
+  const figs = `<div class="fig mfig">${c(`${ymText(m)} 수익`, zero(t.net), diff && t.items.length ? `${+last.slice(5)}월보다 ${won(Math.abs(diff))}원 ${diff > 0 ? '늘었어요' : '줄었어요'}` : '', 'main', tone(t.net))}${c('판 종목', `${sold.length}개`, sold.length ? `이익 ${sold.filter(g => g.net > 0).length}개` : '')}${c('수익률', pct(t) || '없음', t.basis ? `공모가 합계 ${won(t.basis)}원` : '', '', tone(t.basis ? t.net : 0))}${c('뺀 비용', `${won(t.fees)}원`, '세금, 수수료, 대출비용')}${c('이달 청약', t.tried ? `${t.tried}번` : '없음', t.tried ? `당첨 ${t.got}번` : '')}</div>`;
+  if (!t.items.length) return head + figs + `<div class="empty"><p>이 달에는 매도한 기록이 없어요.</p>${R().length ? '<button class="btn" data-a="statmonths">다른 달 고르기</button>' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</div>`;
+  const when = x => x.sells.length ? x.sells.map(s => `${md(s.date)} ${won(s.price)}원×${won(s.qty)}주`).join('<br>') : '배정 0주, 청약 수수료';
+  const days = g => { const d = [...new Set(g.items.flatMap(x => x.sells.map(s => s.date)))].sort(); return !d.length ? '배정 0주' : d.length === 1 ? `${md(d[0])} 매도` : `${md(d[0])} ~ ${md(d.at(-1))} 매도`; };
+  const list = (k, l, sub, name) => { const hi = Math.max(1, ...l.map(g => Math.abs(g.net))); return `<div class="mgr">${l.map(g => { const id = `${m} ${k} ${g.name}`; return `<details data-g="${esc(id)}"${OPEN.has(id) ? ' open' : ''}><summary><span class="nm"><strong>${esc(g.name)}</strong><small>${sub(g)}</small></span><span class="n"><b class="${tone(g.net)}">${zero(g.net)}</b><small>${pct(g)}</small></span><span class="t"><i class="${g.net < 0 ? 'm' : ''}" style="width:${Math.max(Math.abs(g.net) / hi * 100, 1)}%"></i></span></summary><ul>${g.items.map(x => `<li><button data-a="rec" data-v="${esc(x.r.id)}"><span><strong>${esc(name(x.r))}</strong><small>${when(x)}</small></span><b class="n ${tone(x.net)}">${zero(x.net)}</b></button></li>`).join('')}</ul></details>`; }).join('')}</div>`; };
+  const owners = L.groupBy(t.items, owned), brokers = L.groupBy(t.items, brokered);
+  return head + figs + `<p class="tip mtip">종목이나 계좌를 누르면 매도 내역이 펼쳐져요.</p><div class="two st"><section><h2>종목별 <small>${stocks.length}</small></h2>${list('종목', stocks, g => `${days(g)} · 계좌 ${new Set(g.items.map(x => owned(x.r))).size}개`, r => [owned(r), r.broker].filter(Boolean).join(' · '))}</section><div><section><h2>계좌별 <small>${owners.length}</small></h2>${list('계좌', owners, g => `종목 ${new Set(g.items.map(x => x.r.name)).size}개`, r => r.name)}</section><section><h2>증권사별 <small>${brokers.length}</small></h2>${bars(Object.fromEntries(brokers.map(g => [g.name, g.net])))}</section></div></div><p class="soft mend">매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에, 배정을 못 받았으면 환불한 달에 빼요.</p>`;
+}
+/* 펼쳐 둔 줄. 기록을 고쳐 화면을 다시 그려도 접히지 않게 기억한다. */
+const OPEN = new Set();
+main.addEventListener('toggle', e => { const g = e.target.dataset?.g; if (g) OPEN[e.target.open ? 'add' : 'delete'](g); }, true);
+/* 내 통계의 달 고르기. 달마다 그 달의 수익을 함께 보여 준다. */
+function showStatMonths(v) {
+  const cur = location.hash.split('/')[1] || '', yr = /^\d{4}$/.test(v || '') ? v : S.year, now = L.today().slice(0, 7), t = L.stats(R(), yr);
+  const ys = [now.slice(0, 4), S.year, ...Object.keys(t.years)].map(Number), years = []; for (let y = Math.min(...ys); y <= Math.max(...ys); y++) years.push(String(y));
+  openHTML(`<h2>연도와 달 고르기</h2><div class="yg" role="group" aria-label="연도">${years.map(y => `<button class="btn" data-a="statmonths" data-v="${y}" aria-pressed="${y === yr}">${y}년</button>`).join('')}</div><div class="mg smg" role="group" aria-label="${yr}년의 달">${t.months.map((n, i) => { const k = `${yr}-${String(i + 1).padStart(2, '0')}`; return `<button class="btn${k === now ? ' now' : ''}" data-a="statmonth" data-v="${k}"${k === cur ? ' aria-current="date"' : ''}>${i + 1}월<small class="${tone(n)}">${n ? (n > 0 ? '+' : '') + short(n) : '-'}</small></button>`; }).join('')}</div><div class="bar" style="margin:16px 0 0"><button class="btn" data-a="statmonth" data-v="${yr}">${yr}년 전체 보기</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+  dlg.querySelector('.yg [aria-pressed=true]')?.focus();
 }
 /* 예시 기록. 화면에만 보이고 저장하지 않는다. */
 function sample() {
@@ -279,7 +320,7 @@ function company(s) {
   const r = row('주당 평가액', isN(c.value) && c.value > 0 && `${won(c.value)}원${off == null ? '' : ` <small>${off >= 0 ? `공모가는 ${off.toFixed(2)}% 할인` : `공모가가 ${(-off).toFixed(2)}% 높음`}</small>`}`) +
     row('시가총액', isN(c.listed) && p && `${eok(c.listed * p)} <small>${won(c.listed)}주 상장${s.price ? '' : ', 희망가 상단 기준'}</small>`) +
     row('순이익률', (Array.isArray(c.margins) ? c.margins : []).filter(m => isN(m.pct)).map(m => `${esc(m.year)}년 ${pc(m.pct)}${m.est ? ' <small>예상</small>' : ''}`).join('<br>')) +
-    row('환매청구권', c.putback === true ? `있음${isN(c.putbackMonths) ? ` <small>상장 후 ${c.putbackMonths}개월</small>` : ''}` : c.putback === false ? '없음' : '') +
+    row('환매청구권', c.putback === true ? `있음${isN(c.putbackMonths) ? ` <small>상장 후 ${c.putbackMonths}개월</small>` : ''}${L.putback(s, L.today(), isHol)?.end ? `<br><span class="pb${L.putback(s, L.today(), isHol).over ? '' : ' on'}">${ymdk(L.putback(s, L.today(), isHol).end)}${L.putback(s, L.today(), isHol).over ? '에 끝남' : '까지'}</span>` : ''}` : c.putback === false ? '없음' : '') +
     row('특례상장', typeof c.special === 'string' ? esc(c.special) || '아님' : '') + row('비교회사', (Array.isArray(c.peers) ? c.peers : []).map(esc).join(', '));
   return r ? `<h4>기업 가치와 조건</h4><dl>${r}</dl>` : '';
 }
@@ -597,14 +638,17 @@ let IMG = null;
 const ACT = {
   mon(v) { if (v === '0') S.month = L.today().slice(0, 7); else { const [y, m] = S.month.split('-').map(Number); S.month = L.ymd(new Date(y, m - 1 + +v, 1)).slice(0, 7); } render(); },
   months(v) { showMonths(v); }, month(v) { S.month = v; shut(); render(); },
-  goto(v) { S.only = v; S.month = (L.upcoming(S.stocks, L.today())[v].first[0]?.[v === 'sub' ? 'subStart' : 'listing'] || L.today()).slice(0, 7); location.hash = 'calendar'; },
+  goto(v) { if (!S.kinds.includes(v)) setKinds([...S.kinds, v]); S.month = (L.upcoming(S.stocks, L.today())[v].first[0]?.[v === 'sub' ? 'subStart' : 'listing'] || L.today()).slice(0, 7); location.hash = 'calendar'; },
   tour() { ACT.demo(); location.hash = 'ledger'; },
-  only(v) { S.only = S.only === v ? '' : v; render(); },
+  kind(v) { setKinds(S.kinds.includes(v) ? S.kinds.filter(k => k !== v) : [...S.kinds, v]); render(); },
+  kinds0() { setKinds([...BASE]); render(); $('#kind-sub')?.focus(); },
   retyear(v) { S.ret.year = v; S.ret.all = false; render(); },
   retopen(v) { S.ret.open = !!v; S.ret.all = false; render(); (v ? $('#each') : $('#retopen-1'))?.scrollIntoView({ block: v ? 'start' : 'center' }); (v ? $('#retopen-0') : $('#retopen-1'))?.focus({ preventScroll: true }); },
   retkind(v) { S.ret.spac = !!v; S.ret.all = false; render(); },
   retall() { S.ret.all = true; render(); },
   retqty(v) { S.ret.one = !!v; render(); },
+  statmonths(v) { showStatMonths(v); },
+  statmonth(v) { shut(); S.year = v.slice(0, 4); const h = '#mystats' + (v.length > 4 ? '/' + v : ''); if (location.hash === h) render(); else location.hash = h; },
   yr(v) { S.year = String(+S.year + +v); render(); },
   demo() { S.demo = sample(); S.ly = S.owner = S.broker = S.q = ''; render(); scrollTo(0, 0); },
   nodemo() { S.demo = null; S.ly = S.owner = S.broker = S.q = ''; render(); },
@@ -629,7 +673,7 @@ const ACT = {
       const c = await Picture.draw(S.month, S.stocks, isHol, 'By 자산메이커 (https://blog.naver.com/raphaelmom_22)', `출처: 자산메이커 픽맘 · ${SITE}  https://pickmom.github.io/ipo/`), url = c.toDataURL('image/png');
       IMG = { name, blob: await new Promise(r => c.toBlob(r, 'image/png')) };
       if (!dlg.open) return;
-      openHTML(`<h2>${y}년 ${m}월 달력 이미지</h2><img class="shot" src="${url}" alt="${y}년 ${m}월 공모주 달력"><p class="soft">내 기록은 들어가지 않아요. 휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요.</p><div class="bar" style="margin:0"><button class="btn go" data-a="saveimg">이미지 받기</button><button class="btn" data-a="copyimg">이미지 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+      openHTML(`<h2>${y}년 ${m}월 달력 이미지</h2><img class="shot" src="${url}" alt="${y}년 ${m}월 공모주 달력"><p class="soft">${['sub', 'refund', 'list', 'put'].every(k => S.kinds.includes(k)) ? '' : '이미지에는 꺼 둔 일정까지 청약, 환불, 상장, 환매가 모두 들어가요. '}내 기록은 들어가지 않아요. 휴대폰에서는 이미지를 길게 눌러 저장할 수도 있어요.</p><div class="bar" style="margin:0"><button class="btn go" data-a="saveimg">이미지 받기</button><button class="btn" data-a="copyimg">이미지 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
     } catch (e) { console.error(e); shut(); toast('이미지를 만들지 못했어요. 잠시 뒤 다시 시도해 주세요.'); }
   },
   saveimg() { IMG && download(IMG.name, IMG.blob, 'image/png'); },
@@ -734,7 +778,7 @@ globalThis.Sectors?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.leng
 globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
 const upd = o => { Object.assign(S, o); if (!typing()) render(); };
 function start(saved) {
-  const keep = ['month', 'only', 'mine', 'q', 'ly', 'owner', 'broker', 'year', 'form'];
+  const keep = ['month', 'kinds', 'mine', 'q', 'ly', 'owner', 'broker', 'year', 'form'];
   for (const k of keep) if (saved?.[k] != null) S[k] = saved[k];
   globalThis.claude?.hot?.snapshot?.(() => Object.fromEntries(keep.map(k => [k, S[k]])));
   render(); if (S.form) drawForm();
