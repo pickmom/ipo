@@ -172,10 +172,46 @@ function tools() {
 }
 
 /* ---------- 통계 ---------- */
-function bars(o) {
-  const l = Object.entries(o).sort((a, b) => b[1] - a[1]), hi = Math.max(1, ...l.map(x => Math.abs(x[1])));
-  return l.map(([k, v]) => `<div class="hb"><span>${esc(k)}</span><div class="t"><i class="${v < 0 ? 'm' : ''}" style="width:${Math.max(Math.abs(v) / hi * 100, 1)}%"></i></div><span class="n ${tone(v)}">${v ? sign(v) : '0원'}</span></div>`).join('') || '<p class="soft">이 해의 수익 기록이 없어요.</p>';
+/* 가로 막대의 자리와 길이(%). 손실이 섞이면 가운데 0을 두고 손실은 왼쪽, 이익은 오른쪽으로 뻗는다. */
+const barFit = vs => { const lo = Math.max(0, ...vs.map(v => -v)), all = lo + Math.max(0, ...vs) || 1; return v => { const w = Math.max(Math.abs(v) / all * 100, 1); return `margin-left:${Math.min(v < 0 ? (lo + v) / all * 100 : lo / all * 100, 99)}%;width:${w}%`; }; };
+/* n줄까지만 보이고 나머지는 접어 둔다. key: 펼친 상태를 기억할 이름, unit: 접힌 줄을 세는 말 */
+function bars(o, n = Infinity, key = '', unit = '곳') {
+  const l = Object.entries(o).sort((a, b) => b[1] - a[1]), cutAt = l.length > n + 1 ? n : l.length, rest = l.slice(cutAt);
+  /* 손실이 접힌 줄에만 있으면 보이는 막대가 떠 보이지 않게 모두 왼쪽에서 시작한다. */
+  const flat = rest.length && l[cutAt - 1][1] >= 0, all = barFit(l.map(x => flat ? Math.abs(x[1]) : x[1])), fit = v => all(flat ? Math.abs(v) : v);
+  const line = ([k, v]) => `<div class="hb"><span>${esc(k)}</span><div class="t"><i class="${v < 0 ? 'm' : ''}" style="${fit(v)}"></i></div><span class="n ${tone(v)}">${zero(v)}</span></div>`;
+  return (l.slice(0, cutAt).map(line).join('') || '<p class="soft">이 해의 수익 기록이 없어요.</p>') + (rest.length ? `<details class="hmore" data-g="${esc(key)}"${OPEN.has(key) ? ' open' : ''}><summary>나머지 ${rest.length}${unit} <b>${zero(rest.reduce((a, x) => a + x[1], 0))}</b></summary>${rest.map(line).join('')}</details>` : '');
 }
+/* 비율을 보여 주는 고리. of가 0이면 빈 고리. */
+function ring(label, part, of, unit) {
+  const c = 2 * Math.PI * 42, p = of ? part / of : 0;
+  return `<div class="rg"><svg viewBox="0 0 104 104" aria-hidden="true"><circle cx="52" cy="52" r="42"/>${p ? `<circle class="on" cx="52" cy="52" r="42" stroke-dasharray="${p * c} ${c}" transform="rotate(-90 52 52)"/>` : ''}<text x="52" y="60">${of ? Math.round(p * 100) + '%' : '-'}</text></svg><p><b>${label}</b><span>${of ? `${won(of)}${unit} 중 ${won(part)}${unit}` : '없음'}</span></p></div>`;
+}
+/* 계좌마다 색을 하나씩 정해 두어 어느 화면에서나 같은 색으로 보인다. 색은 여섯 개까지이고, 그 뒤 계좌는 회색 '그 외'로 묶는다. */
+const hue = name => { const i = [...uniq('owner'), '이름 없음'].indexOf(name); return i >= 0 && i < 6 ? `var(--c${i + 1})` : 'var(--c0)'; };
+const dot = name => `<i class="dot" style="background:${hue(name)}"></i>`;
+/* 계좌별 몫을 나누는 원형 그래프. l: [{ name, net }]. 손실 난 계좌가 있거나 번 계좌가 하나뿐이면 몫을 나눌 수 없어 빈 값을 준다. */
+function donut(l) {
+  const won2 = l.filter(g => g.net > 0), sum = won2.reduce((a, g) => a + g.net, 0);
+  if (won2.length < 2 || l.some(g => g.net < 0)) return '';
+  const order = [...uniq('owner'), '이름 없음'], parts = []; let etc = 0;
+  for (const g of [...won2].sort((a, b) => order.indexOf(a.name) - order.indexOf(b.name))) hue(g.name) === 'var(--c0)' ? etc += g.net : parts.push([g.name, g.net, hue(g.name)]);
+  if (etc) parts.push(['그 외', etc, 'var(--c0)']);
+  const X = 190, Y = 145, at = (r, a) => `${(X + r * Math.sin(a)).toFixed(2)} ${(Y - r * Math.cos(a)).toFixed(2)}`; let a = 0;
+  const pie = parts.map(([n, v, c]) => {
+    const b = a + v / sum * 2 * Math.PI, big = b - a > Math.PI ? 1 : 0, mid = (a + b) / 2, side = Math.sin(mid), far = 106 + 17 * Math.abs(Math.cos(mid)), x = X + far * side, y = Y - far * Math.cos(mid), p = share(v, sum);
+    const o = `<path d="M${at(96, a)}A96 96 0 ${big} 1 ${at(96, b)}L${at(56, b)}A56 56 0 ${big} 0 ${at(56, a)}Z" style="fill:${c}"><title>${esc(n)} ${p}, ${won(v)}원</title></path>${v / sum < .06 ? '' : `<text x="${x.toFixed(1)}" y="${(y - 2).toFixed(1)}" text-anchor="${side > .25 ? 'start' : side < -.25 ? 'end' : 'middle'}">${esc(n.length > 5 ? n.slice(0, 4) + '…' : n)}<tspan x="${x.toFixed(1)}" dy="17">${p}</tspan></text>`}`;
+    a = b; return o;
+  }).join('');
+  return `<svg class="dn" viewBox="0 0 380 290" role="img" aria-label="${parts.map(([n, v]) => `${esc(n)} ${share(v, sum)}`).join(', ')}">${pie}<text class="c" x="${X}" y="${Y - 6}" text-anchor="middle">합계<tspan class="big" x="${X}" dy="25">${short(sum)}원</tspan></text></svg>`;
+}
+const share = (v, sum) => (v / sum * 100).toFixed(1) + '%';
+const NOPIE = '<p class="soft">손실이 난 계좌가 있으면 원으로 나눌 수 없어서 막대로 보여 드려요. 왼쪽 파랑이 손실, 오른쪽 빨강이 이익이에요.</p>';
+/* 스팩인지: 일정에 있는 종목은 일정 값을, 없으면 이름을 본다. */
+const spacRec = r => stock(r.stockId)?.spac ?? /스팩|기업인수목적/.test(r.name);
+/* 종목을 일반과 스팩으로 나눈다. 제목 옆에 묶음의 합계를 적는다. */
+const byKind = (items, draw) => [['일반 종목', false], ['스팩', true]].map(([t, sp]) => { const g = L.groupBy(items.filter(x => !!spacRec(x.r) === sp), r => r.name), n = g.reduce((a, x) => a + x.net, 0); return g.length ? `<h3 class="kd">${t} <small>${g.length}개</small><b class="${tone(n)}">${zero(n)}</b></h3>${draw(g, t)}` : ''; }).join('');
+const pairs = l => Object.fromEntries(l.map(g => [g.name, g.net]));
 const short = n => Math.abs(n) < 1e4 ? won(n) : (n / 1e4).toFixed(Math.abs(n) < 1e5 ? 1 : 0).replace(/\.0$/, '') + '만';
 /* 세로 막대. l: [{ name, v, to }], 누르면 to 주소로 간다(#mystats/2026은 한 해, #mystats/2026-12는 한 달). */
 function chart(l, label) {
@@ -206,9 +242,17 @@ function myStats() {
   const now = L.today().slice(0, 4), y = m.slice(0, 4) || (/^\d{4}$/.test(at) ? at : years.includes(now) ? now : years.at(-1));
   if (!years.includes(y)) { years.push(y); years.sort(); }
   if (m) return picker(years, y, m) + monthView(m);
-  const t = L.stats(R(), y);
-  return `<h1 class="vh">${y}년 내 통계</h1>${picker(years, y, '')}${totalBox()}<section><h2>${y}년 월별 수익</h2>${t.months.some(Boolean) ? '<p class="tip mtip">막대를 누르면 그 달의 종목과 계좌를 자세히 볼 수 있어요.</p>' : ''}${chart(monthsOf(y).map((k, i) => ({ name: `${i + 1}월`, v: t.months[i], to: k })), '월별 수익')}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>
-  <div class="two st"><section><h2>${y}년 성적</h2><dl><dt>당첨</dt><dd>${t.tried}번 중 ${t.got}번</dd><dt>수익 매도</dt><dd>${t.done}건 중 ${t.win}건</dd><dt>연 수익</dt><dd class="${tone(t.net)}">${zero(t.net)}</dd>${t.basis ? `<dt>수익률</dt><dd>${(t.net / t.basis * 100).toFixed(1)}%</dd>` : ''}</dl></section><section><h2>계좌별</h2>${bars(t.owner)}</section><section><h2>증권사별</h2>${bars(t.broker)}</section><section><h2>종목별</h2>${bars(t.name)}</section></div>`;
+  const t = L.stats(R(), y), now2 = L.today(), tot = L.totals(R(), now2), q = L.monthStats(R(), y), own = L.groupBy(q.items, owned), pie = donut(own), sum = own.reduce((a, g) => a + g.net, 0);
+  const c = (l, v, k = '') => `<div class="${k}"><span>${l}</span><b class="${tone(v)}">${zero(v)}</b></div>`;
+  const box = `<div class="sfig"><div class="fig">${c('누적 수익', tot.all, 'main')}${c('이번 달 수익', tot.month)}${c(`${y}년 수익`, t.net)}</div><section class="rk"><h2>${y}년 성적</h2><div>${ring('당첨', t.got, t.tried, '번')}${ring('이익 본 매도', t.win, t.done, '건')}<div class="rt"><b class="${tone(t.net)}">${pct(t) || '-'}</b><p><b>수익률</b><span>공모가 합계 대비</span></p></div></div></section></div>`;
+  const accounts = !own.length ? '' : `<section class="by-own"><h2>계좌별</h2>${pie ? `${pie}<ul class="lg">${own.map(g => `<li>${dot(g.name)}<span>${esc(g.name)}</span><small>${share(g.net, sum)}</small><b class="${tone(g.net)}">${zero(g.net)}</b></li>`).join('')}</ul>` : bars(pairs(own)) + (own.some(g => g.net < 0) && own.length > 1 ? NOPIE : '')}</section>`;
+  const detail = `<div class="two st"><div>${accounts}${own.length > 1 ? heat(y, own.map(g => g.name)) : ''}</div><div><section class="by-stk"><h2>종목별</h2>${byKind(q.items, (g, k) => bars(pairs(g), k === '스팩' ? 5 : 8, `${y} ${k}`, '종목'))}</section><section class="by-brk"><h2>증권사별</h2>${bars(t.broker, 6, `${y} 증권사`)}</section></div></div>`;
+  return `<h1 class="vh">${y}년 내 통계</h1>${picker(years, y, '')}${box}<section><h2>${y}년 월별 수익</h2>${t.months.some(Boolean) ? '<p class="tip mtip">막대를 누르면 그 달의 종목과 계좌를 자세히 볼 수 있어요.</p>' : ''}${chart(monthsOf(y).map((k, i) => ({ name: `${i + 1}월`, v: t.months[i], to: k })), '월별 수익')}<p class="soft">${t.months.some(Boolean) ? '매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에 함께 빼요.' : '이 해의 수익 기록이 없어요. 매도를 기록하면 채워져요.'}</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</section>${q.items.length ? detail : ''}`;
+}
+/* 달마다 계좌별 수익. 많이 번 칸일수록 진하다. */
+function heat(y, names) {
+  const rows = monthsOf(y).map((k, i) => ({ k, i, by: new Map(L.groupBy(L.monthStats(R(), k).items, owned).map(g => [g.name, g.net])) })).filter(x => x.by.size), hi = Math.max(1, ...rows.flatMap(x => [...x.by.values()].map(Math.abs)));
+  return `<section class="by-mon"><h2>달마다 누가 벌었을까요?</h2><p class="soft">칸이 진할수록 금액이 커요. 달을 누르면 자세히 볼 수 있어요.</p><div class="ycmp ht"><table><thead><tr><th scope="col">월</th>${names.map(n => `<th scope="col">${dot(n)}${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map(({ k, i, by }) => `<tr><th scope="row"><a href="#mystats/${k}">${i + 1}월</a></th>${names.map(n => { const v = by.get(n) || 0; return `<td${v ? ` style="background:color-mix(in srgb,var(--${v < 0 ? 'down' : 'up'}) ${Math.round(6 + Math.abs(v) / hi * 44)}%,transparent)"` : ''}>${v ? (v > 0 ? '+' : '') + short(v) : '-'}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div></section>`;
 }
 /* 해끼리 비교. 기록이 두 해 이상일 때만 고를 수 있다. */
 function yearsView(years) {
@@ -222,16 +266,16 @@ function yearsView(years) {
 const owned = r => r.owner || '이름 없음', brokered = r => r.broker || '증권사 없음', pct = g => g.basis ? `${g.net > 0 ? '+' : ''}${(g.net / g.basis * 100).toFixed(1)}%` : '';
 const zero = n => n ? sign(n) : '0원', ymText = m => `${m.slice(0, 4)}년 ${+m.slice(5)}월`, near = (m, n) => L.ymd(new Date(+m.slice(0, 4), +m.slice(5) - 1 + n, 1)).slice(0, 7);
 function monthView(m) {
-  const t = L.monthStats(R(), m), last = near(m, -1), diff = t.net - L.monthStats(R(), last).net, stocks = L.groupBy(t.items, r => r.name), sold = stocks.filter(g => g.items.some(x => x.sells.length));
+  const t = L.monthStats(R(), m), last = near(m, -1), diff = t.net - L.monthStats(R(), last).net, stocks = L.groupBy(t.items, r => r.name), sold = stocks.filter(g => g.items.some(x => x.sells.length)), sum = t.net;
   const head = `<h1 class="vh">${ymText(m)} 내 통계</h1>`;
   const c = (l, v, sub = '', k = '', tn = '') => `<div class="${k}"><span>${l}</span><b class="${tn}">${v}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-  const figs = `<div class="fig mfig">${c(`${ymText(m)} 수익`, zero(t.net), diff && t.items.length ? `${+last.slice(5)}월보다 ${won(Math.abs(diff))}원 ${diff > 0 ? '늘었어요' : '줄었어요'}` : '', 'main', tone(t.net))}${c('판 종목', `${sold.length}개`, sold.length ? `이익 ${sold.filter(g => g.net > 0).length}개` : '')}${c('수익률', pct(t) || '없음', t.basis ? `공모가 합계 ${won(t.basis)}원` : '', '', tone(t.basis ? t.net : 0))}${c('뺀 비용', `${won(t.fees)}원`, '세금, 수수료, 대출비용')}${c('이달 청약', t.tried ? `${t.tried}번` : '없음', t.tried ? `당첨 ${t.got}번` : '')}</div>`;
+  const figs = `<div class="sfig"><div class="fig mfig">${c(`${ymText(m)} 수익`, zero(t.net), diff && t.items.length ? `${+last.slice(5)}월보다 ${won(Math.abs(diff))}원 ${diff > 0 ? '늘었어요' : '줄었어요'}` : '', 'main', tone(t.net))}${c('수익률', pct(t) || '없음', t.basis ? `공모가 합계 ${won(t.basis)}원` : '', '', tone(t.basis ? t.net : 0))}${c('뺀 비용', `${won(t.fees)}원`, '세금, 수수료, 대출비용')}</div><section class="rk"><h2>${+m.slice(5)}월 성적</h2><div>${ring('이달 청약 당첨', t.got, t.tried, '번')}${ring('이익 본 종목', sold.filter(g => g.net > 0).length, sold.length, '개')}</div></section></div>`;
   if (!t.items.length) return head + figs + `<div class="empty"><p>이 달에는 매도한 기록이 없어요.</p>${R().length ? '' : '<button class="btn" data-a="demo">예시로 둘러보기</button>'}</div>`;
   const when = x => x.sells.length ? x.sells.map(s => `${md(s.date)} ${won(s.price)}원×${won(s.qty)}주`).join('<br>') : '배정 0주, 청약 수수료';
   const days = g => { const d = [...new Set(g.items.flatMap(x => x.sells.map(s => s.date)))].sort(); return !d.length ? '배정 0주' : d.length === 1 ? `${md(d[0])} 매도` : `${md(d[0])} ~ ${md(d.at(-1))} 매도`; };
-  const list = (k, l, sub, name) => { const hi = Math.max(1, ...l.map(g => Math.abs(g.net))); return `<div class="mgr">${l.map(g => { const id = `${m} ${k} ${g.name}`; return `<details data-g="${esc(id)}"${OPEN.has(id) ? ' open' : ''}><summary><span class="nm"><strong>${esc(g.name)}</strong><small>${sub(g)}</small></span><span class="n"><b class="${tone(g.net)}">${zero(g.net)}</b><small>${pct(g)}</small></span><span class="t"><i class="${g.net < 0 ? 'm' : ''}" style="width:${Math.max(Math.abs(g.net) / hi * 100, 1)}%"></i></span></summary><ul>${g.items.map(x => `<li><button data-a="rec" data-v="${esc(x.r.id)}"><span><strong>${esc(name(x.r))}</strong><small>${when(x)}</small></span><b class="n ${tone(x.net)}">${zero(x.net)}</b></button></li>`).join('')}</ul></details>`; }).join('')}</div>`; };
-  const owners = L.groupBy(t.items, owned), brokers = L.groupBy(t.items, brokered);
-  return head + figs + `<p class="tip mtip">종목이나 계좌를 누르면 매도 내역이 펼쳐져요.</p><div class="two st"><section><h2>종목별 <small>${stocks.length}</small></h2>${list('종목', stocks, g => `${days(g)} · 계좌 ${new Set(g.items.map(x => owned(x.r))).size}개`, r => [owned(r), r.broker].filter(Boolean).join(' · '))}</section><div><section><h2>계좌별 <small>${owners.length}</small></h2>${list('계좌', owners, g => `종목 ${new Set(g.items.map(x => x.r.name)).size}개`, r => r.name)}</section><section><h2>증권사별 <small>${brokers.length}</small></h2>${bars(Object.fromEntries(brokers.map(g => [g.name, g.net])))}</section></div></div><p class="soft mend">매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에, 배정을 못 받았으면 환불한 달에 빼요.</p>`;
+  const list = (k, l, sub, name, pie = '') => { const fit = barFit(l.map(g => g.net)); return `<div class="mgr">${l.map(g => { const id = `${m} ${k} ${g.name}`; return `<details data-g="${esc(id)}"${OPEN.has(id) ? ' open' : ''}><summary><span class="nm"><strong>${k === '계좌' ? dot(g.name) : ''}${esc(g.name)}</strong><small>${sub(g)}</small></span><span class="n"><b class="${tone(g.net)}">${zero(g.net)}</b><small>${pie ? `전체의 ${share(g.net, sum)}` : pct(g)}</small></span>${pie ? '' : `<span class="t"><i class="${g.net < 0 ? 'm' : ''}" style="${fit(g.net)}"></i></span>`}</summary><ul>${g.items.map(x => `<li><button data-a="rec" data-v="${esc(x.r.id)}"><span><strong>${esc(name(x.r))}</strong><small>${when(x)}</small></span><b class="n ${tone(x.net)}">${zero(x.net)}</b></button></li>`).join('')}</ul></details>`; }).join('')}</div>`; };
+  const owners = L.groupBy(t.items, owned), brokers = L.groupBy(t.items, brokered), pie = donut(owners);
+  return head + figs + `<p class="tip mtip">종목이나 계좌를 누르면 매도 내역이 펼쳐져요.</p><div class="two st"><div><section class="by-own"><h2>계좌별 <small>${owners.length}</small></h2>${pie}${list('계좌', owners, g => `종목 ${new Set(g.items.map(x => x.r.name)).size}개`, r => r.name, pie)}${!pie && owners.length > 1 && owners.some(g => g.net < 0) ? NOPIE : ''}</section><section class="by-brk"><h2>증권사별 <small>${brokers.length}</small></h2>${bars(pairs(brokers), 6, `${m} 증권사`)}</section></div><section class="by-stk"><h2>종목별 <small>${stocks.length}</small></h2>${byKind(t.items, g => list('종목', g, g => `${days(g)} · 계좌 ${new Set(g.items.map(x => owned(x.r))).size}개`, r => [owned(r), r.broker].filter(Boolean).join(' · ')))}</section></div><p class="soft mend">매도한 달을 기준으로 세금과 수수료를 뺀 금액이에요. 청약 수수료와 대출비용은 첫 매도 달에, 배정을 못 받았으면 환불한 달에 빼요.</p>`;
 }
 /* 펼쳐 둔 줄. 기록을 고쳐 화면을 다시 그려도 접히지 않게 기억한다. */
 const OPEN = new Set();
