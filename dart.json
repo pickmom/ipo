@@ -1,5 +1,5 @@
 {
- "checked": "2026-12-25T22:45+09:00",
+ "checked": "2026-12-26T21:28+09:00",
  "failed": [],
  "stocks": [
   {
@@ -100,6 +100,10 @@
      "HK이노엔"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "asOf": "2026-07-28",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260728000400"
@@ -174,7 +178,7 @@
    "high": 7000,
    "price": 7000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 441,
@@ -263,6 +267,10 @@
      "Global-E Online Ltd"
     ],
     "special": "이익미실현",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "brokerQty": [
      {
       "broker": "한국",
@@ -272,11 +280,7 @@
     ],
     "minQty": 20,
     "asOf": "2026-07-31",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443",
-    "putback": true,
-    "putbackMonths": 3,
-    "putbackRate": 90,
-    "putbackRoll": true
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443"
    },
    "lock": {
     "total": 21878960,
@@ -367,7 +371,7 @@
     "asOf": "2026-08-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260806000333"
    },
-   "seen": "9-20260806000333"
+   "seen": "11-20260806000333"
   },
   {
    "id": "d20260612000596",
@@ -383,7 +387,7 @@
    "high": 11000,
    "price": 11000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000165",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2024,
@@ -481,6 +485,10 @@
      "케이티스카이라이프"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -580,7 +588,7 @@
     "asOf": "2026-08-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260807000525"
    },
-   "seen": "9-20260807000525"
+   "seen": "11-20260807000525"
   },
   {
    "id": "d20260626000715",
@@ -596,7 +604,7 @@
    "high": 28400,
    "price": 28400,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 637,
@@ -669,6 +677,7 @@
      "영원무역"
     ],
     "special": "",
+    "putback": false,
     "brokerQty": [
      {
       "broker": "미래",
@@ -683,8 +692,7 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682",
-    "putback": false
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682"
    },
    "lock": {
     "total": 5860707,
@@ -750,7 +758,7 @@
     "asOf": "2026-08-14",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260814001904"
    },
-   "seen": "9-20260814001904"
+   "seen": "11-20260814001904"
   },
   {
    "id": "d20260625000626",
@@ -766,7 +774,7 @@
    "high": 41200,
    "price": 41200,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1795,
@@ -865,6 +873,14 @@
      "Elbit Systems"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "brokerQty": [
      {
       "broker": "삼성",
@@ -874,11 +890,7 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-11",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060",
-    "putback": true,
-    "putbackMonths": 3,
-    "putbackRate": 90,
-    "putbackRoll": true
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
    },
    "check": {
     "rate": 743.49,
@@ -934,7 +946,7 @@
     "asOf": "2026-08-18",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000030"
    },
-   "seen": "9-20260818000030"
+   "seen": "11-20260818000030"
   },
   {
    "id": "d20260626000518",
@@ -950,7 +962,7 @@
    "high": 28000,
    "price": 23000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 321,
@@ -1039,6 +1051,14 @@
      "Melexis NV"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "brokerQty": [
      {
       "broker": "DB",
@@ -1048,11 +1068,7 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663",
-    "putback": true,
-    "putbackMonths": 6,
-    "putbackRate": 90,
-    "putbackRoll": true
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663"
    },
    "lock": {
     "total": 5527150,
@@ -1138,7 +1154,7 @@
     "asOf": "2026-08-18",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000023"
    },
-   "seen": "9-20260818000023"
+   "seen": "11-20260818000023"
   },
   {
    "id": "d20260707000316",
@@ -1154,7 +1170,7 @@
    "high": 16000,
    "price": 10000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260825000417",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 246,
@@ -1242,6 +1258,10 @@
      "메디아나"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -1338,7 +1358,7 @@
     "asOf": "2026-08-31",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260831001467"
    },
-   "seen": "9-20260831001467"
+   "seen": "11-20260831001467"
   },
   {
    "id": "d20260729000264",
@@ -1354,7 +1374,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260828000881",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "brokerQty": [
@@ -1407,7 +1427,7 @@
     "asOf": "2026-09-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260904000037"
    },
-   "seen": "9-20260904000037"
+   "seen": "11-20260904000037"
   },
   {
    "id": "d20260723000660",
@@ -1423,7 +1443,7 @@
    "high": 15800,
    "price": 10000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000307",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1045,
@@ -1507,6 +1527,10 @@
      "FIVE9 INC"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -1591,7 +1615,7 @@
     "asOf": "2026-09-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000379"
    },
-   "seen": "9-20260915000379"
+   "seen": "11-20260915000379"
   },
   {
    "id": "d20260813001038",
@@ -1607,7 +1631,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000181",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2001,
@@ -1673,7 +1697,7 @@
     "asOf": "2026-09-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000376"
    },
-   "seen": "9-20260915000376"
+   "seen": "11-20260915000376"
   },
   {
    "id": "d20260814004091",
@@ -1689,7 +1713,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260909000276",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "brokerQty": [
@@ -1740,7 +1764,7 @@
     "asOf": "2026-09-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000160"
    },
-   "seen": "9-20260915000160"
+   "seen": "11-20260915000160"
   },
   {
    "id": "d20260729000302",
@@ -1756,7 +1780,7 @@
    "high": 12000,
    "price": 12000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260911000209",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2323,
@@ -1927,7 +1951,7 @@
     "asOf": "2026-09-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260917000071"
    },
-   "seen": "9-20260917000071"
+   "seen": "11-20260917000071"
   },
   {
    "id": "d20260504000390",
@@ -1943,7 +1967,7 @@
    "high": 18000,
    "price": 18000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2255,
@@ -2043,6 +2067,15 @@
      "휴림로봇"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "AA",
+     "A"
+    ],
+    "model": true,
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "brokerQty": [
      {
       "broker": "유진",
@@ -2057,11 +2090,7 @@
     ],
     "minQty": 10,
     "asOf": "2026-09-14",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379",
-    "putback": true,
-    "putbackMonths": 6,
-    "putbackRate": 90,
-    "putbackRoll": true
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379"
    },
    "lock": {
     "total": 10270411,
@@ -2152,7 +2181,7 @@
     "asOf": "2026-09-18",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260918000412"
    },
-   "seen": "9-20260918000412"
+   "seen": "11-20260918000412"
   },
   {
    "id": "d20260724000342",
@@ -2168,7 +2197,7 @@
    "high": 14600,
    "price": 14600,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000085",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2269,
@@ -2266,6 +2295,10 @@
      "LIG디펜스앤에어로스페이스"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -2370,7 +2403,7 @@
     "asOf": "2026-09-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000143"
    },
-   "seen": "9-20260921000143"
+   "seen": "11-20260921000143"
   },
   {
    "id": "d20260728000487",
@@ -2386,7 +2419,7 @@
    "high": 15000,
    "price": 10000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260915000237",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 961,
@@ -2471,6 +2504,10 @@
      "ITH CORP"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -2567,7 +2604,7 @@
     "asOf": "2026-09-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260921000349"
    },
-   "seen": "9-20260921000349"
+   "seen": "11-20260921000349"
   },
   {
    "id": "d20260713000275",
@@ -2583,7 +2620,7 @@
    "high": 19500,
    "price": 19500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260916000234",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2181,
@@ -2774,7 +2811,7 @@
     "asOf": "2026-09-22",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260922000214"
    },
-   "seen": "9-20260922000214"
+   "seen": "11-20260922000214"
   },
   {
    "id": "d20260821000368",
@@ -2790,7 +2827,7 @@
    "high": 12300,
    "price": 12300,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260929000191",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2405,
@@ -2975,7 +3012,7 @@
     "asOf": "2026-10-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000189"
    },
-   "seen": "9-20261007000189"
+   "seen": "11-20261007000189"
   },
   {
    "id": "d20260827001060",
@@ -2991,7 +3028,7 @@
    "high": 23500,
    "price": 23500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261001000586",
-   "updated": "2026-12-25",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2006,
@@ -3143,7 +3180,7 @@
     "asOf": "2026-10-08",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261008000730"
    },
-   "seen": "9-20261008000730"
+   "seen": "11-20261008000730"
   },
   {
    "id": "d20260821000670",
@@ -3159,7 +3196,7 @@
    "high": 90500,
    "price": 90500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261006000447",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2367,
@@ -3358,7 +3395,7 @@
     "asOf": "2026-10-13",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013000356"
    },
-   "seen": "9-20261013000356"
+   "seen": "11-20261013000356"
   },
   {
    "id": "d20260907000305",
@@ -3374,7 +3411,7 @@
    "high": 7800,
    "price": 7800,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261007000327",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2269,
@@ -3561,7 +3598,7 @@
     "asOf": "2026-10-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261015000326"
    },
-   "seen": "9-20261015000326"
+   "seen": "11-20261015000326"
   },
   {
    "id": "d20260911000314",
@@ -3577,7 +3614,7 @@
    "high": 18500,
    "price": 18500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000308",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2381,
@@ -3773,7 +3810,7 @@
     "asOf": "2026-10-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000472"
    },
-   "seen": "9-20261016000472"
+   "seen": "11-20261016000472"
   },
   {
    "id": "d20260826000506",
@@ -3789,7 +3826,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261014000196",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1945,
@@ -3847,7 +3884,7 @@
     "asOf": "2026-10-20",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000380"
    },
-   "seen": "9-20261020000380"
+   "seen": "11-20261020000380"
   },
   {
    "id": "d20260903000275",
@@ -3863,7 +3900,7 @@
    "high": 15300,
    "price": 15300,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2274,
@@ -3935,6 +3972,10 @@
      "코세스"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -4031,7 +4072,7 @@
     "asOf": "2026-10-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000136"
    },
-   "seen": "9-20261023000136"
+   "seen": "11-20261023000136"
   },
   {
    "id": "d20260904000286",
@@ -4047,7 +4088,7 @@
    "high": 18000,
    "price": 15000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000283",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 831,
@@ -4205,7 +4246,7 @@
     "asOf": "2026-10-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000137"
    },
-   "seen": "9-20261023000137"
+   "seen": "11-20261023000137"
   },
   {
    "id": "d20260917000365",
@@ -4221,7 +4262,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261019000182",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1927,
@@ -4275,7 +4316,7 @@
     "asOf": "2026-10-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261023000488"
    },
-   "seen": "9-20261023000488"
+   "seen": "11-20261023000488"
   },
   {
    "id": "d20260916000544",
@@ -4291,7 +4332,7 @@
    "high": 9000,
    "price": 9000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261020000360",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2357,
@@ -4475,7 +4516,7 @@
     "asOf": "2026-10-26",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261026000059"
    },
-   "seen": "9-20261026000059"
+   "seen": "11-20261026000059"
   },
   {
    "id": "d20260825000318",
@@ -4491,7 +4532,7 @@
    "high": 22000,
    "price": 19000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1129,
@@ -4584,6 +4625,10 @@
      "NUTANIX"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "asOf": "2026-10-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000334"
@@ -4677,7 +4722,7 @@
     "asOf": "2026-10-27",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000261"
    },
-   "seen": "9-20261027000261"
+   "seen": "11-20261027000261"
   },
   {
    "id": "d20260921000211",
@@ -4693,7 +4738,7 @@
    "high": 12400,
    "price": 12400,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000363",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1571,
@@ -4777,6 +4822,10 @@
      "티씨케이"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -4876,7 +4925,7 @@
     "asOf": "2026-10-27",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000044"
    },
-   "seen": "9-20261027000044"
+   "seen": "11-20261027000044"
   },
   {
    "id": "d20260921000332",
@@ -4892,7 +4941,7 @@
    "high": 17000,
    "price": 17000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000239",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2276,
@@ -5063,7 +5112,7 @@
     "asOf": "2026-10-27",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000139"
    },
-   "seen": "9-20261027000139"
+   "seen": "11-20261027000139"
   },
   {
    "id": "d20260917000220",
@@ -5079,7 +5128,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261022000373",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "brokerQty": [
@@ -5125,7 +5174,7 @@
     "asOf": "2026-10-29",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000155"
    },
-   "seen": "9-20261029000155"
+   "seen": "11-20261029000155"
   },
   {
    "id": "d20260908000417",
@@ -5141,7 +5190,7 @@
    "high": 20200,
    "price": 16400,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 814,
@@ -5203,6 +5252,10 @@
      "한미사이언스"
     ],
     "special": "이익미실현",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "brokerQty": [
      {
       "broker": "미래",
@@ -5212,11 +5265,7 @@
     ],
     "minQty": 20,
     "asOf": "2026-10-30",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396",
-    "putback": true,
-    "putbackMonths": 3,
-    "putbackRate": 90,
-    "putbackRoll": true
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396"
    },
    "lock": {
     "total": 11965617,
@@ -5297,7 +5346,7 @@
     "asOf": "2026-11-05",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000006"
    },
-   "seen": "9-20261105000006"
+   "seen": "11-20261105000006"
   },
   {
    "id": "d20261001000579",
@@ -5313,7 +5362,7 @@
    "high": 26500,
    "price": 26500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000113",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2236,
@@ -5511,7 +5560,7 @@
     "asOf": "2026-11-05",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000056"
    },
-   "seen": "9-20261105000056"
+   "seen": "11-20261105000056"
   },
   {
    "id": "d20260928000260",
@@ -5527,7 +5576,7 @@
    "high": 13000,
    "price": 8000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000467",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 506,
@@ -5611,6 +5660,10 @@
      "HK이노엔"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -5707,7 +5760,7 @@
     "asOf": "2026-11-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261106000215"
    },
-   "seen": "9-20261106000215"
+   "seen": "11-20261106000215"
   },
   {
    "id": "d20261008000649",
@@ -5723,7 +5776,7 @@
    "high": 11000,
    "price": 11000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000312",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2376,
@@ -5925,7 +5978,7 @@
     "asOf": "2026-11-09",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000183"
    },
-   "seen": "9-20261109000183"
+   "seen": "11-20261109000183"
   },
   {
    "id": "d20260929000347",
@@ -5941,7 +5994,7 @@
    "high": 12000,
    "price": 12000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000504",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2317,
@@ -6149,7 +6202,7 @@
     "asOf": "2026-11-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000258"
    },
-   "seen": "9-20261110000258"
+   "seen": "11-20261110000258"
   },
   {
    "id": "d20260921000209",
@@ -6165,7 +6218,7 @@
    "high": 17600,
    "price": 17600,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000314",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2227,
@@ -6265,6 +6318,9 @@
      "라온로보틱스"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -6374,7 +6430,7 @@
     "asOf": "2026-11-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000281"
    },
-   "seen": "9-20261111000281"
+   "seen": "11-20261111000281"
   },
   {
    "id": "d20260921000405",
@@ -6390,7 +6446,7 @@
    "high": 5700,
    "price": 5700,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000163",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 2152,
@@ -6576,7 +6632,7 @@
     "asOf": "2026-11-13",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261113000458"
    },
-   "seen": "9-20261113000458"
+   "seen": "11-20261113000458"
   },
   {
    "id": "d20260828001853",
@@ -6592,7 +6648,7 @@
    "high": 11700,
    "price": 7000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261110000253",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 925,
@@ -6671,6 +6727,10 @@
      "SARTORIUS AG"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -6757,7 +6817,7 @@
     "asOf": "2026-11-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000038"
    },
-   "seen": "9-20261117000038"
+   "seen": "11-20261117000038"
   },
   {
    "id": "d20261016000412",
@@ -6773,9 +6833,9 @@
    "high": 13000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000363",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261111000246"
+   "seen": "11-20261111000246"
   },
   {
    "id": "d20261016000426",
@@ -6791,9 +6851,9 @@
    "high": 31900,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000145",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261111000314"
+   "seen": "11-20261111000314"
   },
   {
    "id": "d20260909000378",
@@ -6809,7 +6869,7 @@
    "high": 23000,
    "price": 19000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261117000109",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 715,
@@ -6898,6 +6958,10 @@
      "와이어블"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "AA",
+     "A"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -7013,7 +7077,7 @@
     "asOf": "2026-11-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000249"
    },
-   "seen": "9-20261123000249"
+   "seen": "11-20261123000249"
   },
   {
    "id": "d20261019000368",
@@ -7029,9 +7093,9 @@
    "high": 36100,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261104000099",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261117000119"
+   "seen": "11-20261117000119"
   },
   {
    "id": "d20261012000445",
@@ -7047,9 +7111,9 @@
    "high": 25000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261111000327",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261120000119"
+   "seen": "11-20261120000119"
   },
   {
    "id": "d20261002000390",
@@ -7065,9 +7129,9 @@
    "high": 17800,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261027000388",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261123000066"
+   "seen": "11-20261123000066"
   },
   {
    "id": "d20261028000471",
@@ -7083,7 +7147,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000371",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1983,
@@ -7149,7 +7213,7 @@
     "asOf": "2026-11-27",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261127001899"
    },
-   "seen": "9-20261127001899"
+   "seen": "11-20261127001899"
   },
   {
    "id": "d20261020000375",
@@ -7165,9 +7229,9 @@
    "high": 13600,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261103000106",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261126000470"
+   "seen": "11-20261126000470"
   },
   {
    "id": "d20261008000660",
@@ -7183,7 +7247,7 @@
    "high": 16500,
    "price": 16500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001191",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1920,
@@ -7276,6 +7340,10 @@
      }
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -7382,7 +7450,7 @@
     "asOf": "2026-12-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261204000207"
    },
-   "seen": "9-20261204000207"
+   "seen": "11-20261204000207"
   },
   {
    "id": "d20261026000285",
@@ -7398,7 +7466,7 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261130001296",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1930,
@@ -7452,7 +7520,7 @@
     "asOf": "2026-12-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261207000343"
    },
-   "seen": "9-20261207000343"
+   "seen": "11-20261207000343"
   },
   {
    "id": "d20261021000153",
@@ -7468,9 +7536,9 @@
    "high": 24000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261109000160",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261204000043"
+   "seen": "11-20261204000043"
   },
   {
    "id": "d20261110000330",
@@ -7486,9 +7554,9 @@
    "high": 14500,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261125000378",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261207000029"
+   "seen": "11-20261207000029"
   },
   {
    "id": "d20260915000390",
@@ -7504,7 +7572,7 @@
    "high": 16600,
    "price": 10000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000291",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 317,
@@ -7592,6 +7660,10 @@
      "와이즈넛"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -7686,7 +7758,7 @@
     "asOf": "2026-12-14",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000447"
    },
-   "seen": "9-20261214000447"
+   "seen": "11-20261214000447"
   },
   {
    "id": "d20261022000478",
@@ -7702,7 +7774,7 @@
    "high": 13000,
    "price": 8000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261208000137",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 386,
@@ -7790,6 +7862,10 @@
      "와이즈넛"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -7895,7 +7971,7 @@
     "asOf": "2026-12-14",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261214000462"
    },
-   "seen": "9-20261214000462"
+   "seen": "11-20261214000462"
   },
   {
    "id": "d20261028000434",
@@ -7911,7 +7987,7 @@
    "high": 11000,
    "price": 6000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000521",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 817,
@@ -8003,6 +8079,10 @@
      "지투파워"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "brokerQty": [
      {
@@ -8109,7 +8189,7 @@
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000247"
    },
-   "seen": "9-20261216000247"
+   "seen": "11-20261216000247"
   },
   {
    "id": "d20261007000505",
@@ -8125,7 +8205,7 @@
    "high": 12200,
    "price": 8000,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000401",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 431,
@@ -8299,7 +8379,7 @@
     "asOf": "2026-12-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000319"
    },
-   "seen": "9-20261217000319"
+   "seen": "11-20261217000319"
   },
   {
    "id": "d20261028000336",
@@ -8315,9 +8395,9 @@
    "high": 23000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261112000690",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261210000199"
+   "seen": "11-20261210000199"
   },
   {
    "id": "d20261117000221",
@@ -8333,7 +8413,7 @@
    "high": 11500,
    "price": 11500,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261211000512",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "count": 1962,
@@ -8502,7 +8582,7 @@
     "asOf": "2026-12-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261217000189"
    },
-   "seen": "9-20261217000189"
+   "seen": "11-20261217000189"
   },
   {
    "id": "d20261202000422",
@@ -8518,9 +8598,9 @@
    "high": null,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000422",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
-   "seen": "9-20261202000422"
+   "seen": "11-20261202000422"
   },
   {
    "id": "d20261215000498",
@@ -8536,7 +8616,7 @@
    "high": 26000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 18488515,
@@ -8606,7 +8686,7 @@
     "asOf": "2026-12-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000498"
    },
-   "seen": "9-20261215000498"
+   "seen": "11-20261215000498"
   },
   {
    "id": "d20261112000748",
@@ -8622,7 +8702,7 @@
    "high": 20200,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000440",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [
     "가장 최근 신고서를 읽지 못해 앞선 신고서를 기준으로 했어요"
    ],
@@ -8688,7 +8768,7 @@
     "asOf": "2026-12-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261215000440"
    },
-   "seen": "9-20261215000440"
+   "seen": "11-20261215000440"
   },
   {
    "id": "d20261117000140",
@@ -8704,7 +8784,7 @@
    "high": 10500,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 24120388,
@@ -8763,7 +8843,7 @@
     "asOf": "2026-12-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000229"
    },
-   "seen": "9-20261221000229"
+   "seen": "11-20261221000229"
   },
   {
    "id": "d20261019000343",
@@ -8779,7 +8859,7 @@
    "high": 6000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 30916595,
@@ -8807,6 +8887,10 @@
      "성우"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "A"
+    ],
     "putback": false,
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154"
@@ -8849,7 +8933,7 @@
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000154"
    },
-   "seen": "9-20261216000154"
+   "seen": "11-20261216000154"
   },
   {
    "id": "d20261223000712",
@@ -8865,7 +8949,7 @@
    "high": 70000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 6218586,
@@ -8911,7 +8995,7 @@
     "asOf": "2026-12-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261223000712"
    },
-   "seen": "9-20261223000712"
+   "seen": "11-20261223000712"
   },
   {
    "id": "d20261124000540",
@@ -8927,7 +9011,7 @@
    "high": 28000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178",
-   "updated": "2026-12-24",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 32450929,
@@ -8954,6 +9038,10 @@
      "비에이치아이"
     ],
     "special": "이익미실현",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "asOf": "2026-12-24",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178"
    },
@@ -8990,7 +9078,7 @@
     "asOf": "2026-12-24",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261224000178"
    },
-   "seen": "9-20261224000178"
+   "seen": "11-20261224000178"
   },
   {
    "id": "d20261120000538",
@@ -9006,7 +9094,7 @@
    "high": 18000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 13749097,
@@ -9045,6 +9133,10 @@
      "솔브레인"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
     "putback": false,
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
@@ -9087,7 +9179,7 @@
     "asOf": "2026-12-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261216000283"
    },
-   "seen": "9-20261216000283"
+   "seen": "11-20261216000283"
   },
   {
    "id": "d20261221000270",
@@ -9103,7 +9195,7 @@
    "high": 9000,
    "price": null,
    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270",
-   "updated": "2026-12-23",
+   "updated": "2026-12-26",
    "notes": [],
    "demand": {
     "listed": 16148992,
@@ -9141,6 +9233,14 @@
      "RF시스템즈"
     ],
     "special": "기술성장기업",
+    "grades": [
+     "A",
+     "BBB"
+    ],
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true,
     "asOf": "2026-12-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270"
    },
@@ -9177,7 +9277,7 @@
     "asOf": "2026-12-21",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000270"
    },
-   "seen": "9-20261221000270"
+   "seen": "11-20261221000270"
   }
  ],
  "notIpo": [
