@@ -590,7 +590,7 @@ def grades_of(text):
     회사가 받은 등급을 적은 문장만 보고 신용등급과 상장 요건(A등급 이상일 것)은 뺀다. 문장마다 다르면 절반을 넘는 것만 쓴다."""
     two, one = Counter(), Counter()
     for s in re.split(r'(?<=다)\.|\|', text):
-        if not re.search(r'평가\s*기관|기술\s*(?:성|력)?\s*평가|전문\s*평가', s) or not re.search(r'통보|부여|취득|획득|수령|받|기반이\s*된', s) or re.search(r'신용\s*등급|회사채|등급["\'”’]?\s*\)?\s*이상', s):
+        if not re.search(r'평가\s*기관|기술\s*(?:성|력)?\s*평가|전문\s*평가|평가\s*의견', s) or not re.search(r'통보|부여|취득|획득|수령|받|기반이\s*된', s) or re.search(r'신용\s*등급|회사채|등급["\'”’]?\s*\)?\s*이상', s):
             continue
         t = re.sub(r'\s+', ' ', s)
         found = [m for m in re.finditer(GRADE_PAIR, t) if '등급' in t[m.start():m.end() + 6]]

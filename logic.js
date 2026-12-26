@@ -24,6 +24,15 @@ const Logic = (() => {
 
   const brokers = s => (s.brokers || '').split(/[\/,]/).map(x => x.trim()).filter(Boolean);
   /* 달력 표기: 스팩은 증권사를 괄호로 붙이지 않는다. */
+  /* 달력의 청약 줄에 붙이는 표시. 상장 유형(기술A/BBB, 사업모델A/A, 이익미실현)과 환매청구권(환매3개월)이고, 신고서에서 확인한 것만 답한다. */
+  const tags = s => {
+    const d = s.demand, out = []; if (!d || s.spac || s.withdrawn) return out;
+    const g = (Array.isArray(d.grades) ? d.grades : []).filter(x => /^(A{1,3}|B{1,3})$/.test(x)).join('/');
+    if (d.special === '기술성장기업') out.push((d.model ? '사업모델' : '기술') + (g || '특례'));
+    else if (d.special === '이익미실현' || d.special === '성장성 추천') out.push(d.special.replace(' ', ''));
+    if (d.putback === true) out.push(Number.isInteger(d.putbackMonths) ? `환매${d.putbackMonths}개월` : '환매청구권');
+    return out;
+  };
   const label = s => s.name + (!s.spac && s.brokers ? `(${brokers(s).join('/')})` : '');
   /* 확정가 색. 상단 이상 빨강, 하단 이하 파랑, 그 사이 초록. 스팩이나 밴드를 모르는 종목은 색을 넣지 않는다. */
   const priceClass = s => !s.price || s.spac || !s.low || !s.high ? '' : s.price >= s.high ? 'up' : s.price <= s.low ? 'down' : 'mid';
@@ -50,8 +59,8 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
-  function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null } = {}) {
+     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. tall: 표시를 다음 줄에 적어야 해서 한 줄이 더 필요한 청약인지 답하는 함수(이미지에서만 쓴다). locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+  function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null, tall = null } = {}) {
     const on = k => !kinds || kinds.includes(k);
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
@@ -74,7 +83,7 @@ const Logic = (() => {
       ev.sort((a, b) => a.o - b.o || a.col - b.col || (a.s.seq || 0) - (b.s.seq || 0));
       const used = []; let rows = 0;
       for (const e of ev) {
-        const h = e.band ? 2 : 1;
+        e.tall = !!tall?.(e); const h = 1 + (e.band ? 1 : 0) + (e.tall ? 1 : 0);
         const free = r => { for (let i = r; i < r + h; i++) for (let c = e.col; c < e.col + e.span; c++) if (used[i]?.[c]) return false; return true; };
         let r = 0; while (!free(r)) r++;
         for (let i = r; i < r + h; i++) for (let c = e.col; c < e.col + e.span; c++) (used[i] ??= [])[c] = 1;
@@ -273,6 +282,6 @@ const Logic = (() => {
     for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
     return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, tags, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
