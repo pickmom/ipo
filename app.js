@@ -93,7 +93,7 @@ function home() {
   const tab = (h, t, d, li, pic) => `<li><a href="#${h}"><h3>${t}</h3><div class="pic" aria-hidden="true">${pic}</div><p>${d}</p></a><ul>${li.map(x => `<li>${x}</li>`).join('')}</ul></li>`;
   return `<section class="hero"><div><a class="who" href="https://blog.naver.com/raphaelmom_22" target="_blank" rel="noopener" aria-label="자산메이커 픽맘 블로그, 새 창"><img src="profile.png" width="408" height="408" alt=""><span>내 손으로 뚝딱 비상금 캐는<br><b>자산메이커 픽맘!</b> <em>블로그 가기</em></span></a><h1>${esc(SITE)}</h1><p>청약 일정을 확인하고, 가족 계좌까지 기록하고, 세금과 수수료를 뺀 진짜 수익을 봐요.</p><div class="bar"><a class="btn go" href="#calendar">달력 보기</a><button class="btn" data-a="newrec">내 청약 기록하기</button></div></div><img class="cover" src="cover.png" width="534" height="512" alt=""></section>
   ${globalThis.News?.line() ?? ''}${up.sub.first.length || up.list.first.length ? TIP() : ''}<div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
-  <section class="use"><h2>이렇게 써 보세요</h2>${globalThis.Guide ? '<p><a class="btn" href="#guide">📖 그림으로 보는 사용 설명서</a></p>' : ''}<ol>${[
+  ${globalThis.Qna?.room() ?? ''}<section class="use"><h2>이렇게 써 보세요</h2>${globalThis.Guide ? '<p><a class="btn" href="#guide">📖 그림으로 보는 사용 설명서</a></p>' : ''}<ol>${[
     ['일정 확인', '달력에서 다가오는 청약을 보고, 계획에 넣어 증거금을 맞춰 봐요.', '<a href="#calendar">달력 보기</a> <a href="#plan">계획 세우기</a>'],
     ['수요예측 결과', '확정 공모가, 기관 경쟁률, 확약 비율을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
     ['청약하기', '계좌와 청약 수량을 적어요.', '<button class="lk" data-a="newrec">기록 추가하기</button>'],

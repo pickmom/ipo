@@ -65,13 +65,17 @@ globalThis.Qna = (() => {
   const badge = on => `<em class="qs${on ? ' on' : ''}">${on ? '답변 완료' : '답변 대기'}</em>`;
   const faqList = (l, edit) => `<div class="qf">${l.map(f => `<details><summary>${esc(f.q)}</summary><p>${text(f.a)}</p>${edit ? `<button class="btn" data-q="faq" data-v="${f.id}">고치기</button>` : ''}</details>`).join('')}</div>`;
 
+  /* 픽맘의 카카오톡 오픈 채팅방. 첫 화면에는 카드로, Q&A에는 한 줄로 나온다. */
+  const ROOM = 'https://open.kakao.com/o/p5e3EQ2i';
+  const room = () => `<section class="room"><span class="ri" aria-hidden="true">💬</span><div><p>자산메이커 픽맘의 카카오톡 오픈 채팅방</p><h2>재테크 비상금 캐기</h2><p class="rt2">공모주ㆍ피클ㆍ앱테크ㆍ주식</p><p>돈 모으는 이야기를 편하게 나누는 방이에요. 궁금한 건 언제든 물어보세요. <b>종목 추천은 하지 않아요.</b></p></div><a class="btn" href="${ROOM}" target="_blank" rel="noopener">오픈 채팅방 들어가기</a></section>`;
+
   function view() {
     if (Q.login) return manage();
     const my = mine();
     const list = Q.state === 'wait' ? '<p>질문을 불러오는 중이에요.</p>' : Q.state === 'fail' ? '<p>질문을 불러오지 못했어요.</p><button class="btn" data-q="reload">다시 불러오기</button>'
       : !Q.posts.length ? '<p>아직 질문이 없어요. 첫 질문을 남겨 보세요.</p>'
       : `<ul class="rows">${Q.posts.map(p => `<li><button data-q="open" data-v="${p.id}"><span><strong><span aria-hidden="true">🔒</span> ${my.includes(p.id) ? '내가 남긴 질문' : '비공개 질문입니다'}</strong><small>${p.id}번 · ${day(p.at)}</small></span>${badge(p.done)}</button></li>`).join('')}</ul>${Q.posts.length < Q.total && Q.posts.at(-1).id > 1 ? '<button class="btn" data-q="older">이전 질문 더 보기</button>' : ''}`;
-    return `<div class="qna"><section class="qh"><h1>Q&amp;A</h1><p>궁금한 점을 남기면 픽맘이 답해 드려요. 질문과 답변은 질문한 분과 픽맘만 볼 수 있어요.</p><button class="btn go" data-q="ask">질문 남기기</button></section>
+    return `<div class="qna"><section class="qh"><h1>Q&amp;A</h1><p>궁금한 점을 남기면 픽맘이 답해 드려요. 질문과 답변은 질문한 분과 픽맘만 볼 수 있어요.</p><button class="btn go" data-q="ask">질문 남기기</button><p class="rl">바로 이야기하고 싶다면 <a href="${ROOM}" target="_blank" rel="noopener">카카오톡 오픈 채팅방</a>으로 오세요.</p></section>
       ${Q.faq.length ? `<section><h2>자주 묻는 질문</h2>${faqList(Q.faq)}</section>` : ''}
       <section><h2>비공개 질문</h2>${Q.state === 'ok' && Q.posts.length ? '<p>내 질문을 누르고 비밀번호를 넣으면 답변을 볼 수 있어요.</p>' : ''}${list}</section>
       ${PRIVACY}<button class="lk qo" data-q="login">운영자 로그인</button></div>`;
@@ -158,6 +162,6 @@ globalThis.Qna = (() => {
   dlg.addEventListener('close', () => { delete OPEN.pw; });
 
   let asked = false;
-  return { view() { if (!asked) { asked = true; load(); } return view(); }, onDraw(f) { Q.draw = f; },
+  return { view() { if (!asked) { asked = true; load(); } return view(); }, room, onDraw(f) { Q.draw = f; },
     esc, keep, rpc, admin, owner: () => !!Q.login, login: () => DO.login(), logout: () => DO.logout() };
 })();
