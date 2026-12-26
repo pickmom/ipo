@@ -233,3 +233,6 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 .hero .who{margin:20px 0 0}
 @media(max-width:600px){.does li{grid-template-columns:minmax(0,1fr)}.does .btn{justify-self:start}.does li+li{margin-top:6px}.hero .who{margin-top:14px}.lgd{gap:8px 14px}}
 @media(max-width:600px){.hero .who{max-width:calc(100% - 126px);gap:8px;font-size:14.5px}.hero .who img{width:54px;height:54px}.hero .who b{font-size:18px;display:block}.hero .who br{display:none}.hero .who em{margin:4px 0 0;display:inline-block}}
+/* 첫 화면 기록 추가 버튼 바로 아래의 저장 안내 */
+.hero .hk{margin:10px 0 0;font-size:17px;line-height:1.45}.hk a{color:var(--go);font-weight:700;white-space:nowrap}
+@media(max-width:600px){.hero .hk{margin-right:0;position:relative;z-index:1}.hk a{display:block;width:fit-content}}
