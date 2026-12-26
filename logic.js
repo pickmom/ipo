@@ -212,6 +212,27 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats };
+  /* 한 달의 손익을 기록별로 푼다. 월별 막대와 같은 기준(첫 매도 달에 청약 수수료와 대출비용을 뺀다)이라 items의 net을 더하면 stats의 그 달 값이 된다.
+     tried, got은 그 달에 청약한 횟수와 당첨 횟수다. */
+  function monthStats(recs, month) {
+    const t = { month, net: 0, basis: 0, fees: 0, tried: 0, got: 0, items: [] };
+    for (const r of recs) {
+      const c = calc(r), ev = c.events.filter(e => e.date.startsWith(month));
+      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(month)) { t.tried++; if (r.alloc > 0) t.got++; }
+      if (!ev.length) continue;
+      const sells = (r.sells || []).filter(x => x.date.startsWith(month)).sort((a, b) => a.date < b.date ? -1 : 1);
+      const net = ev.reduce((a, e) => a + e.net, 0), basis = sells.reduce((a, x) => a + x.qty * (r.offer || 0), 0), amt = sells.reduce((a, x) => a + x.qty * x.price, 0);
+      t.items.push({ r, sells, net, basis, fees: amt - basis - net });
+      t.net += net; t.basis += basis; t.fees += amt - basis - net;
+    }
+    return t;
+  }
+  /* 월별 손익을 종목이나 계좌처럼 한 가지 기준으로 묶는다. 많이 번 순서. */
+  function groupBy(items, key) {
+    const m = new Map();
+    for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
+    return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
+  }
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
