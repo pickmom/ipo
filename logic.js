@@ -107,6 +107,11 @@ const Logic = (() => {
   /* 대출비용 = 원금 × 연 이자율 × 일수 ÷ 365, 원 미만은 버린다. 셋 중 하나라도 없으면 0. 반올림 오차로 1원이 깎이지 않게 한 번 다듬는다. */
   const loanCost = r => Math.floor(+((r.loan || 0) * (r.loanRate || 0) * (r.loanDays || 0) / 36500).toFixed(6));
 
+  /* 배정받은 수량. 가족 계좌로 옮겨 판 기록(대체)은 배정 수량이 0으로 적히고 메모에 원래 수량이 남아 있으므로 메모를 따른다. */
+  const gotQty = r => r.alloc === 0 ? +(/배정 ([\d,]+)주를 .{1,30} 계좌로 옮겨 팔았어요\(대체\)/.exec(r.note || '')?.[1] || '0').replace(/,/g, '') : r.alloc ?? 0;
+  /* 최소 수량만 청약해 균등 배정만 노린 기록인지. min: 그 종목의 최소 청약 수량. 모르면 10주만 확실한 것으로 보고, 100주까지는 알 수 없음(null)으로 둔다. */
+  const equalOnly = (r, min) => !r.qty ? null : min ? r.qty <= min : r.qty <= 10 ? true : r.qty > 100 ? false : null;
+
   /* 손익. 매도 한 건에 비용을 직접 적었으면 그 값을, 아니면 세율과 수수료율로 계산한다. */
   function calc(r) {
     const offer = r.offer || 0, sells = r.sells || [];
@@ -195,7 +200,7 @@ const Logic = (() => {
     const t = { tried: 0, got: 0, name: {}, net: 0, basis: 0, done: 0, win: 0, months: Array(12).fill(0), years: {}, owner: {}, broker: {} };
     for (const r of recs) {
       const c = calc(r);
-      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(year)) { t.tried++; if (r.alloc > 0) t.got++; }
+      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(year)) { t.tried++; if (gotQty(r) > 0) t.got++; }
       for (const e of c.events) {
         const y = e.date.slice(0, 4);
         t.years[y] = (t.years[y] || 0) + e.net;
@@ -218,7 +223,7 @@ const Logic = (() => {
     const t = { month, net: 0, basis: 0, fees: 0, tried: 0, got: 0, items: [] };
     for (const r of recs) {
       const c = calc(r), ev = c.events.filter(e => e.date.startsWith(month));
-      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(month)) { t.tried++; if (r.alloc > 0) t.got++; }
+      if (r.alloc != null && (r.subEnd || r.created || c.events[0]?.date || '').startsWith(month)) { t.tried++; if (gotQty(r) > 0) t.got++; }
       if (!ev.length) continue;
       const sells = (r.sells || []).filter(x => x.date.startsWith(month)).sort((a, b) => a.date < b.date ? -1 : 1);
       const net = ev.reduce((a, e) => a + e.net, 0), basis = sells.reduce((a, x) => a + x.qty * (r.offer || 0), 0), amt = sells.reduce((a, x) => a + x.qty * x.price, 0);
@@ -233,6 +238,6 @@ const Logic = (() => {
     for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
     return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, stats, monthStats, groupBy };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
