@@ -87,7 +87,10 @@ def main():
             keep[p.key_of(x['name']), x['listing']] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **got}
     if not keep:
         raise p.PriceError('한 종목도 읽지 못함')
-    out = {'checked': now.isoformat(timespec='minutes'), 'source': '금융위원회_주식시세정보 (공공데이터포털)', 'stocks': sorted(keep.values(), key=lambda x: (x['listing'], x['name']))}
+    # 환매청구권 가격은 상장 직전 거래일과 견준 코스닥지수에 따라 달라진다. 앞 단계(lock_sync.py)가 받아 둔 지수를 여덟 달 치만 옮긴다.
+    since = (today - dt.timedelta(days=240)).isoformat()
+    index = {d: v for d, v in p.read('lock-prices.json', {}).get('index', {}).get('KOSDAQ', {}).items() if d >= since}
+    out = {'checked': now.isoformat(timespec='minutes'), 'source': '금융위원회_주식시세정보 (공공데이터포털)', 'index': index, 'stocks': sorted(keep.values(), key=lambda x: (x['listing'], x['name']))}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(p.dump(out))
     print(f'저장: {len(keep)}종목, 새로 읽은 종목 {len(todo) - bad}개, 못 읽은 종목 {bad}개, 최근 {max(x["date"] for x in keep.values())}', flush=True)

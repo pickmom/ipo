@@ -155,11 +155,12 @@ function ledger() {
 }
 /* 환매청구권. 배정받은 기록이면 이미 팔았어도 기간을 알려 준다. */
 const ymdk = d => `${d.slice(0, 4)}년 ${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
-const putLine = r => { const p = r.alloc ? r.put || L.putback(stock(r.stockId), L.today()) : null; return p ? `<small class="pb${p.on ? ' on' : ''}">환매청구권 ${!p.end ? '있음 (기간 미확인)' : ymdk(p.end) + (p.over ? '에 끝남' : '까지')}</small>` : ''; };
+const putLine = r => { const p = r.alloc ? r.put || L.putback(stock(r.stockId), L.today(), isHol) : null, left = p && L.calc(r).left; return p ? `<small class="pb${p.on && left ? ' on' : ''}">환매청구권 ${!p.end ? '있음 (기간 미확인)' : ymdk(p.end) + (p.over ? '에 끝남' : '까지')}${p.over || left ? '' : ' (판 주식에는 쓸 수 없음)'}</small>` : ''; };
 function putBox(g) {
-  const s = stock(g.rows[0].r.stockId), p = g.rows[0].r.put || L.putback(s, L.today()); if (!p) return '';
+  const s = stock(g.rows[0].r.stockId), p = g.rows[0].r.put || L.putback(s, L.today(), isHol); if (!p) return '';
   const u = s?.demand?.url || s?.url || '', link = /^https:\/\/dart\.fss\.or\.kr\//.test(u) ? ` <a href="${esc(u)}" target="_blank" rel="noopener">공시 보기</a>` : '';
-  return p.over ? `<p class="hn">환매청구권은 ${ymdk(p.end)}에 끝났어요.</p>` : `<div class="pbx"><h4>환매청구권 <b>${p.end ? ymdk(p.end) + '까지' : '있음'}</b>${p.on ? `<small>${p.left ? p.left + '일 남음' : '오늘까지'}</small>` : ''}</h4><p>${p.price ? `청약한 증권사에 한 주 <b>${won(p.price)}원</b>(공모가의 ${p.rate}%)에 되팔 수 있어요.` : ''}${p.end ? '' : ' 기간은 공시에서 확인하지 못했어요.'}${link}</p></div>`;
+  const k = g.rows[0].r.idx || globalThis.Recent?.kosdaq(g.listing), now = k ? L.putPrice(p.price, k.pct) : p.price, cut = now !== p.price;
+  return p.over ? `<p class="hn">환매청구권은 ${ymdk(p.end)}에 끝났어요.</p>` : `<div class="pbx"><h4>환매청구권 <b>${p.end ? ymdk(p.end) + '까지' : '있음'}</b>${p.on ? `<small>${p.left ? p.left + '일 남음' : '오늘까지'}</small>` : ''}</h4><p>${p.price ? p.on && cut ? `청약한 증권사에 한 주 <b>약 ${won(now)}원</b>에 되팔 수 있어요. 공모가의 ${p.rate}%인 ${won(p.price)}원이었는데, 코스닥지수가 상장 직전보다 ${Math.abs(k.pct).toFixed(1)}% 내려서 낮아진 가격이에요 (${+k.date.slice(5, 7)}/${+k.date.slice(8)} 지수 기준).` : `청약한 증권사에 한 주 <b>${won(p.price)}원</b>(공모가의 ${p.rate}%)에 되팔 수 있어요.${p.on && k ? ` 코스닥지수가 상장 직전보다 10% 넘게 내리면 이 가격도 낮아져요. ${+k.date.slice(5, 7)}/${+k.date.slice(8)} 기준 ${k.pct > 0 ? '+' : ''}${k.pct.toFixed(1)}%예요.` : ''}` : ''}${p.end ? '' : ' 기간은 공시에서 확인하지 못했어요.'}${link}</p></div>`;
 }
 /* 보유 중: 기록에서 저절로 모은다. 따로 저장하는 것은 없다. 최근 주가(recent.js)는 공개 사이트에만 있다. */
 function holdInfo(r) {
@@ -171,8 +172,8 @@ function holding() {
   globalThis.Recent?.load();
   const now = L.today(), owners = uniq('owner'), h = L.holdings(R().filter(r => !S.owner || r.owner === S.owner), now, holdInfo), px = !!globalThis.Recent || !!S.demo, dt = d => `${+d.slice(5, 7)}/${+d.slice(8)}`;
   const box = (l, v, k = '', c = '') => `<div class="${k}"><span>${l}</span><b class="${c}">${v}</b></div>`;
-  const top = h.held.length ? `<div class="fig">${h.priced ? box('아직 팔지 않은 손익 (평가손익)', h.gain ? sign(h.gain) : '0원', 'main', tone(Math.round(h.gain))) : ''}${box('공모가로 산 금액', won(h.cost) + '원')}${h.priced ? box('최근 주가로 본 금액', won(h.value) + '원') : ''}</div>
-    ${h.priced ? `<p class="hn">판 것이 아니라서 <b>누적 수익과 통계에는 들어가지 않아요.</b> 세금과 수수료를 빼기 전 금액이에요.${h.priced < h.held.length ? ` 손익과 최근 주가로 본 금액은 주가가 있는 ${h.priced}종목만 더했어요.` : ''}</p>` : ''}` : '';
+  const top = h.held.length ? `<div class="fig">${h.priced ? box('아직 팔지 않은 손익 (평가손익)', h.gain ? sign(h.gain) : '0원', 'main', tone(Math.round(h.gain))) : ''}${box('공모가로 산 금액', won(h.cost) + '원')}${h.priced && h.priced === h.held.length ? box('최근 주가로 본 금액', won(h.value) + '원') : ''}</div>
+    ${h.priced ? `<p class="hn">판 것이 아니라서 <b>누적 수익과 통계에는 들어가지 않아요.</b> 세금과 수수료를 빼기 전 금액이에요.${h.priced < h.held.length ? ` 손익은 최근 주가가 있는 ${h.priced}종목만 더했어요.` : ''}</p>` : ''}` : '';
   const acc = ({ r, left }) => `<li><span><b>${[r.owner, r.broker].filter(Boolean).map(esc).join(' · ') || '계좌 미입력'}</b>${left < r.alloc ? `<small>${won(r.alloc)}주 중 ${won(r.alloc - left)}주 매도</small>` : ''}${r.note ? `<small>${esc(r.note)}</small>` : ''}</span><b class="n">${won(left)}주</b>`;
   const card = g => {
     const s = stock(g.rows[0].r.stockId), p = g.price, lock = !g.wait && s?.lockups?.find(u => u.date >= now), split = p && !p.old && p.factor && Math.abs(p.factor - 1) > .005;
@@ -185,7 +186,7 @@ function holding() {
   };
   const part = (t, l) => l.length ? `<section class="hold"><h2>${t} <small>${l.length}종목</small></h2><ul>${l.map(card).join('')}</ul></section>` : '';
   return `<h1 class="vh">보유 중인 종목</h1>${owners.length > 1 ? `<div class="bar"><select id="owner" aria-label="계좌"><option value="">모든 계좌</option>${owners.map(o => `<option${o === S.owner ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select></div>` : ''}${top}${part('일반 공모주', h.held.filter(g => !g.spac))}${part('스팩', h.held.filter(g => g.spac))}${part('상장을 기다리는 종목', h.wait)}
-  ${[...h.held, ...h.wait].some(g => { const p = g.rows[0].r.put || L.putback(stock(g.rows[0].r.stockId), now); return p && !p.over; }) ? '<p class="hn"><b>환매청구권은 청약해서 배정받은 계좌에 그대로 있는 주식에만 쓸 수 있어요.</b> 판 주식이나 다른 계좌로 옮긴 주식에는 남지 않아요. PUTNOTE</p>' : ''}${h.held.length + h.wait.length ? `<p class="soft">배정 수량보다 매도 수량이 적은 기록이 여기에 저절로 모이고, 매도를 다 적으면 빠져요.${h.priced && !S.demo ? ' 주가는 실시간이 아닌 하루 단위 장마감 가격이고, 다음 영업일 오후에 올라와요. 출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보</a> (공공데이터포털, 공공누리 제1유형)' : ''}</p>` : '<div class="empty"><h2>보유 중인 종목이 없어요</h2><p>배정받고 아직 팔지 않은 기록이 있으면 여기에 저절로 모여요.</p></div>'}`;
+  ${[...h.held, ...h.wait].some(g => { const p = g.rows[0].r.put || L.putback(stock(g.rows[0].r.stockId), now, isHol); return p && !p.over; }) ? '<p class="hn"><b>환매청구권은 청약해서 배정받은 계좌에 그대로 있는 주식에만 쓸 수 있어요.</b> 판 주식이나 다른 계좌로 옮긴 주식에는 남지 않아요. 코스닥지수가 상장 직전보다 10% 넘게 내리면 되파는 가격도 낮아져요. 신청 방법과 마감 시간은 청약한 증권사에 확인해 주세요.</p>' : ''}${h.held.length + h.wait.length ? `<p class="soft">배정 수량보다 매도 수량이 적은 기록이 여기에 저절로 모이고, 매도를 다 적으면 빠져요.${h.priced && !S.demo ? ' 주가는 실시간이 아닌 하루 단위 장마감 가격이고, 다음 영업일 오후에 올라와요. 출처: <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보</a> (공공데이터포털, 공공누리 제1유형)' : ''}</p>` : '<div class="empty"><h2>보유 중인 종목이 없어요</h2><p>배정받고 아직 팔지 않은 기록이 있으면 여기에 저절로 모여요.</p></div>'}`;
 }
 const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span><strong>${esc(r.name)}</strong><small>${[r.owner, r.broker].filter(Boolean).map(esc).join(' · ') || '계좌 미입력'}</small><small>${[c.status, r.offer ? `공모가 ${won(r.offer)}원` : '', r.alloc ? `배정 ${won(r.alloc)}주` : r.alloc == null && r.qty ? `청약 ${won(r.qty)}주` : '', ...(r.sells || []).map(x => `매도 ${md(x.date)}${x.time ? ' ' + esc(x.time) : ''} ${won(x.price)}원×${won(x.qty)}`), c.loan ? `대출비용 ${won(c.loan)}원` : ''].filter(Boolean).join(' · ')}</small>${putLine(r)}</span><span class="n">${c.events.length ? `<b class="${tone(c.net)}">${sign(c.net)}</b>${c.pct == null ? '' : `<small>${c.pct > 0 ? '+' : ''}${c.pct.toFixed(1)}%</small>`}` : ''}</span></button></li>`;
 
@@ -224,7 +225,7 @@ function myStats() {
 /* 예시 기록. 화면에만 보이고 저장하지 않는다. */
 function sample() {
   const y = +L.today().slice(0, 4), f = (i, name, owner, broker, d, offer, alloc, price, yy = y) => ({ id: 'demo' + i, name: '예시 ' + name, owner, broker, subEnd: `${yy}-${d}`, created: `${yy}-${d}`, offer, qty: 20, alloc, subFee: 2000, tax: 0.2, fee: 0.015, note: '', sells: price ? [{ date: `${yy}-${d}`, price, qty: alloc, cost: null }] : [] });
-  return [f(1, '우주항공', '본인', '미래', '09-09', 12000, 4, 21500, y - 1), f(2, '제약', '배우자', 'KB', '11-18', 24000, 2, 22000, y - 1), f(3, '로봇부품', '본인', '삼성', '01-20', 18000, 3, 43000), f(4, '로봇부품', '배우자', '삼성', '01-20', 18000, 2, 41500), f(5, '식품', '본인', 'NH', '02-11', 9000, 5, 8100), f(6, '전지소재', '본인', '한국', '03-17', 31000, 1, 58000), f(7, '게임', '배우자', '대신', '04-14', 15000, 0, 0), f(8, '스팩', '본인', '신영', '05-12', 2000, 30, 2240), ...[['본인', 3], ['배우자', 2]].map(([o, n], i) => ({ ...f(9 + i, '센서', o, 'KB', '05-12', 14000, n, 0), subEnd: L.add(L.today(), -50), listing: L.add(L.today(), -42), px: { date: L.add(L.today(), -1), close: 12600 } }))];
+  return [f(1, '우주항공', '본인', '미래', '09-09', 12000, 4, 21500, y - 1), f(2, '제약', '배우자', 'KB', '11-18', 24000, 2, 22000, y - 1), f(3, '로봇부품', '본인', '삼성', '01-20', 18000, 3, 43000), f(4, '로봇부품', '배우자', '삼성', '01-20', 18000, 2, 41500), f(5, '식품', '본인', 'NH', '02-11', 9000, 5, 8100), f(6, '전지소재', '본인', '한국', '03-17', 31000, 1, 58000), f(7, '게임', '배우자', '대신', '04-14', 15000, 0, 0), f(8, '스팩', '본인', '신영', '05-12', 2000, 30, 2240), ...[['본인', 3], ['배우자', 2]].map(([o, n], i) => ({ ...f(9 + i, '센서', o, 'KB', '05-12', 14000, n, 0), subEnd: L.add(L.today(), -50), listing: L.add(L.today(), -42), px: { date: L.add(L.today(), -1), close: 12600 }, put: { end: L.add(L.today(), 50), rate: 90, price: 12600, on: true, over: false, left: 50 } }))];
 }
 
 /* ---------- 종목 상세, 날짜 메뉴 ---------- */

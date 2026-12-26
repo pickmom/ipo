@@ -1745,7 +1745,11 @@
      }
     ],
     "asOf": "2024-02-06",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240206000477"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240206000477",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 630.64,
@@ -3569,8 +3573,6 @@
      "엔시스"
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "KB",
@@ -3580,7 +3582,10 @@
     ],
     "minQty": 10,
     "asOf": "2024-04-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240416000398"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240416000398",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90
    },
    "check": {
     "rate": 645.91,
@@ -3713,7 +3718,6 @@
      "유한양행"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "한국",
@@ -3723,7 +3727,11 @@
     ],
     "minQty": 30,
     "asOf": "2024-04-19",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240419000507"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240419000507",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 848.5,
@@ -4567,7 +4575,11 @@
     ],
     "minQty": 10,
     "asOf": "2024-05-03",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240503000443"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240503000443",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 783.2,
@@ -4799,7 +4811,11 @@
     ],
     "minQty": 20,
     "asOf": "2024-05-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240510000090"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240510000090",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1075.61,
@@ -5266,7 +5282,6 @@
      "하이로닉"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "대신",
@@ -5274,7 +5289,11 @@
      }
     ],
     "asOf": "2024-06-03",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240603000259"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240603000259",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1115.44,
@@ -5453,7 +5472,6 @@
      "트윔"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "한국",
@@ -5463,7 +5481,11 @@
     ],
     "minQty": 50,
     "asOf": "2024-06-04",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240604000192"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240604000192",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1084.39,
@@ -7446,7 +7468,6 @@
      "케어젠"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "대신",
@@ -7454,7 +7475,10 @@
      }
     ],
     "asOf": "2024-07-02",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240702000251"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240702000251",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1233.8,
@@ -8111,7 +8135,6 @@
      "Carl Zeiss Meditec AG"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "삼성",
@@ -8121,7 +8144,11 @@
     ],
     "minQty": 20,
     "asOf": "2024-07-23",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240723000178"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240723000178",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1011.5,
@@ -9439,7 +9466,6 @@
      "HK이노엔"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "NH",
@@ -9449,7 +9475,11 @@
     ],
     "minQty": 10,
     "asOf": "2024-08-09",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000231"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000231",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 949.3,
@@ -11896,7 +11926,6 @@
      "동운아나텍"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "대신",
@@ -11904,7 +11933,11 @@
      }
     ],
     "asOf": "2024-10-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241016000084"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241016000084",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 12420111,
@@ -12671,8 +12704,6 @@
      "쎌바이오텍"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "신한",
@@ -12682,7 +12713,11 @@
     ],
     "minQty": 10,
     "asOf": "2024-10-22",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241022000106"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241022000106",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 6962039,
@@ -13380,8 +13415,6 @@
      "SANRIO Co. Ltd",
      "FALCON'S BEYOND GLOBAL INC-A"
     ],
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "미래",
@@ -13390,7 +13423,11 @@
     ],
     "asOf": "2024-11-01",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241101000289",
-    "listed": 9147948
+    "listed": 9147948,
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 1082.35,
@@ -13548,7 +13585,9 @@
      }
     ],
     "asOf": "2024-11-01",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241101000247"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241101000247",
+    "putback": true,
+    "putbackRoll": true
    },
    "lock": {
     "total": 10709617,
@@ -14324,7 +14363,6 @@
      "켐트로스",
      "피엔에이치테크"
     ],
-    "putback": true,
     "brokerQty": [
      {
       "broker": "NH",
@@ -14334,7 +14372,9 @@
     ],
     "minQty": 10,
     "asOf": "2024-11-05",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241105000130"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241105000130",
+    "putback": true,
+    "putbackMonths": 3
    },
    "lock": {
     "total": 7781835,
@@ -16858,8 +16898,6 @@
      "INSOURCE CO TEL"
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "미래",
@@ -16874,7 +16912,10 @@
     ],
     "minQty": 20,
     "asOf": "2025-01-14",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250114000473"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250114000473",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90
    },
    "lock": {
     "total": 13605424,
@@ -17437,8 +17478,6 @@
      "핑거"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 6,
     "brokerQty": [
      {
       "broker": "한국",
@@ -17448,7 +17487,11 @@
     ],
     "minQty": 50,
     "asOf": "2025-01-17",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250117000291"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250117000291",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 18234437,
@@ -19385,7 +19428,11 @@
     ],
     "minQty": 20,
     "asOf": "2025-02-21",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250221000431"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250221000431",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 10567784,
@@ -21852,8 +21899,6 @@
      "씨엔알리서치"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "한국",
@@ -21863,7 +21908,11 @@
     ],
     "minQty": 50,
     "asOf": "2025-04-24",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250424000315"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250424000315",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 6505950,
@@ -23377,7 +23426,10 @@
     ],
     "minQty": 20,
     "asOf": "2025-05-27",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250527000209"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250527000209",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90
    },
    "lock": {
     "total": 23650793,
@@ -23573,7 +23625,8 @@
      }
     ],
     "asOf": "2025-06-18",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250618000255"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250618000255",
+    "putback": false
    },
    "lock": {
     "total": 5225709,
@@ -24288,7 +24341,11 @@
      }
     ],
     "asOf": "2025-07-01",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250701000343"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250701000343",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 9569672,
@@ -25707,8 +25764,6 @@
      "폴라리스AI파마"
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "KB",
@@ -25718,7 +25773,10 @@
     ],
     "minQty": 10,
     "asOf": "2025-07-25",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250725000509"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250725000509",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90
    },
    "lock": {
     "total": 13094481,
@@ -33071,8 +33129,6 @@
      "Global Unichip Corp"
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 6,
     "brokerQty": [
      {
       "broker": "삼성",
@@ -33082,7 +33138,11 @@
     ],
     "minQty": 10,
     "asOf": "2025-12-17",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251217000146"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251217000146",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 33710466,
@@ -34995,8 +35055,6 @@
      "클래시스"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "한국",
@@ -35011,7 +35069,11 @@
     ],
     "minQty": 10,
     "asOf": "2026-03-18",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000036"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260318000036",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 10850298,
@@ -35275,7 +35337,6 @@
      }
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "NH",
@@ -35290,7 +35351,11 @@
     ],
     "minQty": 10,
     "asOf": "2026-03-19",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000436"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000436",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 7865714,
@@ -35656,8 +35721,6 @@
      }
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "KB",
@@ -35680,7 +35743,10 @@
      }
     ],
     "asOf": "2026-04-17",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260417000495"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260417000495",
+    "putback": true,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 46785280,
@@ -38360,8 +38426,6 @@
      "Global-E Online Ltd"
     ],
     "special": "이익미실현",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "한국",
@@ -38371,7 +38435,11 @@
     ],
     "minQty": 20,
     "asOf": "2026-07-31",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260731000443",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 21878960,
@@ -38764,7 +38832,6 @@
      "영원무역"
     ],
     "special": "",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "미래",
@@ -38779,7 +38846,8 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000682",
+    "putback": false
    },
    "lock": {
     "total": 5860707,
@@ -38960,8 +39028,6 @@
      "Elbit Systems"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 3,
     "brokerQty": [
      {
       "broker": "삼성",
@@ -38971,7 +39037,11 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-11",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060",
+    "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "check": {
     "rate": 743.49,
@@ -39132,8 +39202,6 @@
      "Melexis NV"
     ],
     "special": "기술성장기업",
-    "putback": true,
-    "putbackMonths": 6,
     "brokerQty": [
      {
       "broker": "DB",
@@ -39143,7 +39211,11 @@
     ],
     "minQty": 20,
     "asOf": "2026-08-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260810000663",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 5527150,
@@ -39729,7 +39801,6 @@
      "휴림로봇"
     ],
     "special": "기술성장기업",
-    "putback": true,
     "brokerQty": [
      {
       "broker": "유진",
@@ -39744,7 +39815,11 @@
     ],
     "minQty": 10,
     "asOf": "2026-09-14",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000379",
+    "putback": true,
+    "putbackMonths": 6,
+    "putbackRate": 90,
+    "putbackRoll": true
    },
    "lock": {
     "total": 10270411,

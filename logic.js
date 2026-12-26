@@ -180,14 +180,17 @@ const Logic = (() => {
     return out;
   }
 
-  /* 일반청약자 환매청구권. 신고서에서 확인한 종목만 답한다. 기간은 상장일부터 센 달의 같은 날까지다(그 달에 없는 날이면 말일).
+  /* 일반청약자 환매청구권. 신고서에서 확인한 종목만 답한다. 기간은 상장일부터 센 달의 같은 날까지다(그 달에 없는 날이면 말일). 공시에 그렇게 적힌 종목(putbackRoll)은 마지막 날이 쉬는 날이면 다음 영업일로 민다.
      months를 확인하지 못했으면 end가 비고, rate(공모가의 %)를 확인하지 못했으면 price가 비어 있다. */
-  function putback(s, now) {
+  function putback(s, now, isHol = () => false) {
     const d = s?.demand; if (!d || d.putback !== true || s.withdrawn) return null;
     let end = '';
-    if (d.putbackMonths && s.listing) { const [y, m, day] = s.listing.split('-').map(Number), n = d.putbackMonths; end = ymd(new Date(y, m - 1 + n, Math.min(day, new Date(y, m + n, 0).getDate()))); }
+    if (d.putbackMonths && s.listing) { const [y, m, day] = s.listing.split('-').map(Number), n = d.putbackMonths; end = ymd(new Date(y, m - 1 + n, Math.min(day, new Date(y, m + n, 0).getDate()))); while (d.putbackRoll && (weekend(end) || isHol(end))) end = add(end, 1); }
     return { end, months: d.putbackMonths || null, rate: d.putbackRate || null, price: d.putbackRate && s.price ? Math.round(s.price * d.putbackRate / 100) : null, on: !!end && s.listing <= now && now <= end, over: !!end && now > end, left: end ? daysTo(end, now) : null };
   }
+
+  /* 환매청구권의 지금 가격. 지수가 상장 직전 거래일보다 10% 넘게 내리면 공모가의 rate% × (1.1 + 지수 등락률)로 낮아진다. fall: 지수 등락률(%). */
+  const putPrice = (price, fall) => price == null ? null : fall < -10 ? Math.floor(price * (1.1 + fall / 100)) : price;
 
   /* 투자기록에서 묶을 달: 마지막 손익이 난 달, 없으면 청약한 달. */
   const monthOf = (r, c) => (c.events.length ? c.events[c.events.length - 1].date : r.subEnd || r.created || today()).slice(0, 7);
@@ -241,6 +244,6 @@ const Logic = (() => {
     }
     return t;
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, holdings, totals, calc, stats };
+  return { ymd, parse, isDate, add, dow, weekend, today, HOLIDAYS, holidayFn, nextBiz, brokers, label, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, stats };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;
