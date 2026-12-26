@@ -1,0 +1,16 @@
+name: 임시 특례 등급 확인
+on:
+  push:
+    branches: ['claude/project-thread-f0y22q']
+    paths: ['tools/tmp_probe.py']
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/tmp_probe.py
