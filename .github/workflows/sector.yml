@@ -19,7 +19,17 @@ jobs:
         part: ['0/6', '1/6', '2/6', '3/6', '4/6', '5/6']
     steps:
       - uses: actions/checkout@v4
+      - name: 비교 회사 주가 읽기
+        if: ${{ inputs.find == 'PEERS' && matrix.part == '0/6' }}
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+          NAMES: ${{ inputs.names }}
+        run: |
+          set -f
+          git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- dart.json dart-past.json
+          python3 tools/peer_prices.py $NAMES
       - name: 공시에서 사업 내용 읽기
+        if: ${{ inputs.find != 'PEERS' }}
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
           PART: ${{ matrix.part }}
