@@ -13587,6 +13587,8 @@
     "asOf": "2024-11-01",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241101000247",
     "putback": true,
+    "putbackMonths": 3,
+    "putbackRate": 90,
     "putbackRoll": true
    },
    "lock": {
@@ -35745,6 +35747,7 @@
     "asOf": "2026-04-17",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260417000495",
     "putback": true,
+    "putbackMonths": 3,
     "putbackRate": 90,
     "putbackRoll": true
    },

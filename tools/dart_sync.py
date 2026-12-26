@@ -529,6 +529,11 @@ def putback_of(texts):
     return None, None
 
 
+# 신고서 안에서 기간이 3개월과 6개월로 엇갈려 따로 확인한 종목. 둘 다 이익미실현 기업이라 규정상 3개월이고, 다른 자료도 3개월로 적었다.
+# 노머스: 최종 신고서(20241101000247)와 한국경제 2025-01-13. 채비: 신고서 본문과 한국경제 2026-04-21.
+PUTBACK_CONFIRMED = {'노머스': {'putbackMonths': 3, 'putbackRate': 90}, '채비': {'putbackMonths': 3, 'putbackRate': 90}}
+
+
 def putback_terms(texts):
     """환매청구권 조건. 신고서 첫머리의 '일반청약자 환매청구권' 표가 가장 확실하고, 표가 없는 신고서뿐이면 본문의 글로 읽는다.
     putbackMonths: 상장일부터 몇 개월. 표와 세부사항이 서로 다르면 비운다. putbackRate: 공모가의 몇 %. putbackRoll: 마지막 날이 쉬는 날이면 다음 영업일까지."""
@@ -736,6 +741,8 @@ def facts_of(final, texts, s, listed):
         out['peers'] = next((x for x in map(peers_of, reversed(docs)) if x), None)
         out['special'] = special_of(full)
         out.update(putback_terms(docs))
+        if out['putback']:
+            out.update(PUTBACK_CONFIRMED.get(s['name'], {}))
     out['brokerQty'] = next((x for x in (brokers_of(y, full) for y in docs) if x), None)
     if len(out['brokerQty'] or []) != len(s['brokers'].split('/')):  # 증권사 하나라도 빠졌으면 물량이 모자라 보이므로 쓰지 않는다
         out['brokerQty'] = None
