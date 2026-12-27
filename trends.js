@@ -60,10 +60,11 @@ const Trends = (() => {
     const ticks = []; for (let t = top; t >= bot; t -= step) ticks.push(t);
     const at = i => `left:${i / l.length * 100}%`, ys = l.map((x, i) => x.k.endsWith('-01') || !i ? [i, x.k.slice(0, 4)] : null).filter(Boolean);
     shown = l;
+    const year = `<div class="mo-y">${ys.map(([i, t]) => `<span style="${at(i)}">${t}</span>`).join('')}</div>`;   // 두 그래프 아래에 똑같이 넣는다
     return `<div class="mo-c" role="img" aria-label="달마다의 평균 수익률과 상장 종목 수 막대그래프. 숫자는 해를 고르면 표로 나와요.">
-    <div class="mo-p">${ticks.map(t => `<i style="top:${y(t) / H * 100}%"><span>${t > 0 ? '+' : ''}${t}%</span></i>`).join('')}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${l.map((x, i) => x.pct == null ? '' : `<rect class="${tone(x.pct)}${x.n <= FEW ? ' few' : ''}" x="${i * 10 + 1.5}" y="${Math.min(y(0), y(x.pct))}" width="7" height="${Math.max(1, Math.abs(y(x.pct) - y(0)))}"/>`).join('')}</svg></div>
+    <div class="mo-p">${ticks.map(t => `<i style="top:${y(t) / H * 100}%"><span>${t > 0 ? '+' : ''}${t}%</span></i>`).join('')}<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${l.map((x, i) => x.pct == null ? '' : `<rect class="${tone(x.pct)}${x.n <= FEW ? ' few' : ''}" x="${i * 10 + 1.5}" y="${Math.min(y(0), y(x.pct))}" width="7" height="${Math.max(1, Math.abs(y(x.pct) - y(0)))}"/>`).join('')}</svg></div>${year}
     <p>상장 종목 수 (가장 많은 달 ${most}개)</p><div class="mo-n"><svg viewBox="0 0 ${W} 50" preserveAspectRatio="none" aria-hidden="true">${l.map((x, i) => `<rect x="${i * 10 + 1.5}" y="${50 - x.n / most * 50}" width="7" height="${x.n / most * 50}"/>`).join('')}</svg></div>
-    <div class="mo-y">${ys.map(([i, t]) => `<span style="${at(i)}">${t}</span>`).join('')}</div><u style="${at(l.length - 1)};width:${100 / l.length}%"></u></div>`;
+    ${year}<u style="${at(l.length - 1)};width:${100 / l.length}%"></u></div>`;
   }
   function rows(l) {
     const v = l.map(x => x.pct).filter(isN), hi = Math.max(0, ...v), lo = Math.min(0, ...v), span = hi - lo || 1, zero = -lo / span * 100;
