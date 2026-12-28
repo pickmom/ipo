@@ -262,3 +262,4 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 #inst{display:flex;margin:-20px calc(50% - 50vw) 0;background:#1f3560;color:#fff}#inst+.hero{margin-top:0}#inst button{border:0;background:none;min-height:54px;font-size:19px;padding:8px 16px}#inst button:first-child{flex:1;text-align:left;word-break:keep-all}#inst button:first-child b{text-decoration:underline;text-underline-offset:4px}#inst button:last-child{flex:none;width:56px;padding:0;font-size:22px}#inst :focus-visible{outline-color:#fff;outline-offset:-4px}
 .nk{color:var(--go);white-space:nowrap}#upd{color:var(--ink)}#upd a{color:var(--go);font-weight:700;white-space:nowrap}
 .how :is(p,h2),#recin{word-break:keep-all}.how p{font-size:17px}#recin{font-size:16px}#dlg .how .keep{margin-top:16px}.how .keep p{margin:0}
+.gt:has([data-a=install]){margin-bottom:26px}
