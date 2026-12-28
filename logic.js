@@ -284,6 +284,37 @@ const Logic = (() => {
     for (const x of items) { const k = key(x.r); if (!m.has(k)) m.set(k, { name: k, net: 0, basis: 0, items: [] }); const g = m.get(k); g.net += x.net; g.basis += x.basis; g.items.push(x); }
     return [...m.values()].map(g => ({ ...g, items: g.items.sort((a, b) => b.net - a.net) })).sort((a, b) => b.net - a.net);
   }
-  return { ymd, parse, isDate, add, dow, weekend, today, when, HOLIDAYS, holidayFn, nextBiz, brokers, label, tags, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
+  /* 계좌 설정: { multi, names }. 모양이 다르면 null. */
+  const uniqNames = l => [...new Set(l.filter(n => typeof n === 'string' && n.trim()))];
+  function cleanAccounts(a) {
+    if (!a || typeof a.multi !== 'boolean' || !Array.isArray(a.names)) return null;
+    const names = uniqNames(a.names.map(n => typeof n === 'string' ? n.slice(0, 500) : ''));
+    return names.length ? { multi: a.multi, names: a.multi ? names : names.slice(0, 1) } : null;
+  }
+  /* 지금 쓸 계좌 목록. 정한 적이 없으면 기록에 나온 이름(used)이 둘 이상일 때만 그대로 쓰고, 아니면 물어본다(ask). */
+  const accountsOf = (a, used) => cleanAccounts(a) || (used.length > 1 ? { multi: true, names: [...used] } : { multi: false, names: [...used], ask: true });
+  /* 설정 창의 줄 [{ was, name }]에서 새 이름과 바꿀 이름표(map)를 만든다. 두 계좌의 지난 기록이 섞이는 이름은 받지 않는다. */
+  function namesOf(rows, used) {
+    const names = rows.map(r => r.name.trim()), map = new Map();
+    if (rows.some((r, i) => r.was && !names[i])) return { bad: '닉네임이 빈 계좌가 있어요. 적거나 빼 주세요.' };
+    names.forEach((n, i) => { if (!n) { let k = i + 1; while (names.includes(`계좌 ${k}`) || used.includes(`계좌 ${k}`)) k++; names[i] = `계좌 ${k}`; } });
+    const twice = names.find((n, i) => names.indexOf(n) !== i); if (twice) return { bad: `'${twice}' 닉네임이 두 번 있어요. 서로 다르게 적어 주세요.` };
+    for (const [i, r] of rows.entries()) if (r.was && r.was !== names[i]) {
+      if (used.includes(r.was) && used.includes(names[i]) && !rows.some(x => x.was === names[i])) return { bad: `지난 기록에 '${names[i]}' 계좌가 이미 있어요. 다른 닉네임을 적어 주세요.` };
+      map.set(r.was, names[i]);
+    }
+    return { names, map };
+  }
+  /* 백업을 되살릴 때의 계좌 설정. 이 기기에 기록이 없으면 백업을 따르고, 있으면 두 목록을 합친다. null이면 정하지 않은 상태로 둔다. */
+  function mergeAccounts(cur, back, used, backUsed) {
+    if (!used.length) {
+      if (back || !cur || !backUsed.length) return back || cur;
+      return cur.multi ? { multi: true, names: uniqNames([...cur.names, ...backUsed]) } : backUsed.length > 1 ? null : { multi: false, names: [...backUsed] };
+    }
+    if (!back) return cur;
+    const names = uniqNames([...(cur ? cur.names : used), ...back.names]);
+    return { multi: !!cur?.multi || back.multi || names.length > 1, names };
+  }
+  return { cleanAccounts, accountsOf, namesOf, mergeAccounts, ymd, parse, isDate, add, dow, weekend, today, when, HOLIDAYS, holidayFn, nextBiz, brokers, label, tags, priceClass, subRuns, weeksOf, layout, logoSpot, summary, upcoming, daysTo, planItem, cashPlan, monthOf, putback, putPrice, holdings, totals, calc, gotQty, equalOnly, stats, monthStats, groupBy };
 })();
 if (typeof module !== 'undefined') module.exports = Logic;

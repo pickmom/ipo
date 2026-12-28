@@ -249,3 +249,10 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 .tc ul{list-style:none;margin:0;padding:0}.tc li{display:grid;grid-template-columns:16px minmax(0,1fr) auto 66px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.tc li i{width:16px;height:16px;border-radius:4px}.tc li b{font-size:19px}.tc li small{font-size:16px;color:var(--soft);text-align:right}.ret .tc p{margin:10px 0 0}.tc p b{font-size:19px;white-space:nowrap}
 .al{max-width:640px;margin-top:20px}.al .spl{height:42px}.al>p>b{font-size:34px;margin-right:8px}.tm{margin-top:24px;max-width:760px;border-block:1px solid var(--line)}.tm summary{font-size:18px;min-height:52px}.tm table{margin-bottom:14px}.tm p{margin:0 0 4px}
 @media(max-width:600px){.topics [class^=t-],.topics [class^=t-]:hover{padding-inline:9px;letter-spacing:-.01em}.mo-r summary,.mo-r .no{grid-template-columns:98px minmax(0,1fr) 70px 10px;gap:9px}.mo-r summary>span,.mo-r .no>span{grid-template-columns:43px auto;font-size:17px}.mo-r summary>b{font-size:17px}}
+/* 계좌 설정 창과 입력창의 계좌 칸 */
+.ownf{display:flex;gap:8px;align-items:end}.ownf label{flex:1;min-width:0}.ownf .btn{flex:none}
+#accform p{margin:0;word-break:keep-all;font-size:16px}#accform label{font-size:16px}#accform input:not([type=radio]),#accform select{font-size:17px;min-height:48px}
+.acw label{padding:10px 12px;align-items:flex-start;font-size:17px!important;font-weight:700;word-break:keep-all}.acw small{display:block;font-size:15px;font-weight:400;color:var(--soft)}.way.acw input[type=radio]{accent-color:#ff5a00;margin-top:3px}.way.acw label:has(:checked){border-color:#ff5a00;box-shadow:0 0 0 1px #ff5a00}
+.accs{display:grid;gap:10px}.accs h3{margin:4px 0 0}.accs>div{display:flex;gap:8px;align-items:end}.accs label{flex:1;min-width:0}.accs small{font-size:15px;font-weight:400}
+.gone{background:var(--cream);border-radius:6px;padding:12px 14px;display:grid;gap:8px}.gone p{display:flex;justify-content:space-between;align-items:center;gap:10px}
+@media(max-width:420px){.acw{grid-template-columns:1fr}}
