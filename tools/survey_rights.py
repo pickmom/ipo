@@ -55,14 +55,14 @@ def one(item):
             lo = sbd[0] if sbd else ''; hi = pay[0] if pay else '9999'
             sub, lst, used = {}, {}, 0
             if '실권주' in how or '우선' in how:
-                for i, f in enumerate(docs[:6]):
+                for i, f in enumerate(docs[:5]):
                     t = t if i == 0 else document(f['rcept_no'])
                     if not sub: sub = near(t, SUB, lo, hi); used = i
                     if not lst and pay: lst = near(t, r'(?:신주|주권|주식)[^|]{0,12}상장[^|]{0,14}', hi, (dt.date.fromisoformat(hi) + dt.timedelta(days=40)).isoformat())
                     if sub and lst: break
             else:
                 sub = {(sbd[0], sbd[-1]): 9} if sbd else {}
-                for i, f in enumerate(docs[:6]):
+                for i, f in enumerate(docs[:5]):
                     t = t if i == 0 else document(f['rcept_no'])
                     if pay: lst = near(t, r'(?:신주|주권|주식)[^|]{0,12}상장[^|]{0,14}', hi, (dt.date.fromisoformat(hi) + dt.timedelta(days=40)).isoformat())
                     if lst: break
@@ -72,15 +72,19 @@ def one(item):
     except Exception as e:
         return [('0', f'!! {name} {type(e).__name__} {e}')]
 
+CODES = '119830 114810 000490 105550 115180 009730 207940 042940 338220 078590 038880 247540 290650 210980 199800 320000 047920 053950 354200 255220 012200 220100 032800 466100 321370 208640 187660 052710 061970 348340 009830 008830 000660 004710 011080 356860 012340 147760 327260 462350 060900 065650 011790 424870 016670 328130 355690 002990 199550 050110 010640 062970 091810 100250 095910 010170 082800 300120 092040 079950 368600 121850 093240 018880 429270 340930 412350 418620 226330 389140 315640 140670 376930 008970 396270 185490'.split()
+
 if __name__ == '__main__':
+    k = int(os.environ.get('SHARD', 0)); CODES = CODES[k::6]
     corps = defaultdict(list)
     for f in span('C001', 400):
-        if re.search(SHARES, f['report_nm'].replace(' ', '')) and f['stock_code'].strip(): corps[f['corp_code']].append(f)
+        if re.search(SHARES, f['report_nm'].replace(' ', '')) and f['stock_code'].strip() in CODES: corps[f['corp_code']].append(f)
     with ProcessPoolExecutor(6) as p: rows = sorted(x for r in p.map(one, corps.items()) for x in r)
-    for _, x in rows: print('@', x)
+    for _, x in rows: print('@', x, flush=True)
     print('@합계', len(rows))
     # 거래소 공시에 실권주 청약 결과(남은 주식 수)가 따로 올라오는지
-    c = [f for s in range(0, 90, 30) for f in filings(pblntf_ty='I', bgn_de=D(today - dt.timedelta(days=s + 29)), end_de=D(today - dt.timedelta(days=s))) if '청약결과' in f['report_nm'].replace(' ', '')]
+    if k: sys.exit()
+    c = [f for s in range(0, 60, 30) for f in filings(pblntf_ty='I', bgn_de=D(today - dt.timedelta(days=s + 29)), end_de=D(today - dt.timedelta(days=s))) if '청약결과' in f['report_nm'].replace(' ', '')]
     for f in c[:25]:
         try: t = document(f['rcept_no'])[:700]
         except Exception as e: t = str(e)

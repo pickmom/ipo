@@ -8,9 +8,14 @@ permissions:
 jobs:
   survey:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
       - env:
+          SHARD: ${{ matrix.shard }}
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: python3 tools/survey_rights.py
