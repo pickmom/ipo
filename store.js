@@ -29,6 +29,7 @@ const CloudStore = () => {
     delStock: async id => db.doc(`${P.stocks}/${id}`).delete(),
     saveHolidays: async h => put(P.hol, h),
     saveRec: async r => { own(); return put(`${P.recs()}/${r.id}`, r); },
+    saveRecs: async l => { own(); for (const r of l) await put(`${P.recs()}/${r.id}`, r); },
     delRec: async id => { own(); return db.doc(`${P.recs()}/${id}`).delete(); },
     saveSettings: async s => { own(); return put(P.set(), s); }
   };
@@ -122,6 +123,7 @@ const LocalStore = () => {
   return {
     local: true, open,
     saveRec: async r => edit(m => { m[r.id] = r; }),
+    saveRecs: async l => { if (l.length) edit(m => { for (const r of l) m[r.id] = r; }); },
     delRec: async id => edit(m => { delete m[id]; }),
     saveSettings: async s => { write(K.set, s); send(); }
   };
