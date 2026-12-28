@@ -33,7 +33,14 @@ globalThis.News = (() => {
       N.lists[kind] = l; N.state[kind] = 'ok'; N.setup = false;
       if (!kind) keep(localStorage, LAST, l);
     } catch (e) { console.error(e); N.setup = e.status === 404; if (!N.lists[kind]) N.state[kind] = 'fail'; }
-    draw();
+    foot(); draw();
+  }
+  /* 모든 화면 맨 아래의 "최근 업데이트" 줄. 업데이트 소식이 없으면 나오지 않는다. */
+  function foot() {
+    const el = document.querySelector('#upd'); if (!el) return;
+    const l = N.lists[''], p = [...all(l), ...all(N.lists.update)].filter(p => p.kind === 'update').reduce((a, p) => !a || p.id > a.id ? p : a, null);
+    if (!p && l?.total > l?.posts.length && !('update' in N.state)) { N.state.update = ''; load('update'); }
+    el.hidden = !p; if (p) el.innerHTML = `최근 업데이트 ${day(p.at, true)} <a href="#news-${p.id}">달라진 점 보기 ›</a>`;
   }
   const reload = () => { N.lists = N.lists[''] ? { '': N.lists[''] } : {}; N.state = N.lists[''] ? { '': 'ok' } : {}; return Promise.all([load(''), N.kind && load(N.kind)]); };
 
@@ -42,7 +49,7 @@ globalThis.News = (() => {
     if (!N.at) load('');
     const p = newest();
     if (!p) return Qna.owner() && N.state[''] === 'ok' ? '<a class="nl" href="#news"><span>📢 <b>첫 소식을 써 보세요</b></span></a>' : '';
-    return `<a class="nl" href="#news-${p.id}"><span><span aria-hidden="true">📢</span> ${day(p.at)} <b>${esc(p.title)}</b>${isNew(p) ? ' <em>새 글</em>' : ''}</span></a>`;
+    return `<a class="nl" href="#news-${p.id}"><span><span aria-hidden="true">📢</span> ${day(p.at)} ${KIND[p.kind] ? `<b class="nk">[${KIND[p.kind]}]</b> ` : ''}<b>${esc(p.title)}</b>${isNew(p) ? ' <em>새 글</em>' : ''}</span></a>`;
   }
   const item = p => `<details data-id="${p.id}"${N.open.has(p.id) ? ' open' : ''}><summary id="news-s${p.id}"><span><small>${p.pinned ? '<b>📌 고정</b> · ' : ''}${day(p.at, true)} · ${KIND[p.kind] || ''}</small><strong>${esc(p.title)}</strong></span>${isNew(p) ? '<em>새 글</em>' : ''}</summary><div class="nb"><p>${text(p.body)}</p>${Qna.owner() ? `<button class="btn" data-n="write" data-v="${p.id}">고치기</button>` : ''}</div></details>`;
   function view() {
@@ -114,6 +121,7 @@ globalThis.News = (() => {
   }, true);
   const jump = () => { const id = +location.hash.match(/^#news-(\d+)$/)?.[1]; if (id) { N.open.add(id); N.kind = ''; } };
   addEventListener('hashchange', jump); jump();
+  foot(); load('');
 
   return { has, line, view, onDraw(f) { N.draw = f; } };
 })();
