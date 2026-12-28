@@ -263,3 +263,4 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 .nk{color:var(--go);white-space:nowrap}#upd{color:var(--ink)}#upd a{color:var(--go);font-weight:700;white-space:nowrap}
 .how :is(p,h2),#recin{word-break:keep-all}.how p{font-size:17px}#recin{font-size:16px}#dlg .how .keep{margin-top:16px}.how .keep p{margin:0}
 .gt:has([data-a=install]){margin-bottom:26px}
+.gsv{margin:0;padding-left:20px;font-size:18px;max-width:72ch;word-break:keep-all}.gsv li{padding:5px 0}.how>p{margin:14px 0 0}.how .lk{color:var(--go);font-weight:700;font-size:17px}
