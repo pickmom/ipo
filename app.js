@@ -163,7 +163,7 @@ function ledger() {
   if (!S.recOk) return '<p class="soft">기록을 불러오는 중이에요.</p>';
   const all = recs(), hold = location.hash === '#holding', kinds = new Set(all.filter(x => x.c.left).map(x => holdInfo(x.r)).filter(i => !i.wait && !(i.listing > L.today())).map(i => i.key)).size; let body;
   const seg = all.length ? `<div class="seg which"><a class="btn" href="#ledger"${hold ? '' : ' aria-current="true"'}>모든 기록</a><a class="btn" href="#holding"${hold ? ' aria-current="true"' : ''}>보유 중 ${kinds}종목</a></div>` : '';
-  if (hold && all.length) return seg + holding() + tools();
+  if (hold && all.length) return accBox() + seg + holding() + tools();
   if (!all.length) body = `<div class="empty"><h2>아직 기록이 없어요</h2><p>청약한 종목과 계좌를 적어 두면 세금과 수수료를 뺀 순수익을 달마다 모아 드려요.</p><button class="btn go" data-a="newrec">기록 추가</button> <button class="btn" data-a="demo">예시로 둘러보기</button></div>`;
   else {
     const q = S.q.trim().toLowerCase(), l = all.map(x => ({ ...x, m: L.monthOf(x.r, x.c) })).filter(({ r, m }) => (!q || [r.name, r.owner, r.broker, r.note].join(' ').toLowerCase().includes(q)) && (!S.ly || m.startsWith(S.ly)) && (!S.owner || r.owner === S.owner) && (!S.broker || r.broker === S.broker));
@@ -172,7 +172,7 @@ function ledger() {
     body = `<div class="bar fil"><select id="ly" aria-label="연도">${opt(years, S.ly, '전체 연도', y => y + '년')}</select>${solo() ? '' : `<select id="owner" aria-label="계좌">${opt(ownNames(), S.owner, '모든 계좌')}</select>`}<select id="broker" aria-label="증권사">${opt(uniq('broker'), S.broker, '모든 증권사')}</select><input id="q" type="search" placeholder="종목, 메모 찾기" aria-label="종목, 메모 찾기" value="${esc(S.q)}"></div>` +
       (months.map(m => { const g = l.filter(x => x.m === m), n = g.reduce((a, x) => a + x.c.net, 0); return `<section class="mon"><h2><span>${m.slice(0, 4)}년 ${+m.slice(5)}월</span><span class="${tone(n)}">${n ? sign(n) : '0원'}</span></h2><ul class="rows">${g.map(row).join('')}</ul></section>`; }).join('') || '<div class="empty"><p>조건에 맞는 기록이 없어요.</p></div>');
   }
-  return `<h1 class="vh">투자기록</h1>` + seg + (all.length ? totalBox() : '') + body + tools();
+  return `<h1 class="vh">투자기록</h1>` + accBox() + seg + (all.length ? totalBox() : '') + body + tools();
 }
 /* 환매청구권. 배정받은 기록이면 이미 팔았어도 기간을 알려 준다. */
 const ymdk = d => `${d.slice(0, 4)}년\u00a0${+d.slice(5, 7)}월\u00a0${+d.slice(8)}일`;
@@ -213,7 +213,7 @@ const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span>
 
 function tools() {
   const r = rate();
-  return accBox() + `<section id="backup" class="tools"><h2>백업과 내보내기</h2><p>${WHERE}</p>
+  return `<section id="backup" class="tools"><h2>백업과 내보내기</h2><p>${WHERE}</p>
   <ul class="does">${[['json', '백업 파일 받기', '기록과 계획을 통째로 보관하는 파일이에요. 휴대폰과 PC 사이에 옮길 때도 써요.'], ['pick', '백업 불러오기', '받아 둔 백업 파일로 기록을 되살려요.'], ['csv', '엑셀용 파일 받기', '엑셀에서 열어 보는 파일이에요. 사이트로 다시 불러올 수는 없어요.'], ['copy', '표 복사', '파일 없이, 열어 둔 엑셀에 바로 붙여 넣을 때 써요.']].map(([a, t, d]) => `<li><button class="btn" data-a="${a}">${t}</button><span>${d}</span></li>`).join('')}</ul><input type="file" id="file" accept=".json,application/json" hidden>${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
   <form id="rates" class="bar"><label>거래세 %<input id="r-tax" inputmode="decimal" value="${r.tax}"></label><label>매도 수수료 %<input id="r-fee" inputmode="decimal" value="${r.fee}"></label><button class="btn">저장</button></form><p class="soft">새 기록에 처음 채워지는 값이에요. 수수료는 증권사마다 다르니 쓰시는 곳에 맞춰 고쳐 주세요. 이미 쓴 기록은 바뀌지 않아요.</p>
   ${S.editor ? '<h2>공개 사이트용 일정 파일</h2><p>종목 일정과 휴일만 들어 있고 투자기록은 들어가지 않아요. 종목 메모와 한 줄 의견은 함께 공개돼요.</p><button class="btn" data-a="sched">일정 파일 받기</button>' : ''}</section>`;
@@ -727,7 +727,7 @@ function ownerFld(d) {
 function accBox() {
   if (S.demo || !S.setOk) return '';
   const a = acc();
-  return `<section id="accounts" class="tools"><h2>계좌 설정</h2><p>${a.ask ? '가족 계좌도 함께 쓰면 계좌마다 닉네임을 정할 수 있어요.' : a.multi ? `지금 쓰는 계좌 ${a.names.length}개: <b>${a.names.map(esc).join(', ')}</b>` : '계좌 하나만 쓰고 있어요.'}</p><button class="btn" data-a="accts">${a.ask ? '계좌 정하기' : '계좌 바꾸기'}</button></section>`;
+  return `<section id="accounts" aria-label="계좌 설정"><p>${a.ask ? '가족 계좌도 쓰시나요?' : a.multi ? `<b>계좌 ${a.names.length}개</b> ${a.names.map(esc).join(', ')}` : '계좌 하나만 써요'}</p><button class="btn" data-a="accts">계좌 설정</button></section>`;
 }
 /* A: 설정 창의 상태. rows의 was는 고치기 전 이름, next는 저장한 뒤 이어 할 일, back은 잠시 접어 둔 입력창. */
 let A = null;
@@ -744,7 +744,7 @@ function drawAcc() {
     <p class="soft w">${A.rows.some(r => cnt(r.was)) || gone.length ? '닉네임을 고치면 지난 기록과 계획에도 새 이름으로 나와요. 계좌를 빼도 지난 기록은 지워지지 않아요.' : '비워 두면 계좌 1, 계좌 2처럼 적혀요.'}</p>
     ${gone.length ? `<div class="w gone"><b>지난 기록에만 있는 계좌</b>${gone.map(x => `<p><span>${esc(x)}</span><button type="button" class="btn" data-a="accadd" data-v="${esc(x)}">다시 넣기</button></p>`).join('')}</div>` : ''}`;
   const single = () => used.length > 1 ? `<label class="w">앞으로 쓸 계좌<select id="acc-main">${used.map(x => `<option${x === A.main ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></label><p class="soft w">지난 기록의 계좌 이름은 그대로 남아요.</p>` : '<p class="soft w">기록할 때 계좌를 고르지 않아도 돼요.</p>';
-  dlg.innerHTML = `<h2>계좌 설정</h2><form class="f" id="accform" novalidate>${A.next ? '<p class="w">처음 한 번만 정하면 돼요. 나중에 투자기록 아래쪽에서 바꿀 수 있어요.</p>' : ''}
+  dlg.innerHTML = `<h2>계좌 설정</h2><form class="f" id="accform" novalidate>${A.next ? '<p class="w">처음 한 번만 정하면 돼요. 나중에 투자기록 위쪽에서 바꿀 수 있어요.</p>' : ''}
     <div class="way acw w" role="radiogroup" aria-label="여러 계좌를 쓰는지">${pick(0, '계좌 하나만 써요', '내 이름으로만 청약해요.')}${pick(1, '여러 계좌를 써요', '가족 계좌로도 청약해요.')}</div>
     <p class="soft w">한 사람을 계좌 하나로 세요. 증권사는 기록할 때 따로 적어요.</p>${A.multi == null ? '' : A.multi ? many() : single()}
     <p class="err w" id="err" role="alert"></p><div class="bar w" style="margin:0"><button class="btn go" id="save">${A.next ? '저장하고 계속' : '저장'}</button><button type="button" class="btn" data-a="cancel">취소</button></div></form>`;
