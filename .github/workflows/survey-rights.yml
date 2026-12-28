@@ -1,0 +1,16 @@
+name: 실권주 공시 조사 (임시)
+on:
+  push:
+    branches: ['claude/project-thread-15ngfk']
+    paths: ['tools/survey_rights.py']
+permissions:
+  contents: read
+jobs:
+  survey:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/survey_rights.py
