@@ -216,7 +216,7 @@ const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span>
 function tools() {
   const r = rate();
   return `<section id="backup" class="tools"><h2>백업과 내보내기</h2><p>${WHERE}</p>
-  <ul class="does">${[['json', '백업 파일 받기', '기록과 계획을 통째로 보관하는 파일이에요. 휴대폰과 PC 사이에 옮길 때도 써요.'], ['pick', '백업 불러오기', '받아 둔 백업 파일로 기록을 되살려요.'], ['csv', '엑셀용 파일 받기', '엑셀에서 열어 보는 파일이에요. 사이트로 다시 불러올 수는 없어요.'], ['copy', '표 복사', '파일 없이, 열어 둔 엑셀에 바로 붙여 넣을 때 써요.']].map(([a, t, d]) => `<li><button class="btn" data-a="${a}">${t}</button><span>${d}</span></li>`).join('')}</ul><input type="file" id="file" accept=".json,application/json" hidden>${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
+  <ul class="does">${[['json', '백업 파일 받기', '기록과 계획을 통째로 보관하는 파일이에요. 휴대폰과 PC 사이에 옮길 때도 써요.'], ['pick', '백업 불러오기', '받아 둔 백업 파일로 기록을 되살려요.'], ['csv', '엑셀용 파일 받기', '엑셀에서 열어 보는 파일이에요. 사이트로 다시 불러올 수는 없어요.'], ['copy', '표 복사', '파일 없이, 열어 둔 엑셀에 바로 붙여 넣을 때 써요.'], ...(Store.local ? [['recin', '복사한 기록 붙여 넣기', '카카오톡 안에서 적은 기록을 옮겨 올 때 써요.']] : [])].map(([a, t, d]) => `<li><button class="btn" data-a="${a}">${t}</button><span>${d}</span></li>`).join('')}</ul><input type="file" id="file" accept=".json,application/json" hidden>${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
   <form id="rates" class="bar"><label>거래세 %<input id="r-tax" inputmode="decimal" value="${r.tax}"></label><label>매도 수수료 %<input id="r-fee" inputmode="decimal" value="${r.fee}"></label><button class="btn">저장</button></form><p class="soft">새 기록에 처음 채워지는 값이에요. 수수료는 증권사마다 다르니 쓰시는 곳에 맞춰 고쳐 주세요. 이미 쓴 기록은 바뀌지 않아요.</p>
   ${S.editor ? '<h2>공개 사이트용 일정 파일</h2><p>종목 일정과 휴일만 들어 있고 투자기록은 들어가지 않아요. 종목 메모와 한 줄 의견은 함께 공개돼요.</p><button class="btn" data-a="sched">일정 파일 받기</button>' : ''}</section>`;
 }
@@ -796,6 +796,7 @@ async function download(filename, text, type) {
     /* 아이폰 홈 화면 앱에서는 내려받기 대신 공유 창으로 '파일에 저장'한다. */
     const file = new File([text], filename, { type });
     if (APP.ios && APP.on && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('파일을 저장하지 못했어요.'); } return; }
+    if (APP.inside && (APP.ios || APP.android)) toast(`${APP.inside} 안에서는 파일이 저장되지 않을 수 있어요. ${APP.ios ? 'Safari' : 'Chrome'}에서 열어 주세요.`);
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type }));
     a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); return;
   }
@@ -831,15 +832,15 @@ function cleanStock(s) {
   if (Array.isArray(s.lockups)) o.lockups = s.lockups.map(u => ({ date: DT(u?.date), after: T(u?.after), ...(N(u?.inst) != null ? { inst: u.inst } : {}), qty: N(u?.qty), pct: N(u?.pct) }));
   STOCK.forEach(([k, , t]) => o[k] = t === 'check' ? !!s[k] : t === 'num' ? N(s[k]) : t === 'date' ? DT(s[k]) : T(s[k])); o.post = postUrl(o.post) || ''; return o;
 }
-async function restore(file) {
-  let j; try { j = JSON.parse(await file.text()); } catch { return toast('백업 파일을 읽을 수 없어요.'); }
-  if (j?.app !== 'gongmoju' || !Array.isArray(j.records)) return toast('이 사이트에서 받은 백업 파일이 아니에요.');
+async function restore(file, bad) {
+  let j; try { j = JSON.parse(await file.text()); } catch { return void toast(bad || '백업 파일을 읽을 수 없어요.'); }
+  if (j?.app !== 'gongmoju' || !Array.isArray(j.records)) return void toast(bad || '이 사이트에서 받은 백업 파일이 아니에요.');
   const rs = j.records.map(cleanRec).filter(Boolean), ss = $('#withs')?.checked && Array.isArray(j.stocks) ? j.stocks.map(cleanStock).filter(Boolean) : [];
   const pl = cleanPlan(j.settings?.plan), names = l => [...new Set(l.map(x => x.owner).filter(Boolean))];
   const ac = L.mergeAccounts(L.cleanAccounts(S.set.accounts), L.cleanAccounts(j.settings?.accounts), owners(), names([...rs, ...(pl?.cash || []), ...(pl?.items || [])]));
   if (ac && !ac.multi) for (const r of rs) r.owner ||= ac.names[0];
   toast('되살리는 중이에요.');
-  await tryDo(async () => {
+  return tryDo(async () => {
     const set = { ...S.set }, p = P(); if (ac) set.accounts = ac; else delete set.accounts;
     if (pl) set.plan = { cash: [...p.cash.filter(c => !pl.cash.some(x => x.owner === c.owner)), ...pl.cash], items: [...p.items.filter(c => !pl.items.some(x => x.id === c.id)), ...pl.items] };
     await Store.saveRecs(rs); for (const s of ss) await Store.saveStock(s);
@@ -955,21 +956,49 @@ addEventListener('hashchange', () => { render(); location.hash === '#backup' ? $
 const APP = {
   on: matchMedia('(display-mode: standalone)').matches || navigator.standalone === true,
   ios: /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
-  android: /Android/.test(navigator.userAgent), ask: null, born: Date.now()
+  android: /Android/.test(navigator.userAgent), ask: null, born: Date.now(),
+  /* 카카오톡, 네이버처럼 다른 앱 안에서 열린 화면. 여기서는 설치도 파일 저장도 되지 않는다. */
+  inside: (u => /KAKAOTALK/i.test(u) ? '카카오톡' : /NAVER\(inapp/i.test(u) ? '네이버 앱' : /Instagram|FBAN|FBAV|FB_IAB|\bLine\/|DaumApps|DaumCafe|\bBAND\/|; wv\)/i.test(u) ? '다른 앱' : '')(navigator.userAgent)
 };
 const seen = v => { try { return v ? localStorage.setItem('gongmoju.install', v) : localStorage.getItem('gongmoju.install'); } catch { return '1'; } };
 ACT.install = async () => {
   if (APP.ask) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
+  if (APP.inside && (APP.ios || APP.android)) return leave();
   const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b>를 눌러요. 아이폰마다 자리가 달라요.<ul><li>주소창 왼쪽에 줄 세 개가 있으면 그것을 누르고 <b>공유</b> (최신 iOS 27)</li><li>주소창 옆에 점 세 개가 있으면 그것을 누르고 <b>공유</b></li><li>네모에 위쪽 화살표가 보이면 바로 누르기</li></ul></li><li>목록을 내려 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 <b>더 보기</b>를 먼저 눌러 보세요. 끝까지 없으면 맨 아래 <b>동작 편집</b>에서 넣을 수 있어요.</li><li><b>웹 앱으로 열기</b>가 보이면 켜고 <b>추가</b>를 눌러요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. 투자기록을 적기 전에 먼저 설치하는 게 좋아요. Safari에 쓴 기록이 있다면 투자기록 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
   const and = `<section><h2>안드로이드</h2><ol><li><b>Chrome</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Chrome에 붙여 넣어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>설치 및 바로가기 만들기</b>를 눌러요. <b>홈 화면에 추가</b>나 <b>앱 설치</b>라고 나오기도 해요.</li><li><b>설치</b>를 눌러요. 확인 창이 나오면 한 번 더 눌러요.</li></ol><p class="soft">Chrome에 쓴 기록은 설치한 앱에서도 그대로 보여요.</p></section>`;
   openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${APP.ios ? ios : APP.android ? and : and + ios}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
 };
+/* 다른 앱 안에서 열었을 때: 먼저 Chrome이나 Safari로 옮겨 가게 한다. 주소 끝의 #install 덕분에 새로 열린 곳에서는 설치 방법이 바로 나온다. */
+const HERE = () => location.origin + location.pathname + '#install';
+function leave() {
+  const kakao = APP.inside === '카카오톡', to = APP.ios ? 'Safari' : 'Chrome', n = S.recs.length, plan = S.set.plan?.items?.length || S.set.plan?.cash?.length;
+  const menu = !kakao ? [`화면 위나 아래에서 <b>⋮</b>, <b>…</b>, <b>공유</b> 가운데 하나를 눌러요.`, `<b>다른 브라우저로 열기</b>나 <b>${to}</b>를 골라요.`]
+    : APP.ios ? ['화면 <b>오른쪽 아래 공유 버튼</b>을 눌러요.', '목록에서 <b>Safari</b>를 골라요. 안 보이면 <b>더 보기</b>를 눌러 보세요.'] : ['화면 <b>오른쪽 아래 ⋮</b>를 눌러요.', '<b>다른 브라우저로 열기</b>를 눌러요. 고르는 창이 나오면 <b>Chrome</b>을 골라요.'];
+  const back = location.hash; history.replaceState(null, '', '#install'); dlg.addEventListener('close', () => { if (location.hash === '#install') history.replaceState(null, '', back || '#home'); }, { once: true });
+  openHTML(`<div class="how"><h2 class="big">먼저 ${to}에서 열기</h2><p>지금은 ${APP.inside} 안에서 열려 있어서 설치할 수 없어요. ${to}에서 열면 설치 방법이 이어서 나와요.</p>${kakao || APP.android ? `<p><button class="btn go" data-a="goout">${to === 'Chrome' ? 'Chrome으로 열기' : '다른 브라우저로 열기'}</button></p>` : ''}<section><h2>${kakao || APP.android ? '버튼이 안 되면' : '여는 방법'}</h2><ol>${menu.map(x => `<li>${x}</li>`).join('')}<li>그래도 안 되면 아래 <b>사이트 주소 복사</b>를 누르고, ${to}를 열어 주소창에 붙여 넣어요.</li></ol></section>${n || plan ? `<section class="keep"><p><b>여기에 적은 ${n ? `기록 ${n}건` : '계획'}은 따로 옮겨야 해요.</b> 설치를 마친 뒤 이 화면으로 돌아와 <b>내 기록 복사</b>를 눌러요. 그다음 설치한 앱의 <b>투자기록</b> 맨 아래에서 <b>복사한 기록 붙여 넣기</b>를 누르면 돼요.</p><button class="btn" data-a="recout">내 기록 복사</button></section>` : ''}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+}
+/* 안드로이드는 Chrome을 바로 부르고, 카카오톡에서는 그래도 화면이 그대로면 카카오톡의 바깥 브라우저 열기를 한 번 더 써 본다. */
+ACT.goout = () => {
+  const talk = () => { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(HERE()); }, kakao = APP.inside === '카카오톡';
+  const late = f => setTimeout(() => { if (!document.hidden && dlg.open) f(); }, 1500), tell = () => toast('열리지 않으면 아래에 적힌 순서대로 해 주세요.');
+  if (APP.android) { location.href = `intent://${location.host}${location.pathname}?install#Intent;scheme=https;package=com.android.chrome;end`; late(() => { if (kakao) { talk(); late(tell); } else tell(); }); } else { talk(); late(tell); }
+};
+async function clip(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* 앱 안의 화면에서는 막힐 수 있어 예전 방식으로 한 번 더 해 본다 */ }
+  const t = document.createElement('textarea'); t.value = text; t.readOnly = true; t.style.cssText = 'position:fixed;top:0;opacity:0'; (dlg.open ? dlg : document.body).append(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand('copy'); } catch { /* 아래에서 알린다 */ } t.remove(); return ok;
+}
+/* 파일을 받을 수 없는 곳에서 기록을 글자로 옮긴다. 내용은 일정만 뺀 백업 파일과 같다. */
+ACT.recout = async () => toast(await clip(JSON.stringify({ app: 'gongmoju', v: 1, saved: L.today(), records: S.recs, settings: S.set })) ? '기록을 복사했어요. 이제 설치한 앱에서 붙여 넣어 주세요.' : '복사하지 못했어요. 기록은 그대로 있어요.');
+ACT.recin = () => openHTML('<h2>복사한 기록 붙여 넣기</h2><p>카카오톡 같은 앱 안에서 <b>내 기록 복사</b>를 누른 뒤, 아래 칸을 길게 눌러 붙여 넣어 주세요. 지금 있는 기록은 그대로 두고 더해요.</p><textarea id="recin" rows="5" aria-label="복사한 기록" style="width:100%"></textarea><div class="bar" style="margin:14px 0 0"><button class="btn go" data-a="recput">기록 옮기기</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>');
+ACT.recput = async () => { const v = $('#recin').value.trim(); if (!v) return toast('복사한 기록을 먼저 붙여 넣어 주세요.'); if (await restore({ text: async () => v }, '붙여 넣은 내용이 기록이 아니에요. 다시 복사해 주세요.')) shut(); };
 ACT.noinstall = () => { seen('1'); $('#inst')?.remove(); };
-ACT.link = async () => { const u = location.origin + location.pathname; try { await navigator.clipboard.writeText(u); toast('주소를 복사했어요.'); } catch { toast(u); } };
+ACT.link = async () => { const u = APP.inside ? HERE() : location.origin + location.pathname; toast(await clip(u) ? '주소를 복사했어요.' : u); };
 if (Store.local) {
   $('#getapp').hidden = APP.on;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP.ask = e; });
   addEventListener('appinstalled', () => ACT.noinstall());
+  if (/^\?install\b/.test(location.search)) history.replaceState(null, '', location.pathname + '#install');
   const guide = () => location.hash === '#install' && !APP.on && ACT.install();
   addEventListener('hashchange', guide); setTimeout(guide);
   if ('serviceWorker' in navigator) {
