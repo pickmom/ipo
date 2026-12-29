@@ -94,8 +94,8 @@ function keyFig(k, s) {
 /* ---------- 메인 ---------- */
 /* 사이트 이름은 index.html의 <title> 한 곳에서만 바꾼다. */
 const SITE = document.title;
-/* 휴대폰 첫 화면 맨 위의 설치 안내. 설치한 앱에서 열었거나, 설치했거나, 한 번 닫았으면 나오지 않는다. */
-const instBar = () => Store.local && !APP.on && (APP.ios || APP.android) && !seen() ? '<div id="inst"><button data-a="install"><span aria-hidden="true">📲</span> <b>휴대폰에 앱처럼 설치하기</b></button><button data-a="noinstall" aria-label="설치 안내 닫기">✕</button></div>' : '';
+/* 첫 화면 맨 위의 설치 안내. PC에서는 휴대폰으로 찍는 QR이 나온다. 설치한 앱에서 열었거나, 설치했거나, 한 번 닫았으면 나오지 않는다. */
+const instBar = () => Store.local && !APP.on && !seen() ? '<div id="inst"><button data-a="install"><span aria-hidden="true">📲</span> <b>휴대폰에 앱처럼 설치하기</b></button><button data-a="noinstall" aria-label="설치 안내 닫기">✕</button></div>' : '';
 function home() {
   const now = L.today(), up = L.upcoming(S.stocks, now, 5);
   const left = d => { const n = L.daysTo(d, now); return n > 1 ? `${n}일 뒤` : n === 1 ? '내일' : n === 0 ? '오늘' : ''; };
@@ -974,12 +974,16 @@ const APP = {
   inside: (u => /KAKAOTALK/i.test(u) ? '카카오톡' : /NAVER\(inapp/i.test(u) ? '네이버 앱' : /Instagram|FBAN|FBAV|FB_IAB|\bLine\/|DaumApps|DaumCafe|\bBAND\/|; wv\)/i.test(u) ? '다른 앱' : '')(navigator.userAgent)
 };
 const seen = v => { try { return v ? localStorage.setItem('gongmoju.install', v) : localStorage.getItem('gongmoju.install'); } catch { return '1'; } };
+const MOB = () => APP.ios || APP.android;
+/* 설치 안내(https://pickmom.github.io/ipo/#install)를 여는 QR. 한 줄이 16진수 하나. 주소를 바꾸면 새로 만들어야 한다. */
+const INSTQR = '1fdf457f 10465c41 175ffd5d 1741cc5d 1747445d 10594141 1fd5557f 41500 1467e225 dbd3b63 18f5e30d 9092498 743e561 885bb63 186e3301 218b5c0 10d69261 8a73b67 1aedee19 5914490 1b48d1fa 16f51d 1fd82d51 1048a311 174cb3f9 1744ab1d 17512193 1046b5c8 1fd395b1'.split(' ').map(h => parseInt(h, 16));
+const instQr = () => { const n = INSTQR.length, d = INSTQR.map((r, y) => Array.from({ length: n }, (_, x) => r >> (n - 1 - x) & 1 ? `M${x} ${y}h1v1h-1z` : '').join('')).join(''); return `<svg viewBox="-3 -3 ${n + 6} ${n + 6}" role="img" aria-label="휴대폰 설치 안내 QR 코드" shape-rendering="crispEdges"><path fill="#fff" d="M-3-3h${n + 6}v${n + 6}h-${n + 6}z"/><path fill="#000" d="${d}"/></svg>`; };
 ACT.install = async () => {
-  if (APP.ask) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
+  if (APP.ask && MOB()) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
   if (APP.inside && (APP.ios || APP.android)) return leave();
   const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b>를 눌러요. 아이폰마다 자리가 달라요.<ul><li>주소창 왼쪽에 줄 세 개가 있으면 그것을 누르고 <b>공유</b> (최신 iOS 27)</li><li>주소창 옆에 점 세 개가 있으면 그것을 누르고 <b>공유</b></li><li>네모에 위쪽 화살표가 보이면 바로 누르기</li></ul></li><li>목록을 내려 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 <b>더 보기</b>를 먼저 눌러 보세요. 끝까지 없으면 맨 아래 <b>동작 편집</b>에서 넣을 수 있어요.</li><li><b>웹 앱으로 열기</b>가 보이면 켜고 <b>추가</b>를 눌러요.</li><li>홈 화면에 생긴 아이콘으로 열어 기록을 적어요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. 그래서 먼저 설치하고, 기록은 설치한 앱에서 적어 주세요. Safari에 쓴 기록이 있다면 투자기록 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
   const and = `<section><h2>안드로이드</h2><ol><li><b>Chrome</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Chrome에 붙여 넣어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>설치 및 바로가기 만들기</b>를 눌러요. <b>홈 화면에 추가</b>나 <b>앱 설치</b>라고 나오기도 해요.</li><li><b>설치</b>를 눌러요. 확인 창이 나오면 한 번 더 눌러요.</li><li>홈 화면에 생긴 아이콘으로 열어 기록을 적어요.</li></ol><p class="soft">Chrome에 쓴 기록은 설치한 앱에서도 그대로 보여요.</p></section>`;
-  openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${APP.ios ? ios : APP.android ? and : and + ios}<p>기록은 이 기기 안에만 저장되고, PC와 이어지지 않아요. <button class="lk" data-a="tosave">기록 저장 안내 자세히 보기</button></p></div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
+  openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${MOB() ? '' : `<div class="iqr">${instQr()}<p><b>휴대폰 카메라로 QR을 찍어 주세요.</b><br>휴대폰에서 사이트가 열리면서 설치 방법이 나와요. PC에서는 설치하지 않고 지금처럼 쓰시면 돼요.</p></div>`}${APP.ios ? ios : APP.android ? and : and + ios}<p>기록은 이 기기 안에만 저장되고, PC와 이어지지 않아요. <button class="lk" data-a="tosave">기록 저장 안내 자세히 보기</button></p></div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
 };
 /* 다른 앱 안에서 열었을 때: 먼저 Chrome이나 Safari로 옮겨 가게 한다. 주소 끝의 #install 덕분에 새로 열린 곳에서는 설치 방법이 바로 나온다. */
 const HERE = () => location.origin + location.pathname + '#install';
