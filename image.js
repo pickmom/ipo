@@ -62,7 +62,7 @@ const Picture = (() => {
       for (const e of w.ev) {
         const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
         const tag = tagOf(e), tall = e.tall ? ROW : 0;
-        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: s.more ? '신주/' : '상/', put: '환매/', rights: s.more === 'pub' ? '일반/' : '실권/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '') + (e.kind === 'rights' && s.hold && e.nth === 1 ? ' *변경 가능*' : '');
+        const t = { sub: '청/', spac: '청/', off: !s.more ? '청/' : s.more === 'pub' ? '일반/' : '실권/', refund: '환/', list: s.more ? '신주/' : '상/', put: '환매/', rights: s.more === 'pub' ? '일반/' : '실권/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '') + (e.kind === 'rights' && s.hold && e.nth === 1 ? ' *변경 가능*' : '');
         const p = (e.kind === 'list' || e.kind === 'put') && s.price && (!s.more || s.fixed) ? ' ' + won(s.price) : e.kind === 'rights' && e.nth === 1 && s.price && (s.fixed || s.subEnd >= L.today()) ? ` ${won(s.price)}${s.fixed ? '' : ' 예정'}` : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
         text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
