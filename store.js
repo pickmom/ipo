@@ -117,6 +117,8 @@ const LocalStore = () => {
       const now = auto.stocks || [], ids = new Set(now.map(s => s.id));
       /* DART를 실제로 확인한 시각. from보다 앞선 달은 지난 자료(dart-past.json)라 그 파일의 시각을 쓴다. */
       on.checked?.({ at: auto.checked, from: now.map(s => s.subStart).filter(Boolean).sort()[0]?.slice(0, 7), past: past.checked });
+      /* 상장사의 실권주·일반공모(rights.json). 공모주와 섞지 않고 따로 넘기고, 없거나 못 받아도 나머지는 그대로 보인다. */
+      soft('rights.json').then(x => on.extra?.((Array.isArray(x.items) ? x.items : []).filter(s => s.subStart)));
       on.holidays(j.holidays || {}); on.stocks(mergeDart(j.stocks || [], [...(past.stocks || []).filter(s => !ids.has(s.id)), ...now], Logic.holidayFn(j.holidays || {})), true);
     } catch (e) { console.error(e); on.fail('공모주 일정을 불러오지 못했어요. 잠시 뒤 새로 고침 해 주세요.'); }
   }

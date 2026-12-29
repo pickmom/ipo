@@ -61,25 +61,26 @@ const Logic = (() => {
   }
 
   /* 한 달을 월~금 주 단위로 배치. 앞달 날짜는 빈칸(null), 다음 달 날짜는 그대로 보인다.
-     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell'). 없으면 모두 보인다. sells: [{ id, name, date, qty }] 내 매도. tall: 표시를 다음 줄에 적어야 해서 한 줄이 더 필요한 청약인지 답하는 함수(이미지에서만 쓴다). locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
+     kinds: 보일 일정 종류의 배열('sub', 'refund', 'list', 'put', 'lock', 'sell', 'rights'). 없으면 모두 보인다. more가 있는 종목(상장사의 실권주·일반공모)은 청약, 환불, 신주 상장을 'rights' 하나로 켜고 끈다. sells: [{ id, name, date, qty }] 내 매도. tall: 표시를 다음 줄에 적어야 해서 한 줄이 더 필요한 청약인지 답하는 함수(이미지에서만 쓴다). locks: 보호예수 해제일을 보일 종목인지 답하는 함수. */
   function layout(month, stocks, isHol, { kinds = null, sells = [], locks = null, tall = null } = {}) {
-    const on = k => !kinds || kinds.includes(k);
+    const on = (k, s) => !kinds || kinds.includes(s?.more ? 'rights' : k);
     const list = [...stocks].sort((a, b) => (a.seq || 0) - (b.seq || 0));
     return weeksOf(month).map(wk => {
       const days = wk.map(d => d < `${month}-01` ? null : d), ev = [];
       const at = d => days.indexOf(d);
       for (const s of list) {
-        if (on('sub')) for (const r of subRuns(s, isHol)) {
+        if (on('sub', s)) for (const r of subRuns(s, isHol)) {
           const cols = r.days.map(at).filter(c => c >= 0);
           if (!cols.length) continue;
           const nth = r.nth + r.days.findIndex(d => at(d) >= 0);
-          ev.push({ s, kind: s.withdrawn ? 'off' : s.spac ? 'spac' : 'sub', col: cols[0], span: cols.length, nth, band: nth === 1 && s.low && s.high, o: nth > 1 ? 2 : 3 });
+          ev.push({ s, kind: s.withdrawn ? 'off' : s.more ? 'rights' : s.spac ? 'spac' : 'sub', col: cols[0], span: cols.length, nth, band: nth === 1 && s.low && s.high, o: nth > 1 ? 2 : 3 });
         }
-        if (s.withdrawn) continue;
-        if (on('list') && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
+        /* 정정 요구로 날짜가 밀릴 수 있는 실권주는 청약만 '변경 가능'으로 보이고, 환불과 상장은 정해질 때까지 비운다. */
+        if (s.withdrawn || (s.more && s.hold)) continue;
+        if (on('list', s) && at(s.listing) >= 0) ev.push({ s, kind: 'list', col: at(s.listing), span: 1, o: 0 });
         if (on('lock') && locks?.(s)) for (const u of s.lockups || []) if (at(u.date) >= 0) ev.push({ s, kind: 'lock', after: u.after, col: at(u.date), span: 1, o: 5 });
         if (on('put')) { const p = putback(s, '', isHol); if (p && at(p.day) >= 0) ev.push({ s, kind: 'put', col: at(p.day), span: 1, o: 3.5 }); }
-        if (on('refund') && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
+        if (on('refund', s) && at(s.refund) >= 0) ev.push({ s, kind: 'refund', col: at(s.refund), span: 1, o: 1 });
       }
       if (on('sell')) for (const x of sells) if (at(x.date) >= 0) ev.push({ s: { name: x.name }, rec: x.id, qty: x.qty, kind: 'sell', col: at(x.date), span: 1, o: 4 });
       ev.sort((a, b) => a.o - b.o || a.col - b.col || (a.s.seq || 0) - (b.s.seq || 0));

@@ -19,18 +19,23 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 계산 규칙 시험
-        run: python3 tools/test_dart_sync.py && node tools/test_merge.js
+        run: python3 tools/test_dart_sync.py && python3 tools/test_rights_sync.py && node tools/test_merge.js
       - name: DART에서 일정 읽기
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
         run: |
           python3 tools/dart_sync.py
           [ -f dart-past.json ] || python3 tools/dart_sync.py --past
+      - name: 실권주·일반공모 일정 읽기
+        continue-on-error: true   # 여기서 실패해도 공모주 일정은 그대로 올린다
+        env:
+          DART_API_KEY: ${{ secrets.DART_API_KEY }}
+        run: python3 tools/rights_sync.py
       - name: 저장
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add dart.json dart-past.json
+          git add dart.json dart-past.json rights.json
           git commit -m 'DART 일정 확인'
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
