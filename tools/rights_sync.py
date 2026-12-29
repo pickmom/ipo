@@ -17,7 +17,8 @@ from dart_sync import FOREIGN, KST, ROOT, SHARES, DartError, broker, call, dates
 
 OUT = os.path.join(ROOT, 'rights.json')
 LOOKBACK = 200  # 첫 신고서부터 신주 상장까지. 정정 요구로 여러 달 밀리는 일이 잦다
-RULES = 1  # 읽는 규칙을 바꾸면 올린다
+RULES = 2  # 읽는 규칙을 바꾸면 올린다
+SOON, LATE = 5, 25  # 새 주식은 보통 납입 두 주 뒤에 상장한다. 이 범위를 벗어난 날짜는 다른 일정일 수 있어 쓰지 않는다
 LIMIT = 120  # 한 회사를 읽는 데 쓰는 시간(초). 넘으면 건너뛰고 다음 실행 때 다시 읽는다
 
 DAY = r'(?:20\d\d\s*[년.\-/]\s*)?\d{1,2}\s*[월.\-/]\s*\d{1,2}\s*일?\.?\s*(?:\([월화수목금토일]\))?'
@@ -113,12 +114,13 @@ def build(corp, name, fs, doc=document, api=call):
             d = public_days(t, lo, pay)
             if d:
                 s['subStart'], s['subEnd'] = d
-        s['listing'] = s['listing'] or one_day(near(t, NEW, plus(pay, 1), plus(pay, 40)))
+        s['listing'] = s['listing'] or one_day(near(t, NEW, plus(pay, SOON), plus(pay, LATE)))
         if s['subStart'] and s['listing']:
             break
     for f in reversed(after):
         if '증권발행실적' in f['report_nm']:
-            s['listing'] = listing_of(doc(f['rcept_no']), pay) or s['listing']
+            day = listing_of(doc(f['rcept_no']), pay)
+            s['listing'] = day if day and plus(pay, SOON) <= day <= plus(pay, LATE) else s['listing']
             break
     return s
 

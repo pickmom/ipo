@@ -1,0 +1,1498 @@
+{
+ "checked": "2026-12-29T08:55+09:00",
+ "failed": [],
+ "items": [
+  {
+   "id": "e20260408003260",
+   "name": "RF머트리얼즈",
+   "code": "327260",
+   "more": "rights",
+   "subStart": "2026-06-23",
+   "subEnd": "2026-06-24",
+   "refund": "2026-06-26",
+   "listing": "2026-07-09",
+   "price": 83900,
+   "fixed": false,
+   "shares": 500000,
+   "brokers": "교보/NH/유진",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260616000058"
+  },
+  {
+   "id": "e20260409003040",
+   "name": "피엠티",
+   "code": "147760",
+   "more": "rights",
+   "subStart": "2026-06-24",
+   "subEnd": "2026-06-25",
+   "refund": "2026-06-29",
+   "listing": "",
+   "price": 4095,
+   "fixed": true,
+   "shares": 9180134,
+   "brokers": "KB/유안타",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260617000224"
+  },
+  {
+   "id": "e20260327001335",
+   "name": "뉴인텍",
+   "code": "012340",
+   "more": "rights",
+   "subStart": "2026-06-25",
+   "subEnd": "2026-06-26",
+   "refund": "2026-06-30",
+   "listing": "2026-07-10",
+   "price": 800,
+   "fixed": true,
+   "shares": 7400000,
+   "brokers": "SK/유진",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260618000118"
+  },
+  {
+   "id": "e20260410003142",
+   "name": "티엘비",
+   "code": "356860",
+   "more": "rights",
+   "subStart": "2026-07-09",
+   "subEnd": "2026-07-10",
+   "refund": "2026-07-14",
+   "listing": "",
+   "price": 57900,
+   "fixed": false,
+   "shares": 2073000,
+   "brokers": "키움/대신/SK/NH",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260702000143"
+  },
+  {
+   "id": "e20260402002912",
+   "name": "형지I&C",
+   "code": "011080",
+   "more": "rights",
+   "subStart": "2026-07-14",
+   "subEnd": "2026-07-15",
+   "refund": "2026-07-20",
+   "listing": "2026-07-30",
+   "price": 1581,
+   "fixed": true,
+   "shares": 2800000,
+   "brokers": "SK",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260707000146"
+  },
+  {
+   "id": "e20260422000627",
+   "name": "대동기어",
+   "code": "008830",
+   "more": "rights",
+   "subStart": "2026-07-23",
+   "subEnd": "2026-07-24",
+   "refund": "2026-07-28",
+   "listing": "",
+   "price": 6980,
+   "fixed": true,
+   "shares": 5767800,
+   "brokers": "한국",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000436"
+  },
+  {
+   "id": "e20260326000932",
+   "name": "한화솔루션",
+   "code": "009830",
+   "more": "rights",
+   "subStart": "2026-07-27",
+   "subEnd": "2026-07-28",
+   "refund": "2026-07-30",
+   "listing": "",
+   "price": 32250,
+   "fixed": false,
+   "shares": 53000000,
+   "brokers": "NH/KB/한국/대신",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260720000125"
+  },
+  {
+   "id": "e20260424000658",
+   "name": "뉴로메카",
+   "code": "348340",
+   "more": "rights",
+   "subStart": "2026-07-30",
+   "subEnd": "2026-07-31",
+   "refund": "2026-08-04",
+   "listing": "",
+   "price": 39600,
+   "fixed": false,
+   "shares": 3196465,
+   "brokers": "한국/NH/삼성",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260723000351"
+  },
+  {
+   "id": "e20260515002941",
+   "name": "LB세미콘",
+   "code": "061970",
+   "more": "rights",
+   "subStart": "2026-08-06",
+   "subEnd": "2026-08-07",
+   "refund": "2026-08-11",
+   "listing": "",
+   "price": 4125,
+   "fixed": false,
+   "shares": 12000000,
+   "brokers": "KB",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000399"
+  },
+  {
+   "id": "e20260522000667",
+   "name": "아모텍",
+   "code": "052710",
+   "more": "rights",
+   "subStart": "2026-08-06",
+   "subEnd": "2026-08-07",
+   "refund": "2026-08-11",
+   "listing": "",
+   "price": 14790,
+   "fixed": false,
+   "shares": 2370000,
+   "brokers": "교보",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000407"
+  },
+  {
+   "id": "e20260430001415",
+   "name": "페니트리움바이오",
+   "code": "187660",
+   "more": "rights",
+   "subStart": "2026-08-10",
+   "subEnd": "2026-08-11",
+   "refund": "2026-08-13",
+   "listing": "",
+   "price": 3085,
+   "fixed": true,
+   "shares": 8500000,
+   "brokers": "유안타",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000442"
+  },
+  {
+   "id": "e20260430001604",
+   "name": "썸에이지",
+   "code": "208640",
+   "more": "rights",
+   "subStart": "2026-08-11",
+   "subEnd": "2026-08-12",
+   "refund": "2026-08-14",
+   "listing": "2026-08-27",
+   "price": 688,
+   "fixed": true,
+   "shares": 9800000,
+   "brokers": "SK/유진",
+   "hold": false,
+   "withdrawn": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260804000540"
+  },
+  {
+   "id": "e20260403003085",
+   "name": "클로봇",
+   "code": "466100",
+   "more": "rights",
+   "subStart": "2026-08-19",
+   "subEnd": "2026-08-20",
+   "refund": "2026-08-24",
+   "listing": "",
+   "price": 20600,
+   "fixed": true,
+   "shares": 5494500,
+   "brokers": "한국/NH/삼성",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000565"
+  },
+  {
+   "id": "e20260422000437",
+   "name": "센서뷰",
+   "code": "321370",
+   "more": "rights",
+   "subStart": "2026-08-19",
+   "subEnd": "2026-08-20",
+   "refund": "2026-08-24",
+   "listing": "2026-09-03",
+   "price": 1153,
+   "fixed": true,
+   "shares": 18957345,
+   "brokers": "상상인/SK",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000461"
+  },
+  {
+   "id": "e20260706000406",
+   "name": "판타지오",
+   "code": "032800",
+   "more": "pub",
+   "subStart": "2026-09-01",
+   "subEnd": "2026-09-02",
+   "refund": "2026-09-04",
+   "listing": "2026-09-17",
+   "price": 1693,
+   "fixed": false,
+   "shares": 10000000,
+   "brokers": "SK",
+   "hold": false,
+   "withdrawn": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812000852"
+  },
+  {
+   "id": "e20260513000872",
+   "name": "계양전기",
+   "code": "012200",
+   "more": "rights",
+   "subStart": "2026-09-08",
+   "subEnd": "2026-09-09",
+   "refund": "2026-09-11",
+   "listing": "2026-09-29",
+   "price": 2970,
+   "fixed": true,
+   "shares": 8200000,
+   "brokers": "KB",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000179"
+  },
+  {
+   "id": "e20260529001989",
+   "name": "퓨쳐켐",
+   "code": "220100",
+   "more": "rights",
+   "subStart": "2026-09-08",
+   "subEnd": "2026-09-09",
+   "refund": "2026-09-11",
+   "listing": "",
+   "price": 5910,
+   "fixed": true,
+   "shares": 3389830,
+   "brokers": "한국",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000133"
+  },
+  {
+   "id": "e20260618000390",
+   "name": "SG",
+   "code": "255220",
+   "more": "rights",
+   "subStart": "2026-09-08",
+   "subEnd": "2026-09-09",
+   "refund": "2026-09-11",
+   "listing": "",
+   "price": 911,
+   "fixed": true,
+   "shares": 41000000,
+   "brokers": "유안타",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000272"
+  },
+  {
+   "id": "e20260519000242",
+   "name": "엔젠바이오",
+   "code": "354200",
+   "more": "rights",
+   "subStart": "2026-09-14",
+   "subEnd": "2026-09-15",
+   "refund": "2026-09-17",
+   "listing": "2026-10-02",
+   "price": 1074,
+   "fixed": false,
+   "shares": 7150000,
+   "brokers": "상상인",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907000218"
+  },
+  {
+   "id": "e20260513000855",
+   "name": "HLB제약",
+   "code": "047920",
+   "more": "rights",
+   "subStart": "2026-09-15",
+   "subEnd": "2026-09-16",
+   "refund": "2026-09-18",
+   "listing": "2026-10-07",
+   "price": 5650,
+   "fixed": false,
+   "shares": 10762332,
+   "brokers": "한국/하나/한양",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000201"
+  },
+  {
+   "id": "e20260515003045",
+   "name": "툴젠",
+   "code": "199800",
+   "more": "rights",
+   "subStart": "2026-09-21",
+   "subEnd": "2026-09-22",
+   "refund": "2026-09-28",
+   "listing": "",
+   "price": 30950,
+   "fixed": false,
+   "shares": 777000,
+   "brokers": "대신/키움",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000188"
+  },
+  {
+   "id": "e20260803000418",
+   "name": "엘앤씨바이오",
+   "code": "290650",
+   "more": "rights",
+   "subStart": "2026-10-19",
+   "subEnd": "2026-10-20",
+   "refund": "2026-10-22",
+   "listing": "",
+   "price": 38000,
+   "fixed": false,
+   "shares": 3700000,
+   "brokers": "유진",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000202"
+  },
+  {
+   "id": "e20260630000974",
+   "name": "에코프로비엠",
+   "code": "247540",
+   "more": "rights",
+   "subStart": "2026-10-20",
+   "subEnd": "2026-10-21",
+   "refund": "2026-10-23",
+   "listing": "2026-11-05",
+   "price": 121200,
+   "fixed": false,
+   "shares": 9900990,
+   "brokers": "한국/NH/미래/대신/메리츠/하나",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013000214"
+  },
+  {
+   "id": "e20260515002980",
+   "name": "상지건설",
+   "code": "042940",
+   "more": "rights",
+   "subStart": "2026-11-05",
+   "subEnd": "2026-11-06",
+   "refund": "2026-11-10",
+   "listing": "2026-11-20",
+   "price": 8520,
+   "fixed": false,
+   "shares": 2200000,
+   "brokers": "SK",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000422"
+  },
+  {
+   "id": "e20260415000495",
+   "name": "한울반도체",
+   "code": "320000",
+   "more": "rights",
+   "subStart": "2026-11-12",
+   "subEnd": "2026-11-13",
+   "refund": "2026-11-17",
+   "listing": "",
+   "price": 5030,
+   "fixed": false,
+   "shares": 3800000,
+   "brokers": "SK/상상인",
+   "hold": false,
+   "withdrawn": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910000583"
+  },
+  {
+   "id": "e20260828001676",
+   "name": "삼성바이오로직스",
+   "code": "207940",
+   "more": "rights",
+   "subStart": "2026-11-12",
+   "subEnd": "2026-11-13",
+   "refund": "2026-11-17",
+   "listing": "2026-11-30",
+   "price": 1174000,
+   "fixed": true,
+   "shares": 2270000,
+   "brokers": "신한/NH/한국/KB",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000415"
+  },
+  {
+   "id": "e20260904000207",
+   "name": "큐리언트",
+   "code": "115180",
+   "more": "rights",
+   "subStart": "2026-11-30",
+   "subEnd": "2026-12-01",
+   "refund": "2026-12-03",
+   "listing": "",
+   "price": 9940,
+   "fixed": true,
+   "shares": 7100000,
+   "brokers": "유안타/한국",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000305"
+  },
+  {
+   "id": "e20260407003566",
+   "name": "휴림에이텍",
+   "code": "078590",
+   "more": "rights",
+   "subStart": "2026-12-17",
+   "subEnd": "2026-12-18",
+   "refund": "2026-12-22",
+   "listing": "2027-01-04",
+   "price": 4915,
+   "fixed": false,
+   "shares": 6000000,
+   "brokers": "SK",
+   "hold": false,
+   "withdrawn": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000435"
+  },
+  {
+   "id": "e20260716000751",
+   "name": "엣지파운드리",
+   "code": "105550",
+   "more": "pub",
+   "subStart": "2026-12-21",
+   "subEnd": "2026-12-22",
+   "refund": "2026-12-24",
+   "listing": "",
+   "price": 4615,
+   "fixed": false,
+   "shares": 11000000,
+   "brokers": "SK",
+   "hold": true,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000358"
+  },
+  {
+   "id": "e20260828001646",
+   "name": "뷰노",
+   "code": "338220",
+   "more": "rights",
+   "subStart": "2026-12-23",
+   "subEnd": "2026-12-24",
+   "refund": "2026-12-29",
+   "listing": "2027-01-14",
+   "price": 4980,
+   "fixed": false,
+   "shares": 6300000,
+   "brokers": "한양/LS/SK",
+   "hold": true,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000411"
+  },
+  {
+   "id": "e20261023000337",
+   "name": "한솔아이원스",
+   "code": "114810",
+   "more": "rights",
+   "subStart": "2027-01-26",
+   "subEnd": "2027-01-27",
+   "refund": "2027-01-29",
+   "listing": "2027-02-16",
+   "price": 9120,
+   "fixed": false,
+   "shares": 6579000,
+   "brokers": "키움/한국",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000321"
+  },
+  {
+   "id": "e20261127002035",
+   "name": "대동",
+   "code": "000490",
+   "more": "rights",
+   "subStart": "2027-02-15",
+   "subEnd": "2027-02-16",
+   "refund": "2027-02-18",
+   "listing": "2027-03-04",
+   "price": 3550,
+   "fixed": false,
+   "shares": 15850000,
+   "brokers": "한양/키움",
+   "hold": false,
+   "withdrawn": true,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000342"
+  },
+  {
+   "id": "e20261221000303",
+   "name": "아이텍",
+   "code": "119830",
+   "more": "rights",
+   "subStart": "2027-03-15",
+   "subEnd": "2027-03-16",
+   "refund": "2027-03-18",
+   "listing": "2027-03-30",
+   "price": 3165,
+   "fixed": false,
+   "shares": 28436000,
+   "brokers": "BNK",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000303"
+  },
+  {
+   "id": "e20260413000430",
+   "name": "한솔테크닉스",
+   "code": "004710",
+   "more": "rights",
+   "subStart": "",
+   "subEnd": "",
+   "refund": "2026-07-22",
+   "listing": "2026-08-04",
+   "price": 6580,
+   "fixed": true,
+   "shares": 12414000,
+   "brokers": "한국",
+   "hold": false,
+   "withdrawn": false,
+   "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260709000487"
+  }
+ ],
+ "read": {
+  "00102618": {
+   "seen": "1-20260911000542",
+   "item": {
+    "id": "e20260513000872",
+    "name": "계양전기",
+    "code": "012200",
+    "more": "rights",
+    "subStart": "2026-09-08",
+    "subEnd": "2026-09-09",
+    "refund": "2026-09-11",
+    "listing": "2026-09-29",
+    "price": 2970,
+    "fixed": true,
+    "shares": 8200000,
+    "brokers": "KB",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000179"
+   }
+  },
+  "00105040": {
+   "seen": "1-20260630000413",
+   "item": {
+    "id": "e20260327001335",
+    "name": "뉴인텍",
+    "code": "012340",
+    "more": "rights",
+    "subStart": "2026-06-25",
+    "subEnd": "2026-06-26",
+    "refund": "2026-06-30",
+    "listing": "2026-07-10",
+    "price": 800,
+    "fixed": true,
+    "shares": 7400000,
+    "brokers": "SK/유진",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260618000118"
+   }
+  },
+  "00109286": {
+   "seen": "1-20261218000125",
+   "item": {
+    "id": "e20261127002035",
+    "name": "대동",
+    "code": "000490",
+    "more": "rights",
+    "subStart": "2027-02-15",
+    "subEnd": "2027-02-16",
+    "refund": "2027-02-18",
+    "listing": "2027-03-04",
+    "price": 3550,
+    "fixed": false,
+    "shares": 15850000,
+    "brokers": "한양/키움",
+    "hold": false,
+    "withdrawn": true,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261203000342"
+   }
+  },
+  "00109310": {
+   "seen": "1-20260728000264",
+   "item": {
+    "id": "e20260422000627",
+    "name": "대동기어",
+    "code": "008830",
+    "more": "rights",
+    "subStart": "2026-07-23",
+    "subEnd": "2026-07-24",
+    "refund": "2026-07-28",
+    "listing": "",
+    "price": 6980,
+    "fixed": true,
+    "shares": 5767800,
+    "brokers": "한국",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260715000436"
+   }
+  },
+  "00116426": {
+   "seen": "1-20261130001578",
+   "item": null
+  },
+  "00142713": {
+   "seen": "1-20260720000103",
+   "item": {
+    "id": "e20260402002912",
+    "name": "형지I&C",
+    "code": "011080",
+    "more": "rights",
+    "subStart": "2026-07-14",
+    "subEnd": "2026-07-15",
+    "refund": "2026-07-20",
+    "listing": "2026-07-30",
+    "price": 1581,
+    "fixed": true,
+    "shares": 2800000,
+    "brokers": "SK",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260707000146"
+   }
+  },
+  "00157399": {
+   "seen": "1-20260722000448",
+   "item": {
+    "id": "e20260413000430",
+    "name": "한솔테크닉스",
+    "code": "004710",
+    "more": "rights",
+    "subStart": "",
+    "subEnd": "",
+    "refund": "2026-07-22",
+    "listing": "2026-08-04",
+    "price": 6580,
+    "fixed": true,
+    "shares": 12414000,
+    "brokers": "한국",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260709000487"
+   }
+  },
+  "00162461": {
+   "seen": "1-20260730000366",
+   "item": {
+    "id": "e20260326000932",
+    "name": "한화솔루션",
+    "code": "009830",
+    "more": "rights",
+    "subStart": "2026-07-27",
+    "subEnd": "2026-07-28",
+    "refund": "2026-07-30",
+    "listing": "",
+    "price": 32250,
+    "fixed": false,
+    "shares": 53000000,
+    "brokers": "NH/KB/한국/대신",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260720000125"
+   }
+  },
+  "00164779": {
+   "seen": "1-20260715000004",
+   "item": null
+  },
+  "00229085": {
+   "seen": "1-20260814001904",
+   "item": null
+  },
+  "00230814": {
+   "seen": "1-20261105000489",
+   "item": {
+    "id": "e20260407003566",
+    "name": "휴림에이텍",
+    "code": "078590",
+    "more": "rights",
+    "subStart": "2026-12-17",
+    "subEnd": "2026-12-18",
+    "refund": "2026-12-22",
+    "listing": "2027-01-04",
+    "price": 4915,
+    "fixed": false,
+    "shares": 6000000,
+    "brokers": "SK",
+    "hold": false,
+    "withdrawn": true,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261021000435"
+   }
+  },
+  "00231691": {
+   "seen": "1-20261123000317",
+   "item": {
+    "id": "e20260706000406",
+    "name": "판타지오",
+    "code": "032800",
+    "more": "pub",
+    "subStart": "2026-09-01",
+    "subEnd": "2026-09-02",
+    "refund": "2026-09-04",
+    "listing": "2026-09-17",
+    "price": 1693,
+    "fixed": false,
+    "shares": 10000000,
+    "brokers": "SK",
+    "hold": false,
+    "withdrawn": true,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260812000852"
+   }
+  },
+  "00232007": {
+   "seen": "1-20261110000345",
+   "item": {
+    "id": "e20260515002980",
+    "name": "상지건설",
+    "code": "042940",
+    "more": "rights",
+    "subStart": "2026-11-05",
+    "subEnd": "2026-11-06",
+    "refund": "2026-11-10",
+    "listing": "2026-11-20",
+    "price": 8520,
+    "fixed": false,
+    "shares": 2200000,
+    "brokers": "SK",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261029000422"
+   }
+  },
+  "00252269": {
+   "seen": "1-20261222000646",
+   "item": null
+  },
+  "00298447": {
+   "seen": "1-20260811000525",
+   "item": {
+    "id": "e20260522000667",
+    "name": "아모텍",
+    "code": "052710",
+    "more": "rights",
+    "subStart": "2026-08-06",
+    "subEnd": "2026-08-07",
+    "refund": "2026-08-11",
+    "listing": "",
+    "price": 14790,
+    "fixed": false,
+    "shares": 2370000,
+    "brokers": "교보",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000407"
+   }
+  },
+  "00307028": {
+   "seen": "1-20261012000078",
+   "item": null
+  },
+  "00336817": {
+   "seen": "1-20260918000265",
+   "item": {
+    "id": "e20260513000855",
+    "name": "HLB제약",
+    "code": "047920",
+    "more": "rights",
+    "subStart": "2026-09-15",
+    "subEnd": "2026-09-16",
+    "refund": "2026-09-18",
+    "listing": "2026-10-07",
+    "price": 5650,
+    "fixed": false,
+    "shares": 10762332,
+    "brokers": "한국/하나/한양",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260908000201"
+   }
+  },
+  "00412348": {
+   "seen": "1-20260811000597",
+   "item": {
+    "id": "e20260515002941",
+    "name": "LB세미콘",
+    "code": "061970",
+    "more": "rights",
+    "subStart": "2026-08-06",
+    "subEnd": "2026-08-07",
+    "refund": "2026-08-11",
+    "listing": "",
+    "price": 4125,
+    "fixed": false,
+    "shares": 12000000,
+    "brokers": "KB",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260730000399"
+   }
+  },
+  "00508344": {
+   "seen": "1-20261015000408",
+   "item": null
+  },
+  "00534729": {
+   "seen": "1-20261016000472",
+   "item": null
+  },
+  "00547510": {
+   "seen": "1-20260928000247",
+   "item": {
+    "id": "e20260515003045",
+    "name": "툴젠",
+    "code": "199800",
+    "more": "rights",
+    "subStart": "2026-09-21",
+    "subEnd": "2026-09-22",
+    "refund": "2026-09-28",
+    "listing": "",
+    "price": 30950,
+    "fixed": false,
+    "shares": 777000,
+    "brokers": "대신/키움",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260914000188"
+   }
+  },
+  "00566418": {
+   "seen": "1-20261217000189",
+   "item": null
+  },
+  "00577593": {
+   "seen": "1-20260623000136",
+   "item": null
+  },
+  "00579342": {
+   "seen": "1-20261027000139",
+   "item": null
+  },
+  "00624244": {
+   "seen": "1-20260716000654",
+   "item": null
+  },
+  "00625942": {
+   "seen": "1-20261210000370",
+   "item": {
+    "id": "e20261023000337",
+    "name": "한솔아이원스",
+    "code": "114810",
+    "more": "rights",
+    "subStart": "2027-01-26",
+    "subEnd": "2027-01-27",
+    "refund": "2027-01-29",
+    "listing": "2027-02-16",
+    "price": 9120,
+    "fixed": false,
+    "shares": 6579000,
+    "brokers": "키움/한국",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261210000321"
+   }
+  },
+  "00626011": {
+   "seen": "1-20261221000303",
+   "item": {
+    "id": "e20261221000303",
+    "name": "아이텍",
+    "code": "119830",
+    "more": "rights",
+    "subStart": "2027-03-15",
+    "subEnd": "2027-03-16",
+    "refund": "2027-03-18",
+    "listing": "2027-03-30",
+    "price": 3165,
+    "fixed": false,
+    "shares": 28436000,
+    "brokers": "BNK",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261221000303"
+   }
+  },
+  "00654175": {
+   "seen": "1-20260629000392",
+   "item": {
+    "id": "e20260409003040",
+    "name": "피엠티",
+    "code": "147760",
+    "more": "rights",
+    "subStart": "2026-06-24",
+    "subEnd": "2026-06-25",
+    "refund": "2026-06-29",
+    "listing": "",
+    "price": 4095,
+    "fixed": true,
+    "shares": 9180134,
+    "brokers": "KB/유안타",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260617000224"
+   }
+  },
+  "00766106": {
+   "seen": "1-20261202000358",
+   "item": {
+    "id": "e20260716000751",
+    "name": "엣지파운드리",
+    "code": "105550",
+    "more": "pub",
+    "subStart": "2026-12-21",
+    "subEnd": "2026-12-22",
+    "refund": "2026-12-24",
+    "listing": "",
+    "price": 4615,
+    "fixed": false,
+    "shares": 11000000,
+    "brokers": "SK",
+    "hold": true,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261202000358"
+   }
+  },
+  "00784184": {
+   "seen": "1-20261105000056",
+   "item": null
+  },
+  "00877059": {
+   "seen": "1-20261117000127",
+   "item": {
+    "id": "e20260828001676",
+    "name": "삼성바이오로직스",
+    "code": "207940",
+    "more": "rights",
+    "subStart": "2026-11-12",
+    "subEnd": "2026-11-13",
+    "refund": "2026-11-17",
+    "listing": "2026-11-30",
+    "price": 1174000,
+    "fixed": true,
+    "shares": 2270000,
+    "brokers": "신한/NH/한국/KB",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261105000415"
+   }
+  },
+  "00920379": {
+   "seen": "1-20260714000350",
+   "item": {
+    "id": "e20260410003142",
+    "name": "티엘비",
+    "code": "356860",
+    "more": "rights",
+    "subStart": "2026-07-09",
+    "subEnd": "2026-07-10",
+    "refund": "2026-07-14",
+    "listing": "",
+    "price": 57900,
+    "fixed": false,
+    "shares": 2073000,
+    "brokers": "키움/대신/SK/NH",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260702000143"
+   }
+  },
+  "00920731": {
+   "seen": "1-20260807000525",
+   "item": null
+  },
+  "00960234": {
+   "seen": "1-20261109000183",
+   "item": null
+  },
+  "00960623": {
+   "seen": "1-20260921000143",
+   "item": null
+  },
+  "00963976": {
+   "seen": "1-20260911000516",
+   "item": {
+    "id": "e20260618000390",
+    "name": "SG",
+    "code": "255220",
+    "more": "rights",
+    "subStart": "2026-09-08",
+    "subEnd": "2026-09-09",
+    "refund": "2026-09-11",
+    "listing": "",
+    "price": 911,
+    "fixed": true,
+    "shares": 41000000,
+    "brokers": "유안타",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000272"
+   }
+  },
+  "01025617": {
+   "seen": "1-20261113000458",
+   "item": null
+  },
+  "01028933": {
+   "seen": "1-20261007000189",
+   "item": null
+  },
+  "01042650": {
+   "seen": "1-20261203000317",
+   "item": {
+    "id": "e20260904000207",
+    "name": "큐리언트",
+    "code": "115180",
+    "more": "rights",
+    "subStart": "2026-11-30",
+    "subEnd": "2026-12-01",
+    "refund": "2026-12-03",
+    "listing": "",
+    "price": 9940,
+    "fixed": true,
+    "shares": 7100000,
+    "brokers": "유안타/한국",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261123000305"
+   }
+  },
+  "01049422": {
+   "seen": "1-20260805000483",
+   "item": {
+    "id": "e20260430001604",
+    "name": "썸에이지",
+    "code": "208640",
+    "more": "rights",
+    "subStart": "2026-08-11",
+    "subEnd": "2026-08-12",
+    "refund": "2026-08-14",
+    "listing": "2026-08-27",
+    "price": 688,
+    "fixed": true,
+    "shares": 9800000,
+    "brokers": "SK/유진",
+    "hold": false,
+    "withdrawn": true,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260804000540"
+   }
+  },
+  "01053540": {
+   "seen": "1-20260911000547",
+   "item": {
+    "id": "e20260529001989",
+    "name": "퓨쳐켐",
+    "code": "220100",
+    "more": "rights",
+    "subStart": "2026-09-08",
+    "subEnd": "2026-09-09",
+    "refund": "2026-09-11",
+    "listing": "",
+    "price": 5910,
+    "fixed": true,
+    "shares": 3389830,
+    "brokers": "한국",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260901000133"
+   }
+  },
+  "01135039": {
+   "seen": "1-20261216000247",
+   "item": null
+  },
+  "01158632": {
+   "seen": "1-20261008000730",
+   "item": null
+  },
+  "01160363": {
+   "seen": "1-20261023000367",
+   "item": {
+    "id": "e20260630000974",
+    "name": "에코프로비엠",
+    "code": "247540",
+    "more": "rights",
+    "subStart": "2026-10-20",
+    "subEnd": "2026-10-21",
+    "refund": "2026-10-23",
+    "listing": "2026-11-05",
+    "price": 121200,
+    "fixed": false,
+    "shares": 9900990,
+    "brokers": "한국/NH/미래/대신/메리츠/하나",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261013000214"
+   }
+  },
+  "01181515": {
+   "seen": "1-20261022000403",
+   "item": {
+    "id": "e20260803000418",
+    "name": "엘앤씨바이오",
+    "code": "290650",
+    "more": "rights",
+    "subStart": "2026-10-19",
+    "subEnd": "2026-10-20",
+    "refund": "2026-10-22",
+    "listing": "",
+    "price": 38000,
+    "fixed": false,
+    "shares": 3700000,
+    "brokers": "유진",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261012000202"
+   }
+  },
+  "01336461": {
+   "seen": "1-20260804000384",
+   "item": {
+    "id": "e20260424000658",
+    "name": "뉴로메카",
+    "code": "348340",
+    "more": "rights",
+    "subStart": "2026-07-30",
+    "subEnd": "2026-07-31",
+    "refund": "2026-08-04",
+    "listing": "",
+    "price": 39600,
+    "fixed": false,
+    "shares": 3196465,
+    "brokers": "한국/NH/삼성",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260723000351"
+   }
+  },
+  "01343665": {
+   "seen": "1-20260626000354",
+   "item": {
+    "id": "e20260408003260",
+    "name": "RF머트리얼즈",
+    "code": "327260",
+    "more": "rights",
+    "subStart": "2026-06-23",
+    "subEnd": "2026-06-24",
+    "refund": "2026-06-26",
+    "listing": "2026-07-09",
+    "price": 83900,
+    "fixed": false,
+    "shares": 500000,
+    "brokers": "교보/NH/유진",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260616000058"
+   }
+  },
+  "01344202": {
+   "seen": "1-20261028000411",
+   "item": {
+    "id": "e20260828001646",
+    "name": "뷰노",
+    "code": "338220",
+    "more": "rights",
+    "subStart": "2026-12-23",
+    "subEnd": "2026-12-24",
+    "refund": "2026-12-29",
+    "listing": "2027-01-14",
+    "price": 4980,
+    "fixed": false,
+    "shares": 6300000,
+    "brokers": "한양/LS/SK",
+    "hold": true,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261028000411"
+   }
+  },
+  "01359815": {
+   "seen": "1-20261020000271",
+   "item": {
+    "id": "e20260415000495",
+    "name": "한울반도체",
+    "code": "320000",
+    "more": "rights",
+    "subStart": "2026-11-12",
+    "subEnd": "2026-11-13",
+    "refund": "2026-11-17",
+    "listing": "",
+    "price": 5030,
+    "fixed": false,
+    "shares": 3800000,
+    "brokers": "SK/상상인",
+    "hold": false,
+    "withdrawn": true,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260910000583"
+   }
+  },
+  "01370517": {
+   "seen": "1-20260623000422",
+   "item": null
+  },
+  "01378005": {
+   "seen": "1-20261027000044",
+   "item": null
+  },
+  "01379129": {
+   "seen": "1-20260626000469",
+   "item": null
+  },
+  "01397903": {
+   "seen": "1-20260922000117",
+   "item": {
+    "id": "e20260519000242",
+    "name": "엔젠바이오",
+    "code": "354200",
+    "more": "rights",
+    "subStart": "2026-09-14",
+    "subEnd": "2026-09-15",
+    "refund": "2026-09-17",
+    "listing": "2026-10-02",
+    "price": 1074,
+    "fixed": false,
+    "shares": 7150000,
+    "brokers": "상상인",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260907000218"
+   }
+  },
+  "01409022": {
+   "seen": "1-20260813001401",
+   "item": {
+    "id": "e20260430001415",
+    "name": "페니트리움바이오",
+    "code": "187660",
+    "more": "rights",
+    "subStart": "2026-08-10",
+    "subEnd": "2026-08-11",
+    "refund": "2026-08-13",
+    "listing": "",
+    "price": 3085,
+    "fixed": true,
+    "shares": 8500000,
+    "brokers": "유안타",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260803000442"
+   }
+  },
+  "01424261": {
+   "seen": "1-20260629000505",
+   "item": null
+  },
+  "01461730": {
+   "seen": "1-20260806000333",
+   "item": null
+  },
+  "01501764": {
+   "seen": "1-20260706000401",
+   "item": null
+  },
+  "01540903": {
+   "seen": "1-20261023000137",
+   "item": null
+  },
+  "01543043": {
+   "seen": "1-20261023000136",
+   "item": null
+  },
+  "01564514": {
+   "seen": "1-20260921000349",
+   "item": null
+  },
+  "01586923": {
+   "seen": "1-20260831001467",
+   "item": null
+  },
+  "01588897": {
+   "seen": "1-20260818000030",
+   "item": null
+  },
+  "01593668": {
+   "seen": "1-20260824000131",
+   "item": {
+    "id": "e20260422000437",
+    "name": "센서뷰",
+    "code": "321370",
+    "more": "rights",
+    "subStart": "2026-08-19",
+    "subEnd": "2026-08-20",
+    "refund": "2026-08-24",
+    "listing": "2026-09-03",
+    "price": 1153,
+    "fixed": true,
+    "shares": 18957345,
+    "brokers": "상상인/SK",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000461"
+   }
+  },
+  "01649408": {
+   "seen": "1-20261026000059",
+   "item": null
+  },
+  "01658035": {
+   "seen": "1-20261110000258",
+   "item": null
+  },
+  "01705573": {
+   "seen": "1-20261123000249",
+   "item": null
+  },
+  "01705740": {
+   "seen": "1-20261117000038",
+   "item": null
+  },
+  "01706509": {
+   "seen": "1-20261214000447",
+   "item": null
+  },
+  "01722066": {
+   "seen": "1-20260918000412",
+   "item": null
+  },
+  "01749559": {
+   "seen": "1-20261015000326",
+   "item": null
+  },
+  "01754737": {
+   "seen": "1-20261013000356",
+   "item": null
+  },
+  "01784914": {
+   "seen": "1-20260824000231",
+   "item": {
+    "id": "e20260403003085",
+    "name": "클로봇",
+    "code": "466100",
+    "more": "rights",
+    "subStart": "2026-08-19",
+    "subEnd": "2026-08-20",
+    "refund": "2026-08-24",
+    "listing": "",
+    "price": 20600,
+    "fixed": true,
+    "shares": 5494500,
+    "brokers": "한국/NH/삼성",
+    "hold": false,
+    "withdrawn": false,
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000565"
+   }
+  },
+  "01795859": {
+   "seen": "1-20261204000207",
+   "item": null
+  },
+  "01797635": {
+   "seen": "1-20261111000281",
+   "item": null
+  },
+  "01801026": {
+   "seen": "1-20260922000214",
+   "item": null
+  },
+  "01835829": {
+   "seen": "1-20261105000006",
+   "item": null
+  },
+  "01860700": {
+   "seen": "1-20261214000462",
+   "item": null
+  },
+  "01863318": {
+   "seen": "1-20261106000215",
+   "item": null
+  },
+  "01867688": {
+   "seen": "1-20260917000071",
+   "item": null
+  },
+  "01876251": {
+   "seen": "1-20260915000379",
+   "item": null
+  },
+  "01947443": {
+   "seen": "1-20260818000023",
+   "item": null
+  },
+  "01950720": {
+   "seen": "1-20261217000319",
+   "item": null
+  },
+  "01956751": {
+   "seen": "1-20261027000261",
+   "item": null
+  },
+  "01965157": {
+   "seen": "1-20261023000488",
+   "item": null
+  },
+  "01987779": {
+   "seen": "1-20260625000050",
+   "item": null
+  },
+  "02029258": {
+   "seen": "1-20260915000160",
+   "item": null
+  },
+  "02030166": {
+   "seen": "1-20260904000037",
+   "item": null
+  },
+  "02032155": {
+   "seen": "1-20260915000376",
+   "item": null
+  },
+  "02032951": {
+   "seen": "1-20261020000380",
+   "item": null
+  },
+  "02036869": {
+   "seen": "1-20261029000155",
+   "item": null
+  },
+  "02040710": {
+   "seen": "1-20261207000343",
+   "item": null
+  },
+  "02041694": {
+   "seen": "1-20261127001899",
+   "item": null
+  }
+ }
+}

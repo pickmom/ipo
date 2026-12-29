@@ -1,16 +1,17 @@
 /* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 투자기록은 넣지 않는다. */
 const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df', rights: '#a9c1ff' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
   /* 달력 화면(https://pickmom.github.io/ipo/#calendar)을 여는 QR. 한 줄이 16진수 하나, 29x29칸(오류 보정 M). 주소를 바꾸면 새로 만들어야 한다. */
   const QR = '1fcf1e7f 10406841 175a165d 175bc85d 175e1f5d 10553541 1fd5557f 107100 17c0e97c 11b5ff1 6c3a860 319300a 9510e0c 14269ff1 1075f86c 98ea152 1af8690c 162d1ff5 12543574 13af4002 146f2bf7 1bd11f 1fc6f75c 10568711 175e69f4 17500f8f 175f3afe 1049515a 1fd74edc'.split(' ').map(h => parseInt(h, 16)), QS = QR.length * 4, QT = '찍으면 최신 일정';
   const load = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 
-  async function draw(month, stocks, isHol, credit, source) {
-    const sum = L.summary(month, stocks), [y, m] = month.split('-').map(Number);
+  async function draw(month, ipos, isHol, credit, source, extra = []) {
+    /* extra: 상장사의 실권주·일반공모. 종목 수와 증권사 집계에는 넣지 않는다. */
+    const stocks = [...ipos, ...extra], sum = L.summary(month, ipos), [y, m] = month.split('-').map(Number);
     const tally = l => l.map(([b, n]) => b + (n > 1 ? n : '')).join(', ');
-    const words = credit + source + QT + '자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
+    const words = credit + source + QT + '자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상실권일반신주변경가능예정/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
     await Promise.all([600, 700].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans KR"`, words).catch(() => {})));
     const logo = await load('logo.png');
     const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -61,8 +62,8 @@ const Picture = (() => {
       for (const e of w.ev) {
         const x = X + e.col * CW, y0 = yy + 24 + e.row * ROW, s = e.s, room = e.span * CW - 8;
         const tag = tagOf(e), tall = e.tall ? ROW : 0;
-        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: '상/', put: '환매/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '');
-        const p = (e.kind === 'list' || e.kind === 'put') && s.price ? ' ' + won(s.price) : '';
+        const t = { sub: '청/', spac: '청/', off: '청/', refund: '환/', list: s.more ? '신주/' : '상/', put: '환매/', rights: s.more === 'pub' ? '일반/' : '실권/' }[e.kind] + L.label(s) + (e.nth > 1 ? ` ${e.nth}일차` : '') + (e.kind === 'off' ? ' *철회*' : '') + (e.kind === 'rights' && s.hold && e.nth === 1 ? ' *변경 가능*' : '');
+        const p = (e.kind === 'list' || e.kind === 'put') && s.price && (!s.more || s.fixed) ? ' ' + won(s.price) : e.kind === 'rights' && e.nth === 1 && s.price && (s.fixed || s.subEnd >= L.today()) ? ` ${won(s.price)}${s.fixed ? '' : ' 예정'}` : '';
         font(14.5); const pw = p ? g.measureText(p).width : 0, name = fit(t, room - pw, 14.5);
         text(name, x + 4, y0 + ROW / 2 + 1, e.kind === 'off' ? '#fff' : INK);
         if (tall) drawTag(fit(tag, room, 14.5), x + 4, y0 + ROW * 1.5); else if (tag) drawTag(tag, x + 4 + g.measureText(name).width, y0 + ROW / 2 + 1);
