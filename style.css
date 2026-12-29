@@ -265,3 +265,5 @@ nav i{font-style:normal;font-size:1.1em;line-height:1}nav .add{margin:0 0 0 10px
 .gt:has([data-a=install]){margin-bottom:26px}
 .gsv{margin:0;padding-left:20px;font-size:18px;max-width:72ch;word-break:keep-all}.gsv li{padding:5px 0}.how>p{margin:14px 0 0}.how .lk{color:var(--go);font-weight:700;font-size:17px}
 @media(min-width:601px){#inst{padding-inline:max(0px,calc(50vw - 620px + max(16px,2vw) - 16px))}}.iqr{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:14px}.iqr svg{width:180px;height:180px;flex:none;border:1px solid var(--line)}.iqr p{flex:1 1 220px;margin:0;font-size:18px}
+.hero .hk{font-size:21px;font-weight:600;margin:16px 0 18px}.how details{margin-top:16px}.how summary{font-size:17px;font-weight:700;cursor:pointer;padding:10px 0;color:var(--go)}
+@media(max-width:600px){.hero .bar{max-width:none}.hero .bar .btn{padding-inline:13px}.hero .hk{font-size:18px!important;margin:12px 0 14px;margin-right:0}}
