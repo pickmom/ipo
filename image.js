@@ -1,7 +1,7 @@
 /* 블로그용 달력 이미지. 한 달 일정을 엑셀 달력 모양의 PNG로 그린다. 투자기록은 넣지 않는다. */
 const Picture = (() => {
   const L = Logic, W = 1057, X = 11, CW = 206, ROW = 23, FONT = '"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
-  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df', rights: '#a9c1ff', fresh: '#c8a98a' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
+  const BG = { sub: '#c4e6cc', spac: '#b4dce2', off: '#808080', refund: '#d9d9d9', list: '#f5c5b1', put: '#fbc0df', rights: '#a9c1ff', fresh: '#fce4d8' }, PRICE = { up: '#e00000', down: '#0a1fe0', mid: '#076127' }, TAG = { type: '#5b1fa8', put: '#b0186e' };
   const won = n => Math.round(n).toLocaleString('ko-KR'), INK = '#111';
   /* 달력 화면(https://pickmom.github.io/ipo/#calendar)을 여는 QR. 한 줄이 16진수 하나, 29x29칸(오류 보정 M). 주소를 바꾸면 새로 만들어야 한다. */
   const QR = '1fcf1e7f 10406841 175a165d 175bc85d 175e1f5d 10553541 1fd5557f 107100 17c0e97c 11b5ff1 6c3a860 319300a 9510e0c 14269ff1 1075f86c 98ea152 1af8690c 162d1ff5 12543574 13af4002 146f2bf7 1bd11f 1fc6f75c 10568711 175e69f4 17500f8f 175f3afe 1049515a 1fd74edc'.split(' ').map(h => parseInt(h, 16)), QS = QR.length * 4, QT = '찍으면 최신 일정';
