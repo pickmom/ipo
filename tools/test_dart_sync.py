@@ -135,4 +135,9 @@ assert d.float_of('상장예정주식수 49,439,111 DR 중 최대주주등의 �
 assert d.is_ipo('상장예비심사 신규상장', True) and not d.is_ipo('상장예비심사 신규상장' + '구주주 ' * 30, True)
 DR = [{**R1, 'report_nm': '증권신고서(증권예탁증권)'}, {**R2, 'report_nm': '[발행조건확정]증권신고서(증권예탁증권)'}]
 assert len(d.offerings(DR)) == 1
+# 사람이 읽어 적은 확약 표: 합계가 맞고, 자동으로 읽은 값은 덮지 않는다
+for i, (n, total, free, terms) in d.BY_HAND.items():
+    assert 0 < n < free < total and (not terms or sum(q for _, q in terms) + free == total), i
+one = lambda v: d.fill_locks({'id': 'd20250113000179', 'check': {'lockPct': v, 'asOf': '', 'url': ''}})
+assert one(None)['check']['lockPct'] == 19.74 and len(one(None)['demand']['locks']) == 5 and one(3)['check']['lockPct'] == 3
 print('수요예측·발행실적 결과 시험 통과')

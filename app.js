@@ -11,7 +11,7 @@ const KINDS = [['sub', '청약'], ['refund', '환불'], ['list', '상장'], ['pu
 /* v2: '환매'가 생긴 뒤에 고른 것이라는 표시. 그 전에 저장한 분에게는 환매를 켜서 보여 준다. */
 const kindsNow = () => { try { const l = JSON.parse(localStorage.getItem(KEEP)); if (Array.isArray(l)) return KINDS.map(x => x[0]).filter(k => l.includes(k) || (k === 'put' && l.length && !l.includes('v2'))); } catch {} return [...BASE]; };
 const setKinds = l => { S.kinds = l; try { localStorage.setItem(KEEP, JSON.stringify([...l, 'v2'])); } catch {} };
-const S = { month: L.today().slice(0, 7), kinds: kindsNow(), mine: false, demo: null, stocks: [], extra: [], recs: [], set: {}, setOk: false, checked: null, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', ret: { year: '', one: false, open: false, spac: false, sort: 'new', all: false }, form: null };
+const S = { month: L.today().slice(0, 7), kinds: kindsNow(), mine: false, demo: null, stocks: [], extra: [], recs: [], set: {}, setOk: false, checked: null, hol: {}, editor: false, uid: null, ok: false, recOk: false, q: '', ly: '', owner: '', broker: '', ret: { year: '', old: false, one: false, open: false, spac: false, sort: 'new', all: false }, form: null };
 const WHERE = Store.local ? '기록은 지금 쓰는 기기의 이 브라우저에만 저장되고, 사이트 운영자도 볼 수 없어요. 브라우저 데이터를 지우면 함께 사라지니 백업 파일을 가끔 받아 두세요.' : '투자기록은 본인에게만 보여요.';
 /* 기록을 적는 화면마다 짧게 보여 주는 저장 안내. 백업 버튼이 있는 곳으로 바로 간다. */
 const PLACE = () => APP.on ? '이 앱' : '이 브라우저';
@@ -874,6 +874,7 @@ const ACT = {
   retyear(v) { S.ret.year = v; S.ret.all = false; render(); },
   retopen(v) { S.ret.open = !!v; S.ret.all = false; render(); (v ? $('#each') : $('#retopen-1'))?.scrollIntoView({ block: v ? 'start' : 'center' }); (v ? $('#retopen-0') : $('#retopen-1'))?.focus({ preventScroll: true }); },
   retkind(v) { S.ret.spac = !!v; S.ret.all = false; render(); },
+  retold(v) { S.ret.old = !!v; render(); },
   retall() { S.ret.all = true; render(); },
   retqty(v) { S.ret.one = !!v; render(); },
   demo() { S.demo = sample(); S.ly = S.owner = S.broker = S.q = ''; render(); scrollTo(0, 0); },

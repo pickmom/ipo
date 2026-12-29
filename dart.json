@@ -3986,7 +3986,34 @@
     ],
     "minQty": 20,
     "asOf": "2026-10-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261016000158",
+    "locks": [
+     {
+      "after": "6개월",
+      "qty": 89938000,
+      "pct": 4.7997
+     },
+     {
+      "after": "3개월",
+      "qty": 47844000,
+      "pct": 2.5533
+     },
+     {
+      "after": "1개월",
+      "qty": 72579000,
+      "pct": 3.8733
+     },
+     {
+      "after": "15일",
+      "qty": 342843000,
+      "pct": 18.2964
+     },
+     {
+      "after": "없음",
+      "qty": 1320623000,
+      "pct": 70.4773
+     }
+    ]
    },
    "lock": {
     "total": 11351096,
@@ -4015,7 +4042,7 @@
    },
    "check": {
     "rate": 1041.02,
-    "lockPct": null,
+    "lockPct": 29.52,
     "floatPct": 31.29,
     "floatQty": 3551856,
     "asOf": "2026-10-16",
@@ -5265,7 +5292,19 @@
     ],
     "minQty": 20,
     "asOf": "2026-10-30",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20261030000396",
+    "locks": [
+     {
+      "after": "15일",
+      "qty": 71000,
+      "pct": 0.0349
+     },
+     {
+      "after": "없음",
+      "qty": 203323000,
+      "pct": 99.9651
+     }
+    ]
    },
    "lock": {
     "total": 11965617,
@@ -5304,7 +5343,7 @@
    },
    "check": {
     "rate": 152.36,
-    "lockPct": null,
+    "lockPct": 0.0349,
     "floatPct": 30.33,
     "floatQty": 3629716,
     "asOf": "2026-10-30",
