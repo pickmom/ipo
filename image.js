@@ -55,7 +55,7 @@ const Picture = (() => {
     let yy = top;
     weeks.forEach((w, wi) => {
       /* 막대, 칸 선, 글자 순서로 그려서 두 칸에 걸친 글자를 선이 가르지 않게 한다. */
-      for (const e of w.ev) rect(X + e.col * CW, yy + 24 + e.row * ROW, e.span * CW, ROW * (e.tall ? 2 : 1), BG[e.kind]);
+      for (const e of w.ev) rect(X + e.col * CW, yy + 24 + e.row * ROW, e.span * CW, ROW * (e.tall ? 2 : 1), BG[e.s.more && e.kind === 'list' ? 'rights' : e.kind]);
       g.strokeStyle = '#bfbfbf'; g.lineWidth = 1; g.beginPath();
       for (let i = 0; i <= 5; i++) { g.moveTo(X + i * CW + .5, yy); g.lineTo(X + i * CW + .5, yy + hs[wi]); }
       g.moveTo(X, yy + hs[wi] + .5); g.lineTo(R, yy + hs[wi] + .5); g.stroke();
