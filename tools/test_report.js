@@ -1,4 +1,4 @@
-const assert = require('node:assert'), { month, figures, groups, carry, equal, place } = require('../report.js');
+const assert = require('node:assert'), { has, year, month, figures, groups, carry, equal, place } = require('../report.js');
 const s = (name, listing, o) => ({ id: name, name, listing, price: 100, low: 80, high: 100, result: { equalAvg: 2 }, ...o });
 const stocks = [s('가', '2026-12-10'), s('나', '2026-12-28'), s('다', '2026-11-20'), s('라', '2026-12-11', { spac: true }), s('마', '2026-12-12', { withdrawn: true }), s('바', '2026-12-15')];
 const paths = new Map([
@@ -16,4 +16,7 @@ assert.deepEqual(carry(p, m.asof, () => null).map(x => [r(x.end), r(x.now), r(x.
 assert.deepEqual(carry(p, m.asof, () => ({ date: '2026-12-28', close: 200, factor: 2 })).map(x => [r(x.now), r(x.run)]), [[-20, 60]]);
 const e = equal(m); assert.deepEqual([e.open, e.first, e.end].map(r), [240, 180, 260]);
 assert.deepEqual([70, 80, 90, 100, 110].map(price => place({ offer: price, low: 80, high: 100 })), ['하단 미만', '하단', '범위 안', '상단', '상단 초과']);
+const y = year(stocks, paths, find, '2026', x => x.name === '다' ? { date: '2026-12-28', close: 80, factor: 1 } : null);
+assert.deepEqual([y.asof, y.months.length, y.quarters.map(q => q.list.length), y.all.list.length, r(y.all.list.find(x => x.name === '다').now), y.all.list.find(x => x.name === '가').now], ['2026-12-28', 12, [0, 0, 0, 4], 4, -20, null]);
+assert.deepEqual(['report', 'report/2026-12', 'report/2026', 'reports', 'returns'].map(has), [true, true, true, false, false]);
 console.log('report 시험 통과');
