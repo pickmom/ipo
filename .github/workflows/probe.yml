@@ -8,9 +8,13 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        n: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/_probe.py
+      - run: python3 tools/_probe.py ${{ matrix.n }}
         env:
           DART_API_KEY: ${{ secrets.DART_API_KEY }}
