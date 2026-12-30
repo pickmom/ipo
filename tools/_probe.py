@@ -1,37 +1,20 @@
-import re, json, sys, time, signal, faulthandler, dart_sync as D
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
-T=[['d20240129000246', 776.9916], ['d20240206000514', 341.8], ['d20240319000582', 788.0], ['d20240325000947', 5938.0], ['d20240321001952', 900.0], ['d20240503000406', 1204.9], ['d20240520000263', 6272.7], ['d20240530000961', 303.7], ['d20240710000686', 406.0], ['d20240610000370', 1033.0], ['d20240710000438', 288.0], ['d20240826000451', 873.0], ['d20241106000331', 615.0], ['d20250102000182', 456.0], ['d20241213000457', 144.0]]
-TWO={'E8':831.2,'와이제이링크':472,'위츠':240,'엠앤씨솔루션':1248}
-S={s['id']:s for f in('dart-past','dart') for s in json.load(open(f+'.json'))['stocks']}
-jobs=[(S[i],w) for i,w in T]+[(s,TWO[s['name']]) for s in S.values() if s['name'] in TWO and not s['withdrawn']]
-n=int(sys.argv[1]);print('jobs',len(jobs));jobs=jobs[n:n+1]
-sq=lambda t:re.sub(r'\s*\|\s*','|',t)
-def run(j):
-    s,w=j
-    try:
-        first=s['id'][1:];day=first[:8]
-        corp=next(f['corp_code'] for k in('C001','C005') for f in D.filings(pblntf_detail_ty=k,bgn_de=day,end_de=day) if f['rcept_no']==first)
-        o=next(o for o in D.offerings(D.filings(corp_code=corp,pblntf_ty='C',bgn_de=day,end_de='20261229')) if o['reg'][0]['rcept_no']==first)
-        q=w*1e8/s['price'];site=(s.get('check')or{}).get('floatQty')
-        out=[f"##### {s['id']} {s['name']} price {s['price']} target {q:.0f} site {site}"]
-        texts=[(f['rcept_no'],f['nm'],D.document(f['rcept_no'])) for f in (o['reg'][-4:] if len(o['reg'])<5 else [o['reg'][0]]+o['reg'][-3:])]
-        for no,nm,t in reversed(texts):
-            c=Counter();ex={};tot=Counter(D.num(m[1]) for m in re.finditer(r'상장\s*예정\s*(?:보통)?\s*주식\s*(?:총)?\s*수[^\d]{0,20}([\d,]{7,})',t))
-            for m in re.finditer(r'(?<![\d,])\d{1,3}(?:,\s?\d{3}){1,3}(?![\d,])',t):
-                v=D.num(m[0])
-                if not(abs(v/q-1)<.012 or v==site): continue
-                near=t[max(0,m.start()-700):m.start()+160]
-                if '유통' not in near: continue
-                c[v]+=1; ex.setdefault(v,sq(t[max(0,m.start()-130):m.start()+90]))
-            out.append(f"-- {no} {nm} len {len(t)} total {tot.most_common(3)} cand {c.most_common(4)}")
-            for v,_ in c.most_common(2): out.append(f"     {v}: {ex[v]}")
-        r=D.document(o['res'][-1]['rcept_no']);out.append('planned '+str(D.result_of(r).get('planned')))
-        return '\n'.join(out)
-    except Exception as e: return f"##### {s['name']} ERR {type(e).__name__} {e}"
-faulthandler.dump_traceback_later(70,exit=True)
-for j in jobs: print(run(j),flush=True)
-if n==0:
-    d=D.document('20240614000000') if 0 else D.document(S['d20240419000699']['check']['url'][-14:])
-    k=d.find('정정 후',60000)
-    for m in re.finditer(r'유통\s*가능',d[74000:]): print('HAN',74000+m.start(),sq(d[74000+m.start()-120:74000+m.start()+60]))
+import re, json, sys, os, threading, dart_sync as D
+N=['아이엠비디엑스','HD현대마린솔루션','아이씨티케이','시프트업','넥스트바이오메디컬','아이언디바이스','클로봇','E8','엔젤로보틱스','아이에스티이','전진건설로봇','와이제이링크','엠앤씨솔루션']
+S={s['name']:s for f in('dart-past','dart') for s in json.load(open(f+'.json'))['stocks'] if not s['withdrawn']}
+s=S[N[int(sys.argv[1])]];sq=lambda t:re.sub(r'\s*\|\s*','|',t)
+first=s['id'][1:];day=first[:8]
+corp=next(f['corp_code'] for k in('C001','C005') for f in D.filings(pblntf_detail_ty=k,bgn_de=day,end_de=day) if f['rcept_no']==first)
+o=next(o for o in D.offerings(D.filings(corp_code=corp,pblntf_ty='C',bgn_de=day,end_de='20261229')) if o['reg'][0]['rcept_no']==first)
+print('#####',s['name'],s['price'],[f['rcept_no']+f['nm'][:9] for f in o['reg']],flush=True)
+def one(f):
+    t=D.document(f['rcept_no']);out=[];last=-9999
+    for m in re.finditer(r'유통\s*(?:이\s*)?가능',t):
+        near=t[max(0,m.start()-260):m.start()+170]
+        if m.start()-last<330 or not re.search(r'\d,\d{3},\d{3}\s*주[^|]{0,60}\d%|\d%[^|]{0,50}\d,\d{3},\d{3}\s*주|합계',near): continue
+        last=m.start();out.append(f'  {m.start()} '+sq(near))
+    print(f'-- {f["rcept_no"]} {f["nm"]} {len(t)}\n'+'\n'.join(out[:9]),flush=True)
+def res():
+    r=D.result_of(D.document(o['res'][-1]['rcept_no']));print('planned',r.get('planned'),r.get('alloc'),flush=True)
+T=[threading.Thread(target=one,args=(f,),daemon=True) for f in o['reg']]+[threading.Thread(target=res,daemon=True)]
+[x.start() for x in T];[x.join(100/len(T)) for x in T]
+sys.stdout.flush();os._exit(0)
