@@ -24,7 +24,7 @@ const Ranges = (() => {
   }, {
     id: 'band', on: false, when: 'before', name: '공모가 위치', col: '공모가', at: s => s.price && s.low && s.high ? (s.price < s.low ? 0 : s.price === s.low ? 1 : s.price < s.high ? 2 : s.price === s.high ? 3 : 4) : null, cuts: [1, 2, 3, 4], bins: ['하단 미만', '하단', '그 사이', '상단', '상단 초과'], rare: 2, show: (v, s) => `${n0(s.price)}원`,
     lead: '공모가가 희망가의 어디에서 정해졌는지로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
-    how: '<b>공모가 위치</b>는 확정 공모가를 회사가 처음 제시한 희망가 범위와 견준 자리예요. 상단은 희망가의 가장 높은 값, 하단은 가장 낮은 값이에요.', src: PAPER
+    how: '<b>공모가 위치</b>는 확정 공모가를 회사가 처음 제시한 희망가 범위와 비교한 자리예요. 상단은 희망가의 가장 높은 값, 하단은 가장 낮은 값이에요.', src: PAPER
   }, {
     id: 'lock2', on: false, when: 'after', name: '최종 확약', col: '최종 확약률', at: s => { const l = s.result?.locks; return Array.isArray(l) && l.length ? 100 - l.reduce((t, x) => t + (x.after === '없음' ? x.pct : 0), 0) : null; }, cuts: [25, 50, 75], bins: ['25% 미만', '25~50%', '50~75%', '75% 이상'], show: pct, edge: '25%는 25~50%',
     lead: '청약이 끝난 뒤에 나오는 최종 확약률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
@@ -91,7 +91,7 @@ const Ranges = (() => {
     <p class="rg-t">${old ? '2024년 1월부터 2025년 8월까지' : '2025년 9월부터 지금까지'} 상장한 일반 공모주 <b>${t.n}종목</b></p>
     <div class="rg"><div class="rg-c" aria-hidden="true"><span>${cond.col}${cond.unit ? `<br>(${cond.unit})` : ''}</span><span>공모가보다<br>높게 시작</span><span>두 배<br>이상</span><span>시초가<br>중앙값</span></div>${t.bins.filter((b, i) => b.n || i !== cond.rare).map(b => row(b, cond)).join('')}</div>
     <p class="more2">구간을 누르면 종목이 나와요.${few ? ` 종목이 ${SMALL}개보다 적은 구간은 한두 종목에 숫자가 크게 달라져요.` : ''}</p>
-    <section class="base"><h3>이렇게 계산했어요</h3><ul><li>${cond.how}</li><li><b>시초가</b>는 상장일 아침에 처음 거래된 가격이에요. 공모가와 견주었고, 세금과 수수료는 빼지 않았어요.</li><li><b>중앙값</b>은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</li><li>기관의 의무보유확약 규정이 강화된 뒤 상장한 종목과 그 전에 상장한 종목을 나누어 보여 줘요.</li>${cond.edge ? `<li>구간의 앞 숫자는 그 구간에 들어가요. 예를 들어 ${cond.edge}에 들어가요.</li>` : ''}<li>스팩은 넣지 않았어요.</li>${left(t.noPrice, '상장일 주가가 아직 없어 뺀')}${left(t.noValue, `${cond.col}${cond.col.endsWith('가') ? '를' : '을'} 공시에서 확인하지 못해 뺀`)}<li>지난 기록이고 앞으로도 같다는 뜻은 아니에요.</li></ul><p>출처: ${cond.src}, <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>. 주가는 다음 영업일 오후에 더해져요.</p></section>`);
+    <section class="base"><h3>이렇게 계산했어요</h3><ul><li>${cond.how}</li><li><b>시초가</b>는 상장일 아침에 처음 거래된 가격이에요. 공모가와 비교했고, 세금과 수수료는 빼지 않았어요.</li><li><b>중앙값</b>은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</li><li>기관의 의무보유확약 규정이 강화된 뒤 상장한 종목과 그 전에 상장한 종목을 나누어 보여 줘요.</li>${cond.edge ? `<li>구간의 앞 숫자는 그 구간에 들어가요. 예를 들어 ${cond.edge}에 들어가요.</li>` : ''}<li>스팩은 넣지 않았어요.</li>${left(t.noPrice, '상장일 주가가 아직 없어 뺀')}${left(t.noValue, `${cond.col}${cond.col.endsWith('가') ? '를' : '을'} 공시에서 확인하지 못해 뺀`)}<li>지난 기록이고 앞으로도 같다는 뜻은 아니에요.</li></ul><p>출처: ${cond.src}, <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>. 주가는 다음 영업일 오후에 더해져요.</p></section>`);
   }
   return { calc, view, CONDS };
 })();
