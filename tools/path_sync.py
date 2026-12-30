@@ -56,6 +56,8 @@ def calendar():
     for x in p.read('prices.json', {}).get('stocks', []):
         days |= {d['date'] for d in x['days']}
     days |= {x['date'] for x in p.read('last-prices.json', {}).get('stocks', [])}
+    for x in p.read('path-prices.json', {}).get('stocks', []):
+        days |= set(x['dates'])
     return sorted(days)
 
 

@@ -31,11 +31,17 @@ const Report = (() => {
   }
   /* 그달의 마지막 거래일. 이날 주가가 없는 종목은 앞날 값으로 메우지 않고 비워 둔다. */
   const lastDay = (paths, k) => { let d = ''; for (const x of paths.values()) for (const t of x.dates) if (t > d && t.slice(0, 7) <= k) d = t; return d; };
+  /* 아직 끝나지 않은 달은 모든 종목의 주가가 다 들어온 가장 늦은 날까지만 본다. 몇 종목만 먼저 들어온 날을 쓰면 나머지가 비어 버린다. */
+  const settled = (paths, k) => {
+    const end = lastDay(paths, k); if (end !== lastDay(paths, '9999-12')) return end;
+    const on = [...paths.values()].map(x => new Map(x.dates.map((d, i) => [d, x.close[i]]))), live = [...paths.values()].map((x, i) => [x, on[i]]).filter(([x]) => x.dates.at(-1).slice(0, 7) === k), days = [...new Set(live.flatMap(([x]) => x.dates))].filter(d => d.slice(0, 7) === k).sort().reverse();
+    return days.find(d => live.every(([x, m]) => x.listing > d || isN(m.get(d)))) || end;
+  };
   const gain = (a, b) => ((1 + b / 100) / (1 + a / 100) - 1) * 100;
 
   /* 그달 상장 종목. first=상장일 장마감, end=그달 마지막 장마감, later=20거래일 뒤, turn=상장일 장마감에서 월말까지의 변화. */
   function month(stocks, paths, find, k) {
-    const all = stocks.filter(s => !s.withdrawn && !s.spac && s.listing?.startsWith(k)), list = [], out = [], asof = lastDay(paths, k);
+    const all = stocks.filter(s => !s.withdrawn && !s.spac && s.listing?.startsWith(k)), list = [], out = [], asof = settled(paths, k);
     for (const s of all.sort((a, b) => a.listing.localeCompare(b.listing) || a.name.localeCompare(b.name, 'ko'))) {
       const x = one(s, paths.get(key(s)), find(s)), n = x ? x.pts.findIndex(p => p.date === asof) : -1, e = x?.pts[n] || null; if (!x || !e && s.listing > asof) { out.push(s.name); continue; }
       list.push({ ...x, first: x.pts[0].v, end: e?.v ?? null, n: x.pts.filter(p => p.date <= asof).length - 1, later: x.pts[AFTER]?.v ?? null, turn: n && isN(e?.v) ? gain(x.pts[0].v, e.v) : null });
@@ -55,7 +61,7 @@ const Report = (() => {
   const equal = m => { const l = m.list.filter(x => x.qty && isN(x.open) && isN(x.end)), sum = f => l.reduce((t, x) => t + x.offer * f(x) / 100 * x.qty, 0); return { l, open: sum(x => x.open), first: sum(x => x.first), end: sum(x => x.end) }; };
   /* 한 해. 달마다의 묶음을 그대로 합쳐서 월·분기·연간 숫자가 서로 어긋나지 않는다. now는 그해 마지막 거래일의 공모가 대비 %다. */
   function year(stocks, paths, find, y, recent) {
-    const asof = lastDay(paths, y + '-12'), ks = Array.from({ length: +asof.slice(5, 7) || 0 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`), ms = ks.map(k => month(stocks, paths, find, k)), join = l => ({ list: l.flatMap(m => m.list) });
+    const asof = settled(paths, lastDay(paths, y + '-12').slice(0, 7)), ks = Array.from({ length: +asof.slice(5, 7) || 0 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`), ms = ks.map(k => month(stocks, paths, find, k)), join = l => ({ list: l.flatMap(m => m.list) });
     const all = join(ms); all.list = all.list.map(x => { const z = recent(x); return { ...x, now: z?.date === asof ? (z.close / z.factor / x.offer - 1) * 100 : null }; });
     return { y, asof, months: ms, quarters: [0, 1, 2, 3].map(q => join(ms.slice(q * 3, q * 3 + 3))).filter((_, q) => ms.length > q * 3), all, spac: ms.reduce((t, m) => t + m.spac, 0), out: ms.flatMap(m => m.out) };
   }
