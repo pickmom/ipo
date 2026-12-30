@@ -2,7 +2,8 @@
    하루하루 장마감은 path-prices.json(tools/path_sync.py), 상장일 시초가는 prices.json에서 온다. 화면을 열 때만 받는다.
    이달의 한 줄(LINES)만 사람이 쓰고 나머지는 모두 계산한다. */
 const Report = (() => {
-  /* 달을 더하려면 여기에 한 줄을 넣는다. 숫자로 확인되는 것만 쓴다. */
+  /* 달을 더하려면 여기에 한 줄을 넣는다. 숫자로 확인되는 것만 쓴다.
+     아직 끝나지 않은 달은 함수로 적으면 숫자가 저절로 바뀐다. g는 groups(이달 상장 종목), c는 carry(지난달 상장 종목)다. */
   const LINES = {
     '2026-01': '덕양에너젠 한 종목만 상장했어요. 시초가가 공모가의 두 배를 넘었고, 상장일을 공모가의 세 배가 넘는 가격으로 마쳤어요.',
     '2026-02': '상장한 일반 공모주가 없었던 달이에요.',
@@ -15,7 +16,7 @@ const Report = (() => {
     '2026-09': '6종목 모두 상장일을 공모가 위에서 마쳤고, 월말에도 모두 공모가 위에 있었어요.',
     '2026-10': '9종목 가운데 6종목이 상장일을 공모가 위에서 마쳤어요. 월말까지 상장일보다 더 오른 종목은 없었어요.',
     '2026-11': '올해 가장 많은 12종목이 상장했어요. 절반이 공모가보다 높게 시작했지만, 월말에 공모가 위에 있던 종목은 없었어요.',
-    '2026-12': '6종목 모두 상장일을 공모가 위에서 마쳤어요. 그 뒤로 더 오른 종목은 둘이었고, 11월에 상장한 종목 가운데 여럿이 12월에 다시 올랐어요.'
+'2026-12': (g, c) => `6종목 모두 상장일을 공모가 위에서 마쳤고, 그 뒤 월말까지 ${g.up.length}종목이 더 올랐어요. 11월에 상장한 ${c.length}종목 가운데 ${c.filter(x => x.run >= NEAR).length}종목도 12월에 다시 올랐어요.`
   };
   const YEARS = { '2026': '60종목 가운데 41종목이 상장일을 공모가 위에서 마쳤어요. 20거래일이 지난 뒤에는 공모가 아래에 있는 종목이 더 많았어요.' };
   const AFTER = 20, NEAR = 5, FROM = '2026';   // 하루하루 주가는 2026년 상장 종목부터 있다
@@ -59,11 +60,12 @@ const Report = (() => {
     }).filter(Boolean).sort((a, b) => b.run - a.run);
   }
   const equal = m => { const l = m.list.filter(x => x.qty && isN(x.open) && isN(x.end)), sum = f => l.reduce((t, x) => t + x.offer * f(x) / 100 * x.qty, 0); return { l, open: sum(x => x.open), first: sum(x => x.first), end: sum(x => x.end) }; };
-  /* 한 해. 달마다의 묶음을 그대로 합쳐서 월·분기·연간 숫자가 서로 어긋나지 않는다. now는 그해 마지막 거래일의 공모가 대비 %다. */
+  /* 한 해. 달마다의 묶음을 그대로 합쳐서 월·분기·연간 숫자가 서로 어긋나지 않는다. now는 가장 최근 장마감(nowDate)의 공모가 대비 %다. */
   function year(stocks, paths, find, y, recent) {
     const asof = settled(paths, lastDay(paths, y + '-12').slice(0, 7)), ks = Array.from({ length: +asof.slice(5, 7) || 0 }, (_, i) => `${y}-${String(i + 1).padStart(2, '0')}`), ms = ks.map(k => month(stocks, paths, find, k)), join = l => ({ list: l.flatMap(m => m.list) });
-    const all = join(ms); all.list = all.list.map(x => { const z = recent(x); return { ...x, now: z?.date === asof ? (z.close / z.factor / x.offer - 1) * 100 : null }; });
-    return { y, asof, months: ms, quarters: [0, 1, 2, 3].map(q => join(ms.slice(q * 3, q * 3 + 3))).filter((_, q) => ms.length > q * 3), all, spac: ms.reduce((t, m) => t + m.spac, 0), out: ms.flatMap(m => m.out) };
+    const all = join(ms), nowDate = all.list.reduce((d, x) => { const t = recent(x)?.date || ''; return t > d ? t : d; }, '');
+    all.list = all.list.map(x => { const z = recent(x); return { ...x, now: z && z.date === nowDate ? (z.close / z.factor / x.offer - 1) * 100 : null }; });
+    return { y, asof, nowDate, months: ms, quarters: [0, 1, 2, 3].map(q => join(ms.slice(q * 3, q * 3 + 3))).filter((_, q) => ms.length > q * 3), all, spac: ms.reduce((t, m) => t + m.spac, 0), out: ms.flatMap(m => m.out) };
   }
   const place = x => !x.low || !x.high ? '-' : x.offer > x.high ? '상단 초과' : x.offer === x.high ? '상단' : x.offer > x.low ? '범위 안' : x.offer === x.low ? '하단' : '하단 미만';
 
@@ -83,7 +85,7 @@ const Report = (() => {
   const block = (t, l, k, c) => l.length ? `<h4 class="${c}">${t} <span>${l.length}종목</span></h4><ul class="rp-c">${l.map(x => card(x, k)).join('')}</ul>` : '';
 
   const X = { data: null, job: null, fail: false };
-  const load = () => X.job ||= Promise.all([fetch('path-prices.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), Recent.load(), Prices.load]).then(([j]) => { X.data = new Map(j.stocks.map(x => [key(x), x])); }, e => { console.error(e); X.fail = true; }).then(() => { if (location.hash.startsWith('#report')) X.draw?.(); });
+  const load = () => X.job ||= Promise.all([fetch('path-prices.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }), Recent.load(), Prices.load]).then(([j]) => { X.data = new Map(j.stocks.map(x => [key(x), x])); X.checked = j.checked; }, e => { console.error(e); X.fail = true; }).then(() => { if (location.hash.startsWith('#report')) X.draw?.(); });
   const page = h => `<section class="ret rp">${h}</section>`;
 
   function next(stocks, k) {
@@ -93,7 +95,7 @@ const Report = (() => {
     ${lock.length ? `<details class="hmore tm"><summary>${m}월 보호예수 해제 ${lock.length}건</summary><ul class="rp-k">${lock.map(u => row(md(u.date), u.s, `<small>${esc(u.after)}${isN(u.pct) ? `, ${u.pct}%` : ''}</small>`)).join('')}</ul></details>` : ''}`;
   }
 
-  const by = () => { const at = Logic.when(Prices.checked()); return `<p class="by">자산메이커 픽맘이 정리한 공모주 결산이에요.</p>${at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보, 금융감독원 DART</p>` : ''}`; };
+  const by = () => { const at = Logic.when(X.checked || Prices.checked()); return `<p class="by">자산메이커 픽맘이 정리한 공모주 결산이에요.</p>${at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보, 금융감독원 DART</p>` : ''}`; };
   function pick(id) {
     const ys = [...new Set([...Object.keys(YEARS), ...Object.keys(LINES).map(k => k.slice(0, 4))])].sort().reverse(), y = id.slice(0, 4), to = (v, t, c = '') => `<a class="btn${c}" href="#report/${v}"${v === id ? ' aria-current="true"' : ''}>${t}</a>`;
     return `<div class="rp-p" role="group" aria-label="결산 고르기">${ys.length > 1 ? `<div class="seg">${ys.map(v => `<a class="btn" href="#report/${YEARS[v] ? v : Object.keys(LINES).filter(k => k.startsWith(v)).sort().at(-1)}"${v === y ? ' aria-current="true"' : ''}>${v}년</a>`).join('')}</div>` : ''}<div class="rp-m">${YEARS[y] ? to(y, `${y}년 연간 결산`, ' yr') : ''}${Object.keys(LINES).filter(k => k.startsWith(y)).sort().map(k => to(k, `${+k.slice(5)}월`)).join('')}</div></div>`;
@@ -121,7 +123,7 @@ const Report = (() => {
     const pre = !m.list.length ? '' : `<h3>청약 전 숫자와 결과</h3><table class="sct rp-v"><thead><tr><th scope="col">종목</th><th scope="col">기관<br>경쟁률</th><th scope="col">의무보유<br>확약</th><th scope="col">공모가<br>위치</th><th scope="col">상장일<br>장마감</th></tr></thead><tbody>${[...m.list].sort((x, y) => (y.rate ?? 0) - (x.rate ?? 0)).map(x => `<tr><th scope="row">${name(x)}</th><td class="n">${isN(x.rate) ? won(x.rate) : '-'}</td><td class="n">${isN(x.lock) ? x.lock.toFixed(1) + '%' : '-'}</td><td class="n">${place(x)}</td><td class="n">${say(x.first)}</td></tr>`).join('')}</tbody></table><p class="more2">공모가 위치는 희망 공모가 범위와 비교한 것이에요. 경쟁률은 몇 대 1인지예요.${m.list.some(x => !isN(x.lock)) ? ' 확약의 -는 공시에서 읽지 못한 종목이에요.' : ''}</p>
     ${q.l.length ? `<h3>모두 균등 청약했다면</h3><p>${q.l.length}종목에 한 계좌씩 청약해 1인 평균 수량을 받았다고 보고 더한 금액이에요.</p><table class="sct rp-f rp-e"><tbody><tr><th scope="row">시초가에 팔았다면</th><td class="n">${money(q.open)}</td></tr><tr><th scope="row">상장일 장마감에 팔았다면</th><td class="n">${money(q.first)}</td></tr><tr><th scope="row">월말까지 갖고 있었다면</th><td class="n">${money(q.end)}</td></tr></tbody></table><p class="more2">세금과 수수료는 빼지 않았어요. 실제로 받는 수량은 증권사마다 달라요.</p>` : ''}`;
     return `<h3 class="rp-h">${k.slice(0, 4)}년 ${M}월 결산</h3><p class="rp-d">${ko(m.asof)} 장마감까지 넣었어요.${fresh && m.list.length ? ' 아래의 월말은 우선 이날 숫자예요.' : ''}${m.spac ? ` 스팩 ${m.spac}종목은 뺐어요.` : ''}</p>
-    <p class="tell rp-one">${esc(LINES[k])}</p>${own}${past}${pre}${newest.slice(0, 7) <= move(k, 1) && Logic.today().slice(0, 7) <= move(k, 1) ? next(stocks, move(k, 1)) : ''}
+    <p class="tell rp-one">${esc(typeof LINES[k] === 'function' ? LINES[k](g, c) : LINES[k])}</p>${own}${past}${pre}${newest.slice(0, 7) <= move(k, 1) && Logic.today().slice(0, 7) <= move(k, 1) ? next(stocks, move(k, 1)) : ''}
     <section class="base"><h3>이렇게 계산했어요</h3><ul><li><b>월말</b>은 그달의 마지막 장마감이에요.${fresh ? ` 지금은 ${ko(m.asof)}까지 나와 있어 다음 주가가 올라오면 숫자가 바뀌어요.` : ''} 월초에 상장한 종목과 월말에 상장한 종목은 지난 날수가 달라서 몇 일차인지 함께 적었어요.</li><li><b>20일 뒤</b>는 상장일 다음 날부터 20번째 거래일의 장마감이에요. 아직 오지 않은 종목은 -로 두었어요.</li><li>상장일과 월말의 차이가 5% 안쪽이면 비슷한 것으로 봤어요.</li>${gap.length ? `<li>월말 주가를 확인하는 중이라 월말 숫자에서 뺀 종목: ${gap.map(esc).join(', ')}</li>` : ''}${m.out.length ? `<li>주가가 없어 뺀 종목: ${m.out.map(esc).join(', ')}</li>` : ''}${PAST}</ul>${SRC}</section>`;
   }
 
@@ -131,7 +133,7 @@ const Report = (() => {
     const head = n => `<thead><tr><th scope="col">${n}</th><th scope="col">시초가</th><th scope="col">상장일<br>장마감</th><th scope="col">20일 뒤</th></tr></thead>`;
     const rank = (at, sign) => [...l].filter(x => isN(x[at])).sort((x, z) => sign * (z[at] - x[at])).filter((x, i, a) => i < 5 || Math.abs(x[at] - a[4][at]) < .05), top = (title, at, sign) => `<section><h4 class="${sign > 0 ? 'u' : 'd'}">${title}</h4><ul>${rank(at, sign).map(x => `<li>${name(x)}<small>${+x.listing.slice(5, 7)}월</small>${say(x[at])}</li>`).join('')}</ul></section>`;
     return `<h3 class="rp-h">${y}년 연간 결산</h3><p class="rp-d">${ko(t.asof)} 장마감까지 넣었어요.${t.spac ? ` 스팩 ${t.spac}종목은 뺐어요.` : ''}</p><p class="tell rp-one">${esc(YEARS[y])}</p>
-    <h3>숫자로 보는 한 해</h3><table class="sct rp-f rp-e"><tbody>${row('상장 종목', `<b>${a.n}</b>`)}${row('공모가보다 높게 시작한 종목', of(a.openUp, a.openN))}${row('상장일을 공모가 위에서 마친 종목', of(a.firstUp, a.n))}${row('20일 뒤 공모가 위에 있던 종목', of(a.laterUp, a.laterN))}${row(`${ko(t.asof)}에 공모가 위에 있는 종목`, of(now.filter(x => x.now > 0).length, now.length))}${row('시초가 수익률<small>중앙값</small>', say(a.open))}${row('상장일 장마감 수익률<small>중앙값</small>', say(a.first))}${row('20일 뒤 수익률<small>중앙값</small>', say(a.later))}</tbody></table>${MID}
+    <h3>숫자로 보는 한 해</h3><table class="sct rp-f rp-e"><tbody>${row('상장 종목', `<b>${a.n}</b>`)}${row('공모가보다 높게 시작한 종목', of(a.openUp, a.openN))}${row('상장일을 공모가 위에서 마친 종목', of(a.firstUp, a.n))}${row('20일 뒤 공모가 위에 있던 종목', of(a.laterUp, a.laterN))}${row(`${ko(t.nowDate)}에 공모가 위에 있는 종목`, of(now.filter(x => x.now > 0).length, now.length))}${row('시초가 수익률<small>중앙값</small>', say(a.open))}${row('상장일 장마감 수익률<small>중앙값</small>', say(a.first))}${row('20일 뒤 수익률<small>중앙값</small>', say(a.later))}</tbody></table>${MID}
     <h3>월별 비교하기</h3><p>공모가 대비 수익률의 중앙값이에요. 달을 누르면 그달의 결산으로 가요.</p><table class="sct rp-v">${head('상장한 달')}<tbody>${t.months.map(m => line(LINES[m.k] ? `<a href="#report/${m.k}">${+m.k.slice(5)}월</a>` : `${+m.k.slice(5)}월`, m)).join('')}</tbody></table><p class="more2">종목이 적은 달은 한두 종목에 숫자가 크게 달라져요.</p>
     <h3>분기별 비교하기</h3><table class="sct rp-v">${head('분기')}<tbody>${t.quarters.map((m, i) => line(`${i + 1}분기`, m)).join('')}${line('한 해 전체', t.all, ' class="avg"')}</tbody></table>
     <h3>상장일보다 더 올랐을까</h3><p>상장일 장마감과 20거래일 뒤 장마감을 비교했어요. 20거래일이 지난 ${done.length}종목이에요.</p><table class="sct rp-f rp-e"><tbody>${row('5% 이상 오른 종목', of(num(v => v >= NEAR), done.length))}${row('5% 안쪽으로 비슷한 종목', of(num(v => Math.abs(v) < NEAR), done.length))}${row('5% 이상 내린 종목', of(num(v => v <= -NEAR), done.length))}</tbody></table>
