@@ -140,4 +140,13 @@ for i, (n, total, free, terms) in d.BY_HAND.items():
     assert 0 < n < free < total and (not terms or sum(q for _, q in terms) + free == total), i
 one = lambda v: d.fill_locks({'id': 'd20250113000179', 'check': {'lockPct': v, 'asOf': '', 'url': ''}})
 assert one(None)['check']['lockPct'] == 19.74 and len(one(None)['demand']['locks']) == 5 and one(3)['check']['lockPct'] == 3
+# 사람이 읽어 적은 유통가능 물량: 숫자의 크기가 맞고, 잘못 읽었던 값은 바꾸며, 상장일 유통 물량을 다시 계산한다
+for i, (total, free, planned) in d.FLOAT_BY_HAND.items():
+    assert 0 < planned <= free < total, i
+s = d.fill_floats({'id': 'd20240110000596', 'check': {'rate': 1, 'floatQty': 5309125, 'floatPct': 56.09, 'asOf': '', 'url': ''},
+                   'result': {'alloc': [{'who': '우리사주', 'qty': 20000}, {'who': '기관', 'qty': 827500}, {'who': '일반', 'qty': 282500}], 'locks': [{'after': '1개월', 'qty': 100000, 'pct': 12.08}, {'after': '없음', 'qty': 727500, 'pct': 87.92}], 'floatQty': 1}})
+assert (s['check']['floatQty'], s['check']['floatPct'], s['demand']['listed'], s['result']['floatQty']) == (4156024, 43.91, 9465149, 4056024), s
+s = d.fill_floats({'id': 'd20241212000508', 'check': {'rate': 849.95, 'floatQty': 2166664, 'asOf': '', 'url': ''}, 'demand': {'listed': 5559750}, 'result': {'alloc': [{'who': '기관', 'qty': 750000}, {'who': '일반', 'qty': 250000}]}})
+assert s['result']['locks'][0]['pct'] == 100 and s['result']['floatQty'] == 2166664
+assert d.fill_floats({'id': 'd20250324000869', 'check': {'rate': None}})['check']['rate'] == 1151.5 and d.fill_floats({'id': 'x', 'check': {'rate': None}})['check']['rate'] is None
 print('수요예측·발행실적 결과 시험 통과')
