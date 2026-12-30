@@ -68,9 +68,9 @@ const Ranges = (() => {
       if (!isN(v)) { t.noValue.push(s.name); continue; }
       if (!offer || !d || d.halt || d.date !== s.listing) { t.noPrice.push(s.name); continue; }
       const i = cond.cuts.findIndex(c => v < c);
-      t.bins[i < 0 ? cond.cuts.length : i].list.push({ id: s.id, name: s.name, listing: s.listing, price: offer, v, tag: cond.tag?.(s), pct: (d.open / offer - 1) * 100, up: d.open > offer, twice: d.open >= offer * 2 }); t.n++;
+      t.bins[i < 0 ? cond.cuts.length : i].list.push({ id: s.id, name: s.name, listing: s.listing, price: offer, v, tag: cond.tag?.(s), pct: (d.open / offer - 1) * 100, up: d.open > offer, half: d.open >= offer * 1.5, twice: d.open >= offer * 2 }); t.n++;
     }
-    for (const b of t.bins) Object.assign(b, { n: b.list.length, up: b.list.filter(x => x.up).length, twice: b.list.filter(x => x.twice).length, mid: Trends.median(b.list.map(x => x.pct)) });
+    for (const b of t.bins) Object.assign(b, { n: b.list.length, up: b.list.filter(x => x.up).length, half: b.list.filter(x => x.half).length, twice: b.list.filter(x => x.twice).length, mid: Trends.median(b.list.map(x => x.pct)) });
     return t;
   }
 
@@ -93,7 +93,7 @@ const Ranges = (() => {
   function row(b, cond) {
     const part = (k, label) => `<span class="rg-n"><span class="vh">${label} </span><b>${Math.round(k / b.n * 100)}%</b><small>${k}종목</small></span>`, head = `<span class="rg-k"><b>${b.name}</b><small>${b.n}종목</small></span>`;
     if (!b.n) return `<div class="no">${head}<span>해당 종목이 없어요</span></div>`;
-    return `<details><summary>${head}${part(b.up, '공모가보다 높게 시작')}${part(b.twice, '두 배 이상으로 시작')}<span class="rg-n"><span class="vh">시초가 중앙값 </span>${say(b.mid)}</span></summary>
+    return `<details><summary>${head}${part(b.up, '공모가보다 높게 시작')}${part(b.half, '1.5배 이상으로 시작')}${part(b.twice, '두 배 이상으로 시작')}<span class="rg-n"><span class="vh">시초가 중앙값 </span>${say(b.mid)}</span></summary>
     <div class="rg-l"><p><span>종목</span><span>${cond.col}</span><span>시초가</span></p><ul>${[...b.list].sort((x, y) => y.listing.localeCompare(x.listing) || x.name.localeCompare(y.name, 'ko')).map(x => `<li><span><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button><small>${x.listing.slice(2).replace(/-/g, '.')} 상장</small></span><span>${cond.show(x.v, x)}</span>${say(x.pct)}</li>`).join('')}</ul></div></details>`;
   }
 
@@ -108,9 +108,9 @@ const Ranges = (() => {
     <h3 class="rg-h">${cond.title || `${cond.name}${cond.edge ? ' 구간별' : '별'} 시초가`}</h3><p>${cond.lead}</p>
     ${cond.all ? '' : `<div class="seg" role="group" aria-label="상장한 때">${btn('', !old, '2025년 9월부터')}${btn('1', old, '그 전')}</div>`}
     <p class="rg-t">${cond.all ? `${FROM}년 1월부터 지금까지` : old ? '2024년 1월부터 2025년 8월까지' : '2025년 9월부터 지금까지'} 상장한 일반 공모주 <b>${t.n}종목</b></p>
-    <div class="rg"><div class="rg-c" aria-hidden="true"><span>${cond.col}${cond.unit ? `<br>(${cond.unit})` : ''}</span><span>공모가보다<br>높게 시작</span><span>두 배<br>이상</span><span>시초가<br>중앙값</span></div>${t.bins.filter((b, i) => b.n || i !== cond.rare).map(b => row(b, cond)).join('')}</div>
+    <div class="rg"><div class="rg-c" aria-hidden="true"><span>${cond.col}${cond.unit ? `<br>(${cond.unit})` : ''}</span><span>공모가보다<br>높게 시작</span><span>1.5배<br>이상</span><span>두 배<br>이상</span><span>시초가<br>중앙값</span></div>${t.bins.filter((b, i) => b.n || i !== cond.rare).map(b => row(b, cond)).join('')}</div>
     <p class="more2">${cond.all ? '줄을' : '구간을'} 누르면 종목이 나와요.${cond.note ? ` ${cond.note(t)}` : ''}${few ? ` 종목이 ${SMALL}개보다 적은 구간은 한두 종목에 숫자가 크게 달라져요.` : ''}</p>
-    <section class="base"><h3>이렇게 계산했어요</h3><ul><li>${cond.how}</li><li><b>시초가</b>는 상장일 아침에 처음 거래된 가격이에요. 공모가와 비교했고, 세금과 수수료는 빼지 않았어요.</li><li><b>중앙값</b>은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</li>${cond.all ? '' : '<li>기관의 의무보유확약 규정이 강화된 뒤 상장한 종목과 그 전에 상장한 종목을 나누어 보여 줘요.</li>'}${cond.edge ? `<li>구간의 앞 숫자는 그 구간에 들어가요. 예를 들어 ${cond.edge}에 들어가요.</li>` : ''}<li>스팩은 넣지 않았어요.</li>${left(t.noPrice, '상장일 주가가 아직 없어 뺀')}${left(t.noValue, `${cond.col}${cond.col.endsWith('가') ? '를' : '을'} 공시에서 확인하지 못해 뺀`)}<li>지난 기록이고 앞으로도 같다는 뜻은 아니에요.</li></ul><p>출처: ${cond.src}, <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>. 주가는 다음 영업일 오후에 더해져요.</p></section>`);
+    <section class="base"><h3>이렇게 계산했어요</h3><ul><li>${cond.how}</li><li><b>시초가</b>는 상장일 아침에 처음 거래된 가격이에요. 공모가와 비교했고, 세금과 수수료는 빼지 않았어요.</li><li><b>1.5배 이상</b>은 공모가가 10,000원일 때 시초가가 15,000원 이상이었다는 뜻이에요. 두 배 이상으로 시작한 종목도 함께 셌어요.</li><li><b>중앙값</b>은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</li>${cond.all ? '' : '<li>기관의 의무보유확약 규정이 강화된 뒤 상장한 종목과 그 전에 상장한 종목을 나누어 보여 줘요.</li>'}${cond.edge ? `<li>구간의 앞 숫자는 그 구간에 들어가요. 예를 들어 ${cond.edge}에 들어가요.</li>` : ''}<li>스팩은 넣지 않았어요.</li>${left(t.noPrice, '상장일 주가가 아직 없어 뺀')}${left(t.noValue, `${cond.col}${cond.col.endsWith('가') ? '를' : '을'} 공시에서 확인하지 못해 뺀`)}<li>지난 기록이고 앞으로도 같다는 뜻은 아니에요.</li></ul><p>출처: ${cond.src}, <a href="https://www.data.go.kr/data/15094808/openapi.do" target="_blank" rel="noopener">금융위원회 주식시세정보(공공데이터포털)</a>. 주가는 다음 영업일 오후에 더해져요.</p></section>`);
   }
   return { calc, view, live, opened, CONDS, OPEN };
 })();
