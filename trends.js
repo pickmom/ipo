@@ -90,6 +90,7 @@ const Trends = (() => {
   const bar = parts => `<div class="spl" aria-hidden="true">${parts.filter(([, v]) => v).map(([c, v, text]) => `<i class="${c}" style="flex-grow:${v}">${text || ''}</i>`).join('')}</div>`;
   const key = (c, text, v, n) => `<li><i class="${c}"></i><span>${text}</span><b>${rate(v, n)}</b><small>${v}종목</small></li>`;
   function timeView(stocks, { year, spac }) {
+    if (globalThis.Ranges?.opened('five')) return fiveView(stocks, { year, spac });
     const no = wait(stocks); if (no) return page('매도 시점', no);
     const today = Logic.today(), c = Returns.calc(stocks, Prices.find, { year, spac, today }), t = timing(c.used), n = c.used.length;
     const card = x => `<section class="tc"><h3>${x.title}</h3>${bar([['early', x.early], ['same', x.same], ['late', x.late]])}<ul>${key('early', `${josa(x.a, '이', '가')} 더 높음`, x.early, n)}${key('late', `${josa(x.b, '이', '가')} 더 높음`, x.late, n)}${x.same ? key('same', '가격이 같음', x.same, n) : ''}</ul><p>그사이 가격 변화의 중앙값 ${say(x.mid)}</p></section>`;
@@ -97,6 +98,37 @@ const Trends = (() => {
     ${n ? `<p class="tell">중앙값은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</p><p class="tc-n">${year ? `${year}년` : `${FROM}년부터`} 상장한 ${spac ? '스팩' : '일반 공모주'} <b>${n}종목</b></p>${small(n)}<div class="tcs">${t.map(card).join('')}</div>
     <details class="hmore tm"><summary>얼마나 차이 났는지 보기</summary><p>칸의 숫자는 그만큼 오르거나 내린 종목의 비율이에요.</p><table class="sct"><thead><tr><th scope="col">가격 변화</th><th scope="col">시초가<br>→ 장마감</th><th scope="col">장마감<br>→ 2일차</th><th scope="col">장마감<br>→ 3일차</th></tr></thead><tbody>${BINS.map(([name], i) => `<tr><th scope="row">${name}</th>${t.map(x => `<td class="n">${rate(x.bins[i], n)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : '<p>이 해에 3거래일이 지난 종목이 아직 없어요.</p>'}
     ${base(`<li><b>장마감</b>은 그날의 마지막 가격이에요. 2일차와 3일차는 상장일을 1일차로 센 거래일이에요.</li><li><b>변화</b>는 앞선 가격과 견준 값이에요. 공모가 대비 수익률이 아니에요.</li><li>상장 뒤 3거래일이 지난 종목만 넣었어요.${c.wait.length ? ` 아직 지나지 않아 뺀 ${c.wait.length}종목: ${c.wait.map(esc).join(', ')}` : ''}</li>${c.noPrice.length ? `<li>주가 자료가 없어 뺀 ${c.noPrice.length}종목: ${c.noPrice.map(esc).join(', ')}</li>` : ''}<li>세금과 수수료는 빼지 않았어요.</li>`, `${PRICE}, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.`)}`);
+  }
+
+  /* 매도 시점의 5거래일 화면. Ranges.OPEN.five 날짜부터 위 화면을 대신한다.
+     다섯 날의 주가가 모두 있는 종목만 모든 칸에 똑같이 넣는다. top은 장중 최고가가 며칠째에 나왔는지이고, 같은 값이 여러 날이면 앞선 날로 센다. */
+  const LINES = [['상장일 장마감', '시초가', d => d[0].open, d => d[0].close], ...[1, 2, 3, 4].map(i => [`${i + 1}일차 장마감`, '상장일 장마감', d => d[0].close, d => d[i].close])];
+  function five(stocks, find, { year = '', spac = false, today }) {
+    const t = { used: [], wait: [], noPrice: [], top: [0, 0, 0, 0, 0] };
+    for (const s of listed(stocks, { spac, year, today })) {
+      const days = (find(s)?.days || []).slice(0, 5);
+      if (days.some(d => d.halt) || days.length && days[0].date !== s.listing) t.noPrice.push(s.name);
+      else if (days.length < 5) (Date.parse(today) - Date.parse(s.listing) < 16 * 864e5 ? t.wait : t.noPrice).push(s.name);
+      else { t.used.push(s.name); t.top[days.reduce((m, d, i) => d.high > days[m].high ? i : m, 0)]++; (t.days ||= []).push(days); }
+    }
+    t.n = t.used.length;
+    t.rows = LINES.map(([name, than, from, to]) => { const v = (t.days || []).map(d => (to(d) / from(d) - 1) * 100); return { name, than, up: v.filter(x => x > 0).length, same: v.filter(x => x === 0).length, down: v.filter(x => x < 0).length, mid: median(v), bins: BINS.map(([, f]) => v.filter(f).length) }; });
+    return t;
+  }
+  function fiveView(stocks, { year, spac }) {
+    const no = wait(stocks); if (no) return page('매도 시점', no);
+    const today = Logic.today(), t = five(stocks, Prices.find, { year, spac, today }), n = t.n, most = Math.max(...t.top);
+    const line = x => `<tr><th scope="row">${x.name}</th><td class="n">${rate(x.up, n)}<small>${x.up}종목</small></td><td class="n">${rate(x.down, n)}<small>${x.down}종목</small></td><td class="n">${say(x.mid)}</td></tr>`;
+    const table = (than, l) => `<table class="sct f5"><thead><tr><th scope="col">판 때</th><th scope="col">${than}보다<br>높음</th><th scope="col">${than}보다<br>낮음</th><th scope="col">변화<br>중앙값</th></tr></thead><tbody>${l.map(line).join('')}</tbody></table>`;
+    const same = t.rows.filter(x => x.same).map(x => `${x.name} ${x.same}종목`);
+    return page('매도 시점', `<p>상장일부터 5거래일 동안 언제 가격이 더 높았는지 세었어요.</p>${kinds(spac)}${yearSeg(today, year)}
+    ${n ? `<p class="tc-n">${year ? `${year}년` : `${FROM}년부터`} 상장한 ${spac ? '스팩' : '일반 공모주'} <b>${n}종목</b></p>${small(n)}
+    <h3 class="mo-h">가장 높은 가격이 나온 날</h3><p>5거래일 동안의 장중 최고가가 며칠째에 나왔는지예요.</p><ul class="hi5">${t.top.map((v, i) => `<li><span>${i ? `${i + 1}일차` : '상장일'}</span><i aria-hidden="true"><u style="width:${most ? v / most * 100 : 0}%"></u></i><b>${rate(v, n)}</b><small>${v}종목</small></li>`).join('')}</ul>
+    <h3 class="mo-h">시초가와 비교하기</h3>${table('시초가', t.rows.slice(0, 1))}
+    <h3 class="mo-h">상장일 장마감과 비교하기</h3>${table('상장일', t.rows.slice(1))}
+    <p class="more2">중앙값은 순서대로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 절반은 이보다 높고 절반은 낮았어요.</p>
+    <details class="hmore tm"><summary>얼마나 차이 났는지 보기</summary><p>칸의 숫자는 그만큼 오르거나 내린 종목의 비율이에요. 상장일은 시초가와, 2일차부터는 상장일 장마감과 비교했어요.</p><table class="sct f5b"><thead><tr><th scope="col">가격 변화</th>${['상장일', '2일차', '3일차', '4일차', '5일차'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${BINS.map(([name], i) => `<tr><th scope="row">${name}</th>${t.rows.map(x => `<td class="n">${rate(x.bins[i], n)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>` : '<p>이 해에 5거래일이 지난 종목이 아직 없어요.</p>'}
+    ${base(`<li><b>장마감</b>은 그날의 마지막 가격이에요. 2일차부터 5일차는 상장일을 1일차로 센 거래일이에요.</li><li><b>변화</b>는 앞선 가격과 비교한 값이에요. 공모가 대비 수익률이 아니에요.</li><li>최고가는 그날 한 번이라도 거래된 가장 높은 가격이라, 그 값에 팔기는 어려워요. 같은 최고가가 여러 날 나오면 앞선 날로 세었어요.</li>${same.length ? `<li>가격이 같았던 종목은 높음과 낮음 어느 쪽에도 넣지 않았어요: ${same.join(', ')}</li>` : ''}<li>상장 뒤 5거래일이 지난 종목만 넣었어요.${t.wait.length ? ` 아직 지나지 않아 뺀 ${t.wait.length}종목: ${t.wait.map(esc).join(', ')}` : ''}</li>${t.noPrice.length ? `<li>주가 자료가 없어 뺀 ${t.noPrice.length}종목: ${t.noPrice.map(esc).join(', ')}</li>` : ''}<li>세금과 수수료는 빼지 않았어요.</li>`, `${PRICE}, 금융감독원 DART. 주가는 다음 영업일 오후에 더해져요.`)}`);
   }
 
   /* 배정 수량 */
@@ -122,7 +154,7 @@ const Trends = (() => {
     const v = document.querySelector('.mo-v'), h = read(shown[i]); if (v.innerHTML !== h) v.innerHTML = h;
   });
 
-  return { monthly, years, timing, allot, median, monthView, timeView, allotView };
+  return { monthly, years, timing, five, allot, median, monthView, timeView, allotView };
 })();
 globalThis.Trends = Trends;
 if (typeof module !== 'undefined') module.exports = Trends;

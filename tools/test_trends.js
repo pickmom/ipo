@@ -28,4 +28,10 @@ assert.equal(c.first.n, 3); assert.equal(c.first.mid.toFixed(6), '50.000000'); a
 const a = allot(all, { today });
 assert.deepEqual([a.n, a.under, a.mid.toFixed(3), a.out], [4, 2, '0.995', ['오늘']]); assert.deepEqual(a.sizes, [1, 1, 1, 0, 1]);
 assert.deepEqual([allot(all, { today, year: '2025' }).n, allot(all, { today, spac: true }).mean], [2, 10]);
+/* 5거래일: 최고가가 같으면 앞선 날, 다섯 날이 안 된 종목은 기다린다. */
+const { five } = require('../trends.js'), d5 = (d, hs, cs) => hs.map((h, i) => ({ date: `${d.slice(0, 8)}${String(+d.slice(8) + i).padStart(2, '0')}`, open: 100, high: h, low: 1, close: cs[i] }));
+const p5 = { A: { days: d5('2026-01-05', [200, 200, 150, 150, 150], [150, 160, 150, 140, 151]) }, B: { days: d5('2026-01-05', [110, 120, 130, 140, 150], [100, 90, 110, 120, 130]) }, C: { days: d5('2026-01-20', [110, 120], [1, 1]) }, D: { days: d5('2025-06-02', [110, 120], [1, 1]) } };
+const f = five([s('A', '2026-01-05'), s('B', '2026-01-05'), s('C', '2026-01-20'), s('D', '2025-06-02')], x => p5[x.name], { today: '2026-01-22' });
+assert.deepEqual([f.n, f.top, f.wait, f.noPrice], [2, [1, 0, 0, 0, 1], ['C'], ['D']]);
+assert.deepEqual(f.rows.map(x => [x.up, x.same, x.down]), [[1, 1, 0], [1, 0, 1], [1, 1, 0], [1, 0, 1], [2, 0, 0]]);
 console.log('월별 추이, 매도 시점, 배정 수량 계산 시험 통과');
