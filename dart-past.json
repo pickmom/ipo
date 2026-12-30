@@ -1767,8 +1767,8 @@
    "check": {
     "rate": 630.64,
     "lockPct": 2.35,
-    "floatPct": 43.91,
-    "floatQty": 4156024,
+    "floatPct": 56.09,
+    "floatQty": 5309125,
     "asOf": "2024-02-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240206000477"
    },
@@ -1820,13 +1820,13 @@
       "pct": 86.69
      }
     ],
+    "floatQty": 5199013,
+    "floatPct": 54.93,
+    "holdQty": 4199125,
+    "holdPct": 44.36,
+    "holdBase": "listed",
     "asOf": "2024-02-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240216000260",
-    "floatQty": 4045912,
-    "floatPct": 42.75,
-    "holdQty": 3046024,
-    "holdPct": 32.18,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240216000260"
    },
    "seen": "7-20240216000260"
   },
@@ -1934,14 +1934,13 @@
     "special": "",
     "putback": false,
     "asOf": "2024-02-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240213000787",
-    "listed": 7584378
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240213000787"
    },
    "check": {
     "rate": 663.18,
     "lockPct": 29.04,
-    "floatPct": 36.85,
-    "floatQty": 2794511,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-02-13",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240213000787"
    },
@@ -1994,12 +1993,7 @@
      }
     ],
     "asOf": "2024-02-19",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240219001520",
-    "floatQty": 2690967,
-    "floatPct": 35.48,
-    "holdQty": 2491311,
-    "holdPct": 32.85,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240219001520"
    },
    "seen": "7-20240219001520"
   },
@@ -2463,14 +2457,13 @@
     ],
     "putback": false,
     "asOf": "2024-02-23",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240223002182",
-    "listed": 10867713
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240223002182"
    },
    "check": {
     "rate": 873.2,
     "lockPct": 15.93,
-    "floatPct": 33.43,
-    "floatQty": 3633550,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-02-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240223002182"
    },
@@ -2513,12 +2506,7 @@
      }
     ],
     "asOf": "2024-02-29",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240229001864",
-    "floatQty": 2654250,
-    "floatPct": 24.42,
-    "holdQty": 1649550,
-    "holdPct": 15.18,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240229001864"
    },
    "seen": "7-20240229001864"
   },
@@ -3243,14 +3231,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-03-22",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240322000928",
-    "listed": 13992625
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240322000928"
    },
    "check": {
     "rate": 865.73,
     "lockPct": 4.5,
-    "floatPct": 21.45,
-    "floatQty": 3001543,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-03-22",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240322000928"
    },
@@ -3298,12 +3285,7 @@
      }
     ],
     "asOf": "2024-03-28",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328000569",
-    "floatQty": 2629373,
-    "floatPct": 18.79,
-    "holdQty": 501543,
-    "holdPct": 3.58,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240328000569"
    },
    "seen": "7-20240328000569"
   },
@@ -3632,14 +3614,13 @@
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240416000398",
     "putback": true,
     "putbackMonths": 3,
-    "putbackRate": 90,
-    "listed": 20600665
+    "putbackRate": 90
    },
    "check": {
     "rate": 645.91,
     "lockPct": 5.49,
-    "floatPct": 17.39,
-    "floatQty": 3582159,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-04-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240416000398"
    },
@@ -3687,12 +3668,7 @@
      }
     ],
     "asOf": "2024-04-23",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423000632",
-    "floatQty": 3219465,
-    "floatPct": 15.63,
-    "holdQty": 1182159,
-    "holdPct": 5.74,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423000632"
    },
    "seen": "7-20240423000632"
   },
@@ -4305,14 +4281,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-04-23",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423000279",
-    "listed": 8503460
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423000279"
    },
    "check": {
     "rate": 988.32,
     "lockPct": 13.19,
-    "floatPct": 25.63,
-    "floatQty": 2179270,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-04-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240423000279"
    },
@@ -4365,12 +4340,7 @@
      }
     ],
     "asOf": "2024-04-29",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240429000595",
-    "floatQty": 1681845,
-    "floatPct": 19.78,
-    "holdQty": 699270,
-    "holdPct": 8.22,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240429000595"
    },
    "seen": "7-20240429000595"
   },
@@ -4461,14 +4431,13 @@
     "special": "",
     "putback": false,
     "asOf": "2024-04-24",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240424000217",
-    "listed": 44450000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240424000217"
    },
    "check": {
     "rate": 201.13,
     "lockPct": 45.78,
-    "floatPct": 16.02,
-    "floatQty": 7120000,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-04-24",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240424000217"
    },
@@ -4521,12 +4490,7 @@
      }
     ],
     "asOf": "2024-04-30",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240430000572",
-    "floatQty": 4546273,
-    "floatPct": 10.23,
-    "holdQty": 0,
-    "holdPct": 0.0,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240430000572"
    },
    "seen": "7-20240430000572"
   },
@@ -4891,14 +4855,13 @@
     "putback": true,
     "putbackMonths": 3,
     "putbackRate": 90,
-    "putbackRoll": true,
-    "listed": 8192128
+    "putbackRoll": true
    },
    "check": {
     "rate": 1075.61,
     "lockPct": 4.51,
-    "floatPct": 22.74,
-    "floatQty": 1863221,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-05-10",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240510000090"
    },
@@ -4946,12 +4909,7 @@
      }
     ],
     "asOf": "2024-05-17",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240517000105",
-    "floatQty": 1753340,
-    "floatPct": 21.4,
-    "holdQty": 663221,
-    "holdPct": 8.1,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240517000105"
    },
    "seen": "7-20240517000105"
   },
@@ -5575,14 +5533,13 @@
     "putback": true,
     "putbackMonths": 6,
     "putbackRate": 90,
-    "putbackRoll": true,
-    "listed": 12293880
+    "putbackRoll": true
    },
    "check": {
     "rate": 1084.39,
     "lockPct": 2.06,
-    "floatPct": 29.22,
-    "floatQty": 3592656,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-06-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240604000192"
    },
@@ -5630,12 +5587,7 @@
      }
     ],
     "asOf": "2024-06-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240613000301",
-    "floatQty": 3513232,
-    "floatPct": 28.58,
-    "holdQty": 2292656,
-    "holdPct": 18.65,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240613000301"
    },
    "seen": "7-20240613000301"
   },
@@ -5751,14 +5703,13 @@
      }
     ],
     "asOf": "2024-06-07",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240607000180",
-    "listed": 8751446
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240607000180"
    },
    "check": {
     "rate": 725.94,
     "lockPct": 12.44,
-    "floatPct": 29.22,
-    "floatQty": 2557363,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-06-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240607000180"
    },
@@ -5811,12 +5762,7 @@
      }
     ],
     "asOf": "2024-06-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240613000099",
-    "floatQty": 2323099,
-    "floatPct": 26.55,
-    "holdQty": 1033438,
-    "holdPct": 11.81,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240613000099"
    },
    "seen": "7-20240613000099"
   },
@@ -6777,14 +6723,13 @@
     ],
     "minQty": 10,
     "asOf": "2024-06-18",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240618000224",
-    "listed": 11901931
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240618000224"
    },
    "check": {
     "rate": 837.2,
     "lockPct": 6.68,
-    "floatPct": 32.08,
-    "floatQty": 3818178,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-06-18",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240618000224"
    },
@@ -6837,12 +6782,7 @@
      }
     ],
     "asOf": "2024-06-25",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240625000164",
-    "floatQty": 3371648,
-    "floatPct": 28.33,
-    "holdQty": 1490178,
-    "holdPct": 12.52,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240625000164"
    },
    "seen": "7-20240625000164"
   },
@@ -6976,14 +6916,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-06-19",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240619000220",
-    "listed": 9375694
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240619000220"
    },
    "check": {
     "rate": 598.87,
     "lockPct": 1.99,
-    "floatPct": 29.68,
-    "floatQty": 2782877,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-06-19",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240619000220"
    },
@@ -7036,12 +6975,7 @@
      }
     ],
     "asOf": "2024-06-25",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240625000307",
-    "floatQty": 2764917,
-    "floatPct": 29.49,
-    "holdQty": 1497177,
-    "holdPct": 15.97,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240625000307"
    },
    "seen": "7-20240625000307"
   },
@@ -7369,14 +7303,13 @@
     ],
     "minQty": 10,
     "asOf": "2024-07-01",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240701000541",
-    "listed": 58025720
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240701000541"
    },
    "check": {
     "rate": 225.94,
     "lockPct": 32.98,
-    "floatPct": 18.02,
-    "floatQty": 10454535,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-07-01",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240701000541"
    },
@@ -7424,12 +7357,7 @@
      }
     ],
     "asOf": "2024-07-05",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240705000569",
-    "floatQty": 7907000,
-    "floatPct": 13.63,
-    "holdQty": 3204535,
-    "holdPct": 5.52,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240705000569"
    },
    "seen": "7-20240705000569"
   },
@@ -8300,14 +8228,13 @@
     "putback": true,
     "putbackMonths": 3,
     "putbackRate": 90,
-    "putbackRoll": true,
-    "listed": 14965620
+    "putbackRoll": true
    },
    "check": {
     "rate": 1011.5,
     "lockPct": 0.4912,
-    "floatPct": 20.3,
-    "floatQty": 3037960,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-07-23",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240723000178"
    },
@@ -8355,12 +8282,7 @@
      }
     ],
     "asOf": "2024-07-30",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240730000095",
-    "floatQty": 3001279,
-    "floatPct": 20.05,
-    "holdQty": 803960,
-    "holdPct": 5.37,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240730000095"
    },
    "seen": "7-20240730000095"
   },
@@ -8481,14 +8403,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-07-31",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240731000209",
-    "listed": 10000988
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240731000209"
    },
    "check": {
     "rate": 155.74,
     "lockPct": 1.52,
-    "floatPct": 36.13,
-    "floatQty": 3613068,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-07-31",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240731000209"
    },
@@ -8526,12 +8447,7 @@
      }
     ],
     "asOf": "2024-08-06",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240806000025",
-    "floatQty": 3500778,
-    "floatPct": 35.0,
-    "holdQty": 2213068,
-    "holdPct": 22.13,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240806000025"
    },
    "seen": "7-20240806000025"
   },
@@ -8907,14 +8823,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-08-06",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240806000195",
-    "listed": 8008066
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240806000195"
    },
    "check": {
     "rate": 356.95,
     "lockPct": 2.18,
-    "floatPct": 44.49,
-    "floatQty": 3563048,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240806000195"
    },
@@ -8962,12 +8877,7 @@
      }
     ],
     "asOf": "2024-08-12",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240812000516",
-    "floatQty": 3471068,
-    "floatPct": 43.34,
-    "holdQty": 2593048,
-    "holdPct": 32.38,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240812000516"
    },
    "seen": "7-20240812000516"
   },
@@ -9237,14 +9147,13 @@
     "special": "",
     "putback": false,
     "asOf": "2024-08-07",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240807000288",
-    "listed": 15360574
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240807000288"
    },
    "check": {
     "rate": 870.2,
     "lockPct": 8.79,
-    "floatPct": 16.03,
-    "floatQty": 2462120,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240807000288"
    },
@@ -9297,12 +9206,7 @@
      }
     ],
     "asOf": "2024-08-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240813001336",
-    "floatQty": 2488940,
-    "floatPct": 16.2,
-    "holdQty": 0,
-    "holdPct": 0.0,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240813001336"
    },
    "seen": "7-20240813001336"
   },
@@ -9412,14 +9316,13 @@
     ],
     "minQty": 50,
     "asOf": "2024-08-08",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240808000209",
-    "listed": 5530000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240808000209"
    },
    "check": {
     "rate": 1331.2,
     "lockPct": 4.23,
-    "floatPct": 23.79,
-    "floatQty": 1315789,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-08",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240808000209"
    },
@@ -9472,12 +9375,7 @@
      }
     ],
     "asOf": "2024-08-14",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240814003667",
-    "floatQty": 1033809,
-    "floatPct": 18.69,
-    "holdQty": 342089,
-    "holdPct": 6.19,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240814003667"
    },
    "seen": "7-20240814003667"
   },
@@ -9677,14 +9575,13 @@
     "putback": true,
     "putbackMonths": 6,
     "putbackRate": 90,
-    "putbackRoll": true,
-    "listed": 9349954
+    "putbackRoll": true
    },
    "check": {
     "rate": 949.3,
     "lockPct": 0.2439,
-    "floatPct": 33.28,
-    "floatQty": 3111226,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-09",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000231"
    },
@@ -9737,12 +9634,7 @@
      }
     ],
     "asOf": "2024-08-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240816000109",
-    "floatQty": 3114503,
-    "floatPct": 33.31,
-    "holdQty": 1591430,
-    "holdPct": 17.02,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240816000109"
    },
    "seen": "7-20240816000109"
   },
@@ -9810,14 +9702,13 @@
     ],
     "putback": false,
     "asOf": "2024-08-09",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000437",
-    "listed": 7785000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000437"
    },
    "check": {
     "rate": 1024.72,
     "lockPct": 0.75,
-    "floatPct": 34.9,
-    "floatQty": 2717000,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-09",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240809000437"
    },
@@ -9865,12 +9756,7 @@
      }
     ],
     "asOf": "2024-08-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240816000182",
-    "floatQty": 2671255,
-    "floatPct": 34.31,
-    "holdQty": 1292000,
-    "holdPct": 16.6,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240816000182"
    },
    "seen": "7-20240816000182"
   },
@@ -9973,14 +9859,13 @@
     ],
     "minQty": 20,
     "asOf": "2024-08-20",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240820000053",
-    "listed": 13063433
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240820000053"
    },
    "check": {
     "rate": 31.26,
     "lockPct": 4.37,
-    "floatPct": 37.48,
-    "floatQty": 4896169,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-08-20",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240820000053"
    },
@@ -10018,12 +9903,7 @@
      }
     ],
     "asOf": "2024-08-26",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240826000056",
-    "floatQty": 4868635,
-    "floatPct": 37.27,
-    "holdQty": 2436169,
-    "holdPct": 18.65,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240826000056"
    },
    "seen": "7-20240826000056"
   },
@@ -10233,14 +10113,13 @@
      }
     ],
     "asOf": "2024-09-06",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240906000321",
-    "listed": 13653263
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240906000321"
    },
    "check": {
     "rate": 1152.850023,
     "lockPct": 3.34,
-    "floatPct": 30.14,
-    "floatQty": 4115351,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-09-06",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240906000321"
    },
@@ -10293,12 +10172,7 @@
      }
     ],
     "asOf": "2024-09-12",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240912000065",
-    "floatQty": 3832824,
-    "floatPct": 28.07,
-    "holdQty": 1178351,
-    "holdPct": 8.63,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20240912000065"
    },
    "seen": "7-20240912000065"
   },
@@ -11465,13 +11339,13 @@
     "minQty": 10,
     "asOf": "2024-10-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241007000466",
-    "listed": 14221573
+    "listed": 14245040
    },
    "check": {
     "rate": 800.57,
     "lockPct": 0.4302,
-    "floatPct": 25.03,
-    "floatQty": 3560000,
+    "floatPct": 75.01,
+    "floatQty": 10685040,
     "asOf": "2024-10-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241007000466"
    },
@@ -11515,10 +11389,10 @@
     ],
     "asOf": "2024-10-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241015000264",
-    "floatQty": 3539579,
-    "floatPct": 24.89,
-    "holdQty": 0,
-    "holdPct": 0.0,
+    "floatQty": 10664619,
+    "floatPct": 74.87,
+    "holdQty": 7125040,
+    "holdPct": 50.02,
     "holdBase": "listed"
    },
    "seen": "7-20241015000264"
@@ -12044,14 +11918,13 @@
      }
     ],
     "asOf": "2024-10-15",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241015000370",
-    "listed": 23942906
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241015000370"
    },
    "check": {
     "rate": 933.9,
     "lockPct": 1.44,
-    "floatPct": 28.05,
-    "floatQty": 6715115,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2024-10-15",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241015000370"
    },
@@ -12099,12 +11972,7 @@
      }
     ],
     "asOf": "2024-10-21",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241021000307",
-    "floatQty": 6760055,
-    "floatPct": 28.23,
-    "holdQty": 3827725,
-    "holdPct": 15.99,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241021000307"
    },
    "seen": "7-20241021000307"
   },
@@ -14295,7 +14163,7 @@
       "pct": 99.7698
      }
     ],
-    "listed": 12416000,
+    "listed": 13027000,
     "value": 7509,
     "margins": [
      {
@@ -14349,8 +14217,8 @@
    "check": {
     "rate": 997.37,
     "lockPct": 0.2302,
-    "floatPct": 30.3,
-    "floatQty": 3762000,
+    "floatPct": 33.08,
+    "floatQty": 4309000,
     "asOf": "2024-11-05",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241105000117"
    },
@@ -14382,13 +14250,13 @@
       "pct": 99.18
      }
     ],
+    "floatQty": 4290577,
+    "floatPct": 32.94,
+    "holdQty": 1309000,
+    "holdPct": 10.05,
+    "holdBase": "listed",
     "asOf": "2024-11-12",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241112000001",
-    "floatQty": 3743577,
-    "floatPct": 30.15,
-    "holdQty": 762000,
-    "holdPct": 6.14,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241112000001"
    },
    "seen": "7-20241112000001"
   },
@@ -15644,13 +15512,13 @@
     "putback": false,
     "asOf": "2024-12-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241204000168",
-    "listed": 9153900
+    "listed": 9453900
    },
    "check": {
     "rate": 8.18,
     "lockPct": 0.0,
-    "floatPct": 20.97,
-    "floatQty": 1920000,
+    "floatPct": 25.39,
+    "floatQty": 2400000,
     "asOf": "2024-12-04",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241204000168"
    },
@@ -15689,12 +15557,7 @@
      }
     ],
     "asOf": "2024-12-10",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241210000560",
-    "floatQty": 2307858,
-    "floatPct": 25.21,
-    "holdQty": 0,
-    "holdPct": 0.0,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20241210000560"
    }
   },
   {
@@ -16971,19 +16834,7 @@
     "count": 89968,
     "equalAvg": 1.39,
     "asOf": "2025-01-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250116000090",
-    "locks": [
-     {
-      "after": "없음",
-      "qty": 750000,
-      "pct": 100.0
-     }
-    ],
-    "floatQty": 2166664,
-    "floatPct": 38.97,
-    "holdQty": 1166664,
-    "holdPct": 20.98,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250116000090"
    },
    "seen": "7-20250116000090"
   },
@@ -17084,14 +16935,13 @@
     ],
     "putback": false,
     "asOf": "2025-01-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250113000245",
-    "listed": 36514642
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250113000245"
    },
    "check": {
     "rate": 1242.4,
     "lockPct": 9.98,
-    "floatPct": 36.61,
-    "floatQty": 13369107,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2025-01-13",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250113000245"
    },
@@ -17134,12 +16984,7 @@
      }
     ],
     "asOf": "2025-01-17",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250117000237",
-    "floatQty": 11712874,
-    "floatPct": 32.08,
-    "holdQty": 9901607,
-    "holdPct": 27.12,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250117000237"
    },
    "seen": "7-20250117000237"
   },
@@ -17308,19 +17153,7 @@
     "count": 55829,
     "equalAvg": 3.05,
     "asOf": "2025-01-20",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250120000324",
-    "locks": [
-     {
-      "after": "없음",
-      "qty": 1020750,
-      "pct": 100.0
-     }
-    ],
-    "floatQty": 4392116,
-    "floatPct": 32.28,
-    "holdQty": 3031116,
-    "holdPct": 22.28,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250120000324"
    },
    "seen": "7-20250120000324"
   },
@@ -18025,14 +17858,13 @@
     ],
     "minQty": 20,
     "asOf": "2025-01-16",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250116000121",
-    "listed": 35826000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250116000121"
    },
    "check": {
     "rate": 1117.74,
     "lockPct": 0.6315,
-    "floatPct": 29.19,
-    "floatQty": 10459200,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2025-01-16",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250116000121"
    },
@@ -18080,12 +17912,7 @@
      }
     ],
     "asOf": "2025-01-23",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250123000207",
-    "floatQty": 10583312,
-    "floatPct": 29.54,
-    "holdQty": 7259200,
-    "holdPct": 20.26,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250123000207"
    },
    "seen": "7-20250123000207"
   },
@@ -18560,14 +18387,13 @@
     ],
     "minQty": 10,
     "asOf": "2025-01-31",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250131000259",
-    "listed": 8999478
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250131000259"
    },
    "check": {
     "rate": 1148.16,
     "lockPct": 1.69,
-    "floatPct": 37.78,
-    "floatQty": 3399619,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2025-01-31",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250131000259"
    },
@@ -18605,12 +18431,7 @@
      }
     ],
     "asOf": "2025-02-06",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250206000139",
-    "floatQty": 3352630,
-    "floatPct": 37.25,
-    "holdQty": 2099619,
-    "holdPct": 23.33,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250206000139"
    },
    "seen": "7-20250206000139"
   },
@@ -19278,14 +19099,13 @@
     ],
     "minQty": 20,
     "asOf": "2025-02-12",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250212000606",
-    "listed": 6851000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250212000606"
    },
    "check": {
     "rate": 1155.04,
     "lockPct": 4.46,
-    "floatPct": 24.81,
-    "floatQty": 1700000,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2025-02-12",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250212000606"
    },
@@ -19328,12 +19148,7 @@
      }
     ],
     "asOf": "2025-02-18",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250218000018",
-    "floatQty": 1506518,
-    "floatPct": 21.99,
-    "holdQty": 0,
-    "holdPct": 0.0,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20250218000018"
    },
    "seen": "7-20250218000018"
   },
@@ -23264,7 +23079,7 @@
     ]
    },
    "check": {
-    "rate": 1151.5,
+    "rate": null,
     "lockPct": 11.96,
     "floatPct": 36.34,
     "floatQty": 5388989,
@@ -24880,7 +24695,7 @@
     ]
    },
    "check": {
-    "rate": 995.34,
+    "rate": null,
     "lockPct": 5.28,
     "floatPct": 35.9,
     "floatQty": 3435446,
@@ -29752,14 +29567,13 @@
     ],
     "minQty": 20,
     "asOf": "2025-11-07",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251107000432",
-    "listed": 9272688
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251107000432"
    },
    "check": {
     "rate": 756.19,
     "lockPct": 71.77,
-    "floatPct": 31.99,
-    "floatQty": 2965913,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2025-11-07",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251107000432"
    },
@@ -29807,12 +29621,7 @@
      }
     ],
     "asOf": "2025-11-14",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114003028",
-    "floatQty": 2244383,
-    "floatPct": 24.2,
-    "holdQty": 1965913,
-    "holdPct": 21.2,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20251114003028"
    },
    "seen": "7-20251114003028"
   },
@@ -34617,14 +34426,13 @@
     ],
     "minQty": 20,
     "asOf": "2026-02-20",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260220001649",
-    "listed": 8683200
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260220001649"
    },
    "check": {
     "rate": 1334.91,
     "lockPct": 42.45,
-    "floatPct": 34.69,
-    "floatQty": 3012400,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2026-02-20",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260220001649"
    },
@@ -34672,12 +34480,7 @@
      }
     ],
     "asOf": "2026-03-03",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260303002175",
-    "floatQty": 1892877,
-    "floatPct": 21.8,
-    "holdQty": 1212400,
-    "holdPct": 13.96,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260303002175"
    },
    "seen": "7-20260303002175"
   },
@@ -35451,14 +35254,13 @@
      }
     ],
     "asOf": "2026-03-13",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260313000882",
-    "listed": 10572000
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260313000882"
    },
    "check": {
     "rate": 1172.59,
     "lockPct": 27.43,
-    "floatPct": 31.63,
-    "floatQty": 3344062,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2026-03-13",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260313000882"
    },
@@ -35506,12 +35308,7 @@
      }
     ],
     "asOf": "2026-03-19",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000561",
-    "floatQty": 2659585,
-    "floatPct": 25.16,
-    "holdQty": 2244062,
-    "holdPct": 21.23,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260319000561"
    },
    "seen": "7-20260319000561"
   },
@@ -39754,14 +39551,13 @@
     "putback": true,
     "putbackMonths": 3,
     "putbackRate": 90,
-    "putbackRoll": true,
-    "listed": 5777556
+    "putbackRoll": true
    },
    "check": {
     "rate": 743.49,
     "lockPct": 1.26,
-    "floatPct": 37.15,
-    "floatQty": 2146145,
+    "floatPct": null,
+    "floatQty": null,
     "asOf": "2026-08-11",
     "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260811000060"
    },
@@ -39809,12 +39605,7 @@
      }
     ],
     "asOf": "2026-08-18",
-    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000030",
-    "floatQty": 1877133,
-    "floatPct": 32.49,
-    "holdQty": 1236145,
-    "holdPct": 21.4,
-    "holdBase": "listed"
+    "url": "https://dart.fss.or.kr/dsaf001/main.do?rcpNo=20260818000030"
    },
    "seen": "7-20260818000030"
   },
