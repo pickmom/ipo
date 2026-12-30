@@ -20,7 +20,7 @@ const SAVED = what => Store.local ? `<p class="keep"><span><span aria-hidden="tr
 const asOf = (month = '') => { const c = S.checked; return c ? L.when(month && c.from && month < c.from ? c.past : c.at) : ''; };
 const rate = () => ({ tax: S.set.tax ?? 0.2, fee: S.set.fee ?? 0.015 });
 const isHol = s => L.holidayFn(S.hol)(s), stock = id => S.stocks.find(s => s.id === id);
-const view = () => { const h = location.hash.slice(1); return h === 'backup' || h === 'holding' ? 'ledger' : h.split('/')[0] === 'mystats' || globalThis.Returns?.has(h) ? 'stats' : globalThis.Guide?.has(h) ? 'guide' : globalThis.News?.has(h) ? 'news' : VIEWS.includes(h) ? h : 'home'; };
+const view = () => { const h = location.hash.slice(1); return h === 'backup' || h === 'holding' ? 'ledger' : h.split('/')[0] === 'mystats' || globalThis.Returns?.has(h) || globalThis.Report?.has(h) ? 'stats' : globalThis.Guide?.has(h) ? 'guide' : globalThis.News?.has(h) ? 'news' : VIEWS.includes(h) ? h : 'home'; };
 
 /* ---------- 알림 ---------- */
 let tt;
@@ -273,12 +273,12 @@ function chart(l, label, on = '') {
   const ms = l.map(x => x.v), hi = Math.max(0, ...ms), lo = Math.min(0, ...ms), H = 190, k = H / (hi - lo || 1), z = hi * k;
   return `<div class="vc" style="--n:${l.length}"><div class="vb" style="height:${H + 48}px" role="group" aria-label="${label}">${l.map(({ name, v, to }) => `<a href="${statTo(to, '')}"${to === on ? ' aria-current="true"' : ''} aria-label="${name} ${won(v)}원, 자세히 보기">${v ? `<i class="${v < 0 ? 'm' : ''}" style="top:${22 + (v > 0 ? z - v * k : z)}px;height:${Math.max(Math.abs(v) * k, 2)}px"></i><b style="top:${v > 0 ? 22 + z - v * k - 20 : 22 + z - v * k + 2}px">${short(v)}</b>` : ''}</a>`).join('')}<u style="top:${22 + z}px"></u></div><div class="vx">${l.map(x => `<span>${x.name.replace('월', '<i>월</i>')}</span>`).join('')}</div></div>`;
 }
-/* 공개 사이트의 통계 탭은 둘로 나뉜다. #returns처럼 주제 이름이 붙은 주소는 사이트가 주는 공모주 통계, #mystats는 내 기록의 통계다.
+/* 공개 사이트의 통계 탭은 셋으로 나뉜다. #returns처럼 주제 이름이 붙은 주소는 사이트가 주는 공모주 통계, #report는 월간·연간 결산(report.js), #mystats는 내 기록의 통계다.
    #stats로 들어오면 기록이 있는 사람에게는 내 통계를, 없는 사람에게는 공모주 통계를 먼저 보여 준다. */
 function stats() {
   if (!globalThis.Returns) return myStats();
-  const h = location.hash.slice(1), ipo = Returns.has(h) || (h.split('/')[0] !== 'mystats' && !R().length);
-  return `<div class="seg which"><a class="btn" href="#returns"${ipo ? ' aria-current="true"' : ''}>공모주 통계</a><a class="btn" href="#mystats"${ipo ? '' : ' aria-current="true"'}>내 통계</a></div>${ipo ? '<h1 class="vh">공모주 통계</h1>' + Returns.view(h, S.stocks, S.ret, asOf()) : myStats()}`;
+  const h = location.hash.slice(1), rep = !!globalThis.Report?.has(h), ipo = !rep && (Returns.has(h) || (h.split('/')[0] !== 'mystats' && !R().length)), on = v => v ? ' aria-current="true"' : '';
+  return `<div class="seg which"><a class="btn" href="#returns"${on(ipo)}>공모주 통계</a>${globalThis.Report ? `<a class="btn" href="#report"${on(rep)}>결산</a>` : ''}<a class="btn" href="#mystats"${on(!ipo && !rep)}>내 통계</a></div>${rep ? '<h1 class="vh">결산</h1>' + Report.view(S.stocks, h.split('/')[1]) : ipo ? '<h1 class="vh">공모주 통계</h1>' + Returns.view(h, S.stocks, S.ret, asOf()) : myStats()}`;
 }
 /* 내 통계의 탭. 주소의 세 번째 칸(#mystats/2026-12/stock)이 탭이라, 해나 달을 바꿔도 보던 탭이 남는다. 색은 style.css의 .topics .t1~t5. */
 const TABS = [['', '👀', '한눈에'], ['stock', '📈', '종목별'], ['account', '👪', '계좌별'], ['broker', '🏦', '증권사별'], ['fun', '🎉', '재미있는 기록']];
@@ -1057,6 +1057,7 @@ if (Store.local) {
 
 const typing = () => /^(r-tax|r-fee|cash-\d+)$/.test(document.activeElement?.id || '');
 globalThis.Qna?.onDraw(render); globalThis.News?.onDraw(render); globalThis.Posts?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); }, show: showStock });
+globalThis.Report?.on({ draw: () => { if (S.stocks.length) upd({}); } });
 globalThis.LockStats?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); } });
 globalThis.Sectors?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); }, show: showStock });
 globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
