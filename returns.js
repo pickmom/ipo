@@ -52,7 +52,7 @@ const Returns = (() => {
     const v = x => x == null ? '-' : `<b class="${+pct(x) > 0 ? 'up' : +pct(x) < 0 ? 'down' : ''}">${+pct(x) > 0 ? '+' : ''}${pct(x)}%</b>`, low = x => x.n ? `<b>${Math.round(x.below / x.n * 100)}%</b><small>${x.below}종목</small>` : '-';
     const few = [['일반 공모주', a], ['스팩', b]].filter(([, x]) => x.n && x.n < 10).map(([name, x]) => `${name}는 ${x.n}종목`.replace('스팩는', '스팩은'));
     return `<section class="r1"><h3>상장일 장마감과 공모가</h3><table class="sct"><thead><tr><td></td><th scope="col">일반 공모주<small>${a.n}종목</small></th><th scope="col">스팩<small>${b.n}종목</small></th></tr></thead><tbody>${[['평균 수익률', v(a.mean), v(b.mean)], ['중앙값', v(a.mid), v(b.mid)], ['공모가 아래로<br>끝난 종목', low(a), low(b)]].map(([n, x, y]) => `<tr><th scope="row">${n}</th><td class="n">${x}</td><td class="n">${y}</td></tr>`).join('')}</tbody></table>
-    <p class="more2"><b>중앙값</b>은 수익률 순서로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 평균은 크게 오른 몇 종목 때문에 더 높아질 수 있어요.${few.length ? ` ${few.join(', ')}뿐이라 한두 종목에 숫자가 크게 달라져요.` : ''}</p></section><h3 class="r2">판 때마다 견주기</h3>`;
+    <p class="more2"><b>중앙값</b>은 수익률 순서로 줄을 세웠을 때 한가운데 있는 종목의 값이에요. 평균은 크게 오른 몇 종목 때문에 더 높아질 수 있어요.${few.length ? ` ${few.join(', ')}뿐이라 한두 종목에 숫자가 크게 달라져요.` : ''}</p></section><h3 class="r2">판 때마다 비교하기</h3>`;
   }
 
   const FIRST = 30, SHORT = ['시초가', '최고가', '장마감', '2일차', '3일차'], tone = t => /^-/.test(t) ? 'down' : /[1-9]/.test(t) ? 'up' : '', plus = t => tone(t) === 'up' ? '+' + t : t;
@@ -95,21 +95,18 @@ const Returns = (() => {
   const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Trends ? [{ id: 'monthly', name: '월별 추이', view: Trends.monthView }, { id: 'timing', name: '매도 시점', view: Trends.timeView }, { id: 'allot', name: '배정 수량', view: Trends.allotView }] : []), ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : []), ...(globalThis.LockStats ? [{ id: 'lockup', name: '보호예수', view: stocks => LockStats.view(stocks) }] : [])];
   /* 주제를 묶는 이름과 한 줄 설명. 주제를 더하면 여기 한 묶음에도 넣는다. 묶음에 없는 주제는 마지막 묶음 뒤 '그 밖에'에 나온다. */
   const GROUPS = [['수익률', ['returns', 'monthly', 'sectors', 'range']], ['매도 참고', ['timing', 'lockup']], ['청약 참고', ['allot']]];
-  const ABOUT = { returns: '균등으로 받아 팔았다면 얼마를 벌었을까', monthly: '어느 달에 상장한 종목이 많이 올랐을까', sectors: '어떤 업종과 테마가 많이 올랐을까', range: '수요예측 결과에 따라 수익률이 달랐을까', timing: '시초가와 장마감 중 언제 파는 게 나았을까', lockup: '보호예수가 풀린 날 주가는 어땠을까', allot: '균등으로 보통 몇 주를 받았을까' };
+  const ABOUT = { returns: '균등으로 받아 팔았다면 얼마를 벌었을까', monthly: '어느 달에 상장한 종목이 많이 올랐을까', sectors: '어떤 업종과 테마가 많이 올랐을까', range: '확약과 경쟁률에 따라 수익률이 달랐을까', timing: '시초가와 장마감 중 언제 파는 게 나았을까', lockup: '보호예수가 풀린 날 주가는 어땠을까', allot: '균등으로 보통 몇 주를 받았을까' };
   function groups() {
     const l = GROUPS.map(([name, ids]) => [name, ids.map(id => TOPICS.find(t => t.id === id)).filter(Boolean)]), rest = TOPICS.filter(t => !GROUPS.some(g => g[1].includes(t.id)));
     return [...l, ['그 밖에', rest]].filter(g => g[1].length);
   }
   const on = v => v ? ' aria-current="true"' : '';
-  /* 가안: 묶음을 먼저 고르고 그 안의 주제를 고른다. */
-  const menuA = now => { const g = groups(), at = g.find(x => x[1].includes(now)); return `<div class="grp" role="group" aria-label="통계 묶음">${g.map(x => `<a href="#${x[1][0].id}"${on(x === at)}>${x[0]}</a>`).join('')}</div>${at[1].length > 1 ? `<div class="topics" role="group" aria-label="${at[0]} 주제">${at[1].map(t => `<a class="t-${t.id}" href="#${t.id}"${on(t === now)}>${t.name}</a>`).join('')}</div>` : ''}`; };
-  /* 나안: 지금 보는 주제만 한 줄로 두고, 누르면 묶음별 목록이 열린다. */
-  const menuB = now => `<details class="pick"><summary><b>${now.name}</b><span>다른 통계 보기</span></summary><div>${groups().map(([name, l]) => `<section><h3>${name}</h3><ul>${l.map(t => `<li><a href="#${t.id}"${on(t === now)}><b>${t.name}</b><small>${ABOUT[t.id] || ''}</small></a></li>`).join('')}</ul></section>`).join('')}</div></details>`;
+  /* 지금 보는 주제만 한 줄로 두고, 누르면 묶음별 목록이 열린다. */
+  const menu = now => `<details class="pick"><summary><b>${now.name}</b><span>다른 통계 보기</span></summary><div>${groups().map(([name, l]) => `<section><h3>${name}</h3><ul>${l.map(t => `<li><a href="#${t.id}"${on(t === now)}><b>${t.name}</b><small>${ABOUT[t.id] || ''}</small></a></li>`).join('')}</ul></section>`).join('')}</div></details>`;
   /* 주소는 #id 또는 #id/나머지. 나머지는 그 주제가 알아서 읽는다. */
   const has = id => TOPICS.some(t => t.id === id.split('/')[0]);
   function view(id, stocks, set, dart) {
     const now = TOPICS.find(t => t.id === id.split('/')[0]) || TOPICS[0], lock = now.id === 'lockup', allot = now.id === 'allot', at = allot ? dart : Logic.when((lock ? globalThis.LockPrices.data() : { checked: globalThis.Prices.checked() })?.checked);
-    const menu = /b/.test(location.search) ? menuB : menuA;
     return `${menu(now)}<p class="by">자산메이커 픽맘이 정리한 공모주 통계예요.</p>${at && allot ? `<p class="asof">공시 확인: ${at}<br>출처: 금융감독원 DART</p>` : at ? `<p class="asof">주가 확인: ${at}<br>출처: 금융위원회 주식시세정보${lock ? '와 지수시세정보' : ''}, 금융감독원 DART</p>` : ''}${now.view(stocks, set, id.split('/').slice(1).join('/'))}`;
   }
   return { calc, list, view, has };
