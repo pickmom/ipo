@@ -5,12 +5,12 @@ const Ranges = (() => {
   /* 여는 날(한국 시간 그날 0시부터 저절로 나온다). 글을 올리는 날이 바뀌면 여기 날짜만 고치고 index.html의 ?v=를 올린다.
      빈칸이면 열리지 않는다. 열리기 전에는 목록에도 없고 주소로 들어와도 나오지 않는다. five는 매도 시점(#timing)의 5거래일 화면이다. */
   const OPEN = {
-    lock: '2026-12-30',   // 4편 의무보유확약
+    lock: '2026-12-30',   // 4편 수요예측 의무보유확약률
     rate: '2026-12-31',   // 5편 기관 경쟁률
     float: '2027-01-01',  // 6편 유통금액
     putback: '2027-01-03', // 8편 환매청구권
     band: '2027-01-05',   // 10편 공모가 위치
-    lock2: '2027-01-07',  // 12편 최종 확약
+    lock2: '2027-01-07',  // 12편 최종 의무보유확약률
     float2: '2027-01-08', // 13편 확정 유통금액
     sub: '2027-01-09',    // 14편 일반청약 경쟁률
     five: ''              // 17편 5거래일. 화면은 확인받았고 올리는 날만 정하면 된다
@@ -22,11 +22,11 @@ const Ranges = (() => {
   const amount = (q, s) => isN(q) && s.price ? q * s.price : null, PAPER = '금융감독원 DART 증권신고서', RESULT = '금융감독원 DART 증권발행실적보고서';
   /* 조건 하나가 한 줄이다. all이면 2025년 9월 앞뒤로 나누지 않고 2024년부터 상장한 종목을 모두 센다. tag는 종목 목록에 적을 값, note는 표 아래 안내다.
      when은 청약 전(before)과 뒤(after) 중 언제 알 수 있는지, at은 종목에서 꺼내는 값, cuts는 구간의 경계(아래쪽 포함), bins는 구간 이름이다.
-     show는 종목 옆에 적을 값, how와 src는 맨 아래 설명이다. */
+     show는 종목 옆에 적을 값, head는 좁은 칸에 줄을 나눠 적을 이름, how와 src는 맨 아래 설명이다. */
   const CONDS = [{
-    id: 'lock', when: 'before', name: '의무보유확약', col: '확약률', at: s => s.check?.lockPct, cuts: [10, 20, 40], bins: ['10% 미만', '10~20%', '20~40%', '40% 이상'], show: pct, edge: '10%는 10~20%',
-    lead: '청약 전에 나오는 확약률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
-    how: '<b>확약률</b>은 기관이 수요예측에서 신청한 물량 중 일정 기간 팔지 않겠다고 약속한 비율이에요. 배정받은 물량으로 계산하는 최종 확약률과는 달라요.', src: PAPER
+    id: 'lock', when: 'before', name: '수요예측 의무보유확약률', col: '의무보유확약률', head: '의무보유<br>확약률', at: s => s.check?.lockPct, cuts: [10, 20, 40], bins: ['10% 미만', '10~20%', '20~40%', '40% 이상'], show: pct, edge: '10%는 10~20%',
+    lead: '청약 전에 나오는 수요예측 의무보유확약률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
+    how: '<b>수요예측 의무보유확약률</b>은 기관이 수요예측에서 신청한 물량 중 일정 기간 팔지 않겠다고 약속한 비율이에요. 배정받은 물량으로 계산하는 최종 의무보유확약률과는 달라요.', src: PAPER
   }, {
     id: 'rate', when: 'before', name: '기관 경쟁률', col: '경쟁률', at: s => s.check?.rate, cuts: [500, 1000], unit: '대 1', bins: ['500 미만', '500~1,000', '1,000 이상'], show: ratio, edge: '500은 500~1,000',
     lead: '청약 전에 나오는 기관 경쟁률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
@@ -45,9 +45,9 @@ const Ranges = (() => {
     lead: '공모가가 희망가의 어디에서 정해졌는지로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
     how: '<b>공모가 위치</b>는 확정 공모가를 회사가 처음 제시한 희망가 범위와 비교한 자리예요. 상단은 희망가의 가장 높은 값, 하단은 가장 낮은 값이에요.', src: PAPER
   }, {
-    id: 'lock2', when: 'after', name: '최종 확약', col: '최종 확약률', at: s => { const l = s.result?.locks; return Array.isArray(l) && l.length ? 100 - l.reduce((t, x) => t + (x.after === '없음' ? x.pct : 0), 0) : null; }, cuts: [25, 50, 75], bins: ['25% 미만', '25~50%', '50~75%', '75% 이상'], show: pct, edge: '25%는 25~50%',
-    lead: '청약이 끝난 뒤에 나오는 최종 확약률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
-    how: '<b>최종 확약률</b>은 기관이 실제로 배정받은 물량 중 일정 기간 팔지 않기로 약속한 비율이에요. 청약 전에 나오는 확약률은 신청한 물량으로 계산해요.', src: RESULT
+    id: 'lock2', when: 'after', name: '최종 의무보유확약률', col: '최종 의무보유확약률', head: '최종<br>의무보유<br>확약률', at: s => { const l = s.result?.locks; return Array.isArray(l) && l.length ? 100 - l.reduce((t, x) => t + (x.after === '없음' ? x.pct : 0), 0) : null; }, cuts: [25, 50, 75], bins: ['25% 미만', '25~50%', '50~75%', '75% 이상'], show: pct, edge: '25%는 25~50%',
+    lead: '청약이 끝난 뒤에 나오는 최종 의무보유확약률로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
+    how: '<b>최종 의무보유확약률</b>은 기관이 실제로 배정받은 물량 중 일정 기간 팔지 않기로 약속한 비율이에요. 청약 전에 나오는 수요예측 의무보유확약률은 신청한 물량으로 계산해요.', src: RESULT
   }, {
     id: 'float2', when: 'after', name: '확정 유통금액', col: '유통금액', at: s => amount(s.result?.floatQty, s), cuts: [500e8, 1000e8], unit: '억 원', bins: ['500 미만', '500~1,000', '1,000 이상'], show: eok, edge: '500은 500~1,000',
     lead: '기관이 확약한 물량까지 빼고 상장일에 팔 수 있는 금액으로 종목을 나누어, 상장일 시초가가 어땠는지 모았어요.',
@@ -98,7 +98,7 @@ const Ranges = (() => {
     return `<details><summary>${head}<span class="rg-s">1.5배 이상 <b>${Math.round(b.half / b.n * 100)}%</b></span>
     <span class="vh">${PARTS.map(([, name], i) => `${name} ${k[i]}종목`).join(', ')}.</span><span class="rg-b" aria-hidden="true">${PARTS.map(([c], i) => k[i] ? `<i class="${c}" style="flex-grow:${k[i]}">${k[i]}${k[i] / b.n >= .14 ? '개' : ''}</i>` : '').join('')}</span>
     <span class="rg-m">한가운데 종목의 시초가는 공모가의 ${times(b.mid)}</span></summary>
-    <div class="rg-l"><p><span>종목</span><span>${cond.col}</span><span>시초가</span></p><ul>${[...b.list].sort((x, y) => y.listing.localeCompare(x.listing) || x.name.localeCompare(y.name, 'ko')).map(x => `<li><span><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button><small>${x.listing.slice(2).replace(/-/g, '.')} 상장</small></span><span>${cond.show(x.v, x)}</span>${times(x.pct)}</li>`).join('')}</ul></div></details>`;
+    <div class="rg-l"><p><span>종목</span><span>${cond.head || cond.col}</span><span>시초가</span></p><ul>${[...b.list].sort((x, y) => y.listing.localeCompare(x.listing) || x.name.localeCompare(y.name, 'ko')).map(x => `<li><span><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button><small>${x.listing.slice(2).replace(/-/g, '.')} 상장</small></span><span>${cond.show(x.v, x)}</span>${times(x.pct)}</li>`).join('')}</ul></div></details>`;
   }
 
   function view(stocks, { old }, id) {
