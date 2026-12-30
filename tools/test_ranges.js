@@ -23,8 +23,13 @@ const PIN = {
   float2: [[[50, 45, 33, 129], [22, 15, 8, 55], [11, 7, 2, 20]], [[71, 63, 30, 75], [39, 29, 4, 42], [18, 12, 0, 13]]],
   sub: [[[20, 8, 4, -2], [19, 15, 5, 60], [44, 44, 34, 168]], [[33, 17, 0, 2], [36, 30, 5, 36], [61, 58, 30, 98]]]
 };
-/* 유통물량을 바로잡은 자료(FLOAT_BY_HAND)가 들어간 뒤에만 견준다. */
-if (real.find(x => x.id === 'd20240110000596').check.floatQty === 4156024) for (const [id, eras] of Object.entries(PIN)) eras.forEach((want, old) => assert.deepEqual(calc(real, find, CONDS.find(c => c.id === id), { old: !!old, today: '2026-12-24' }).bins.map(b => [b.n, b.up, b.twice, b.n ? Math.round(b.mid) : 0]), want, id));
-/* 글과 함께 하나씩 연다. 조건을 열 때 이 줄도 함께 고친다. */
-assert.deepEqual(CONDS.filter(c => c.on).map(c => c.id), ['lock']);
+for (const [id, eras] of Object.entries(PIN)) eras.forEach((want, old) => assert.deepEqual(calc(real, find, CONDS.find(c => c.id === id), { old: !!old, today: '2026-12-24' }).bins.map(b => [b.n, b.up, b.twice, b.n ? Math.round(b.mid) : 0]), want, id));
+/* 환매청구권은 2024년부터 통째로 센다. */
+const pb = CONDS.find(c => c.id === 'putback'), g = calc(real, find, pb, { old: true, today: '2026-12-24' });
+assert.deepEqual(g.bins.map(b => [b.n, b.up, b.twice, Math.round(b.mid)]), [[33, 22, 11, 31], [180, 150, 67, 70]]); assert.ok(g.bins[0].list.every(x => /^[36]개월$/.test(x.tag)));
+/* 여는 날: 그날부터 열리고, 날짜가 빈 조건은 열리지 않는다. */
+const { live, OPEN } = require('../ranges.js'), keep = { ...OPEN }, ids = d => live(d).map(c => c.id);
+for (const [id, d] of Object.entries(OPEN)) assert.ok(d === '' || /^20\d\d-\d\d-\d\d$/.test(d), id); for (const c of CONDS) assert.ok(c.id in OPEN, c.id);
+Object.assign(OPEN, { lock: '2026-12-30', rate: '2027-01-01', float: '2027-01-02', putback: '', band: '2027-01-06', lock2: '', float2: '', sub: '' });
+assert.deepEqual([ids('2026-12-29'), ids('2026-12-31'), ids('2027-01-01'), ids('2027-02-01')], [[], ['lock'], ['lock', 'rate'], ['lock', 'rate', 'float', 'band']]); Object.assign(OPEN, keep);
 console.log('조건별 수익률 계산 시험 통과');
