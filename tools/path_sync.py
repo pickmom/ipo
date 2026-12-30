@@ -145,7 +145,7 @@ def fill_day(d, keep, last):
 def main():
     now, t0 = dt.datetime.now(p.KST), time.monotonic()
     today = now.date()
-    want = {(p.key_of(x['name']), x['listing']): x for x in p.read('prices.json', {}).get('stocks', []) if x['listing'] >= START}
+    want = {(p.key_of(x['name']), x['listing']): x for x in p.read('prices.json', {}).get('stocks', []) if x['listing'] >= START and not p.spac_of(x['name'])}   # 결산은 스팩을 빼고 본다
     keep = {(p.key_of(x['name']), x['listing']): x for x in p.read('path-prices.json', {}).get('stocks', [])}
     keep = {n: x for n, x in keep.items() if n in want and x['code'] == want[n]['code']}
     # 자료 쪽이 자주 멈추므로, 이미 받아 둔 파일로 채울 수 있는 만큼은 묻지 않고 채운다.
@@ -155,14 +155,17 @@ def main():
         r = known(x, lock.get(n), last.get(n), days)
         if r:
             keep[n] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **merge(r, keep.get(n))}
-    for d in sorted(month_days(days), reverse=True):
+    lost = 0
+    for d in sorted(month_days(days), key=lambda d: -sum(d in x['dates'] and x['close'][x['dates'].index(d)] is None for x in keep.values())):
         try:
             got = fill_day(d, keep, last)
             if got:
                 print(f'[월말] {d} {got}종목 채움', flush=True)
         except p.PriceError as e:
             print(f'[월말 실패] {d}: {e}', flush=True)
-            break   # 자료 쪽이 멈춘 것으로 보고 다음 실행에 맡긴다
+            lost += 1
+            if lost > 1:
+                break   # 자료 쪽이 멈춘 것으로 보고 다음 실행에 맡긴다
     for n, x in want.items():
         if filled(keep.get(n)) < len(need(x['listing'], days)):
             short.add(n)
