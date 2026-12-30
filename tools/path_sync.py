@@ -1,7 +1,8 @@
 """상장일부터 하루하루의 장마감 주가를 모아 path-prices.json을 만든다. 공모주 통계의 '월간 리포트'가 쓴다.
 
 자료: 금융위원회_주식시세정보 (공공데이터포털). 종목코드는 prices.json에서 이미 확인된 것만 쓴다.
-범위: 상장한 달의 마지막 거래일과 상장 후 20거래일(상장일을 뺀 수) 가운데 늦은 날까지.
+범위: 상장한 다음 달의 마지막 거래일까지. 지난달 상장 종목이 이번 달에 어떻게 움직였는지 보려면 필요하고, 상장 후 20거래일도 그 안에 들어간다.
+달의 마지막 거래일은 하루치 전체 시세를 한 번에 받아 채우고, 그래도 빈 날이 있는 종목만 종목별로 묻는다.
 factor: 무상증자, 액면분할 같은 일로 거래소가 기준가를 바꾼 비율. 그날부터 곱한다 (lock_sync.py와 같은 규칙).
 """
 import datetime as dt
@@ -25,14 +26,18 @@ def month_end(listing):
     return (a.replace(day=1) + dt.timedelta(days=32)).replace(day=1) - dt.timedelta(days=1)
 
 
+def span_end(listing):
+    return month_end((month_end(listing) + dt.timedelta(days=1)).isoformat())
+
+
 def until(listing):
     """20거래일이 들어가기에 넉넉한 날. 긴 연휴가 끼어도 되게 45일을 더한다."""
-    return max(month_end(listing), dt.date.fromisoformat(listing) + dt.timedelta(days=45))
+    return max(span_end(listing), dt.date.fromisoformat(listing) + dt.timedelta(days=45))
 
 
 def path(hist, listing):
     """상장일부터 필요한 날까지만 남긴다. 거래정지일은 전날 값이 들어 있어 stop에 순번을 적는다."""
-    end = month_end(listing).isoformat()
+    end = span_end(listing).isoformat()
     days = [d for i, d in enumerate(hist) if i <= AFTER or d['date'] <= end]
     out = {'dates': [d['date'] for d in days], 'close': [d['close'] for d in days]}
     cut = {str(i): d['factor'] for i, d in enumerate(days) if i and d['factor'] != 1}
@@ -56,7 +61,7 @@ def calendar():
 
 def need(listing, days):
     """상장일부터 있어야 하는 거래일."""
-    end = month_end(listing).isoformat()
+    end = span_end(listing).isoformat()
     return [d for i, d in enumerate(d for d in days if d >= listing) if i <= AFTER or d <= end]
 
 
@@ -88,6 +93,24 @@ def known(x, lock, last, days):
     return path(out, x['listing']) if out and out[0]['close'] else None
 
 
+def merge(new, old):
+    """새로 이어 붙인 길의 빈 날을 전에 받아 둔 값으로 채운다. 전에 종목별로 다 읽은 길이 있으면 그 기준가 변경도 남긴다."""
+    if not old:
+        return new
+    was = {d: (c, old.get('factor', {}).get(str(i)), i in old.get('stop', [])) for i, (d, c) in enumerate(zip(old['dates'], old['close']))}
+    out = {'dates': new['dates'], 'close': list(new['close'])}
+    cut, stop = dict(new.get('factor', {})), set(new.get('stop', []))
+    for i, d in enumerate(out['dates']):
+        c, f, s = was.get(d, (None, None, False))
+        if out['close'][i] is None and c is not None:
+            out['close'][i] = c
+            if f:
+                cut[str(i)] = f
+            if s:
+                stop.add(i)
+    return {**out, **({'factor': cut} if cut else {}), **({'stop': sorted(stop)} if stop else {})}
+
+
 def filled(x):
     return sum(c is not None for c in x['close']) if x else 0
 
@@ -97,7 +120,26 @@ def full(x, today):
     late = today - dt.timedelta(days=10)
     if None in x['close']:
         return False
-    return len(x['dates']) > AFTER and month_end(x['listing']) < late or until(x['listing']) < late
+    return len(x['dates']) > AFTER and span_end(x['listing']) < late or until(x['listing']) < late
+
+
+def month_days(days):
+    """달마다 마지막 거래일. 다음 달 거래일이 나와 있을 때만 확정이다."""
+    return {a for a, b in zip(days, days[1:]) if a[:7] != b[:7]}
+
+
+def fill_day(d, keep, last):
+    """하루치 전체 시세로 그날이 빈 종목을 채운다. 기준가가 바뀐 적 없는 종목만 채워도 안전하다."""
+    empty = {n: x['dates'].index(d) for n, x in keep.items() if d in x['dates'] and x['close'][x['dates'].index(d)] is None and 'factor' not in last.get(n, {'factor': 1})}
+    if not empty:
+        return 0
+    by = {r['srtnCd']: k.num(r['clpr']) for r in p.rows(basDt=d.replace('-', '')) if r.get('mrktCtg') != 'KONEX'}
+    done = 0
+    for n, i in empty.items():
+        if by.get(keep[n]['code']):
+            keep[n]['close'][i] = by[keep[n]['code']]
+            done += 1
+    return done
 
 
 def main():
@@ -111,8 +153,17 @@ def main():
     lock, last, short = idx('lock-prices.json'), idx('last-prices.json'), set()
     for n, x in want.items():
         r = known(x, lock.get(n), last.get(n), days)
-        if r and filled(r) > filled(keep.get(n)):
-            keep[n] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **r}
+        if r:
+            keep[n] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **merge(r, keep.get(n))}
+    for d in sorted(month_days(days), reverse=True):
+        try:
+            got = fill_day(d, keep, last)
+            if got:
+                print(f'[월말] {d} {got}종목 채움', flush=True)
+        except p.PriceError as e:
+            print(f'[월말 실패] {d}: {e}', flush=True)
+            break   # 자료 쪽이 멈춘 것으로 보고 다음 실행에 맡긴다
+    for n, x in want.items():
         if filled(keep.get(n)) < len(need(x['listing'], days)):
             short.add(n)
     print(f'받아 둔 자료로 다 채운 종목 {len(want) - len(short)}개, 물어볼 종목 {len(short)}개', flush=True)
