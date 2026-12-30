@@ -40,9 +40,63 @@ def path(hist, listing):
     return {**out, **({'factor': cut} if cut else {}), **({'stop': stop} if stop else {})}
 
 
+def calendar():
+    """거래일 목록. 지수와 이미 받은 모든 종목의 날짜를 모은다."""
+    lock, days = p.read('lock-prices.json', {}), set()
+    for v in lock.get('index', {}).values():
+        days |= set(v)
+    for x in lock.get('stocks', []):
+        for r in x['releases']:
+            days |= set(r['dates'])
+    for x in p.read('prices.json', {}).get('stocks', []):
+        days |= {d['date'] for d in x['days']}
+    days |= {x['date'] for x in p.read('last-prices.json', {}).get('stocks', [])}
+    return sorted(days)
+
+
+def need(listing, days):
+    """상장일부터 있어야 하는 거래일."""
+    end = month_end(listing).isoformat()
+    return [d for i, d in enumerate(d for d in days if d >= listing) if i <= AFTER or d <= end]
+
+
+def known(x, lock, last, days):
+    """이미 받아 둔 다른 파일(상장 후 5거래일, 보호예수 해제 앞뒤, 최근 장마감)에서 이어 붙인 길.
+    빈 날은 건너뛰지 않고 None으로 자리를 남긴다. 건너뛰면 며칠째인지가 틀어지고 앞날 값을 그날 값으로 잘못 읽게 된다."""
+    got = {d['date']: (d.get('close'), 1, bool(d.get('halt'))) for d in x['days']}
+    for r in (lock or {}).get('releases', []):
+        for i, d in enumerate(r['dates']):
+            got[d] = (r['close'][i], r.get('factor', {}).get(str(i), 1), r['open'][i] is None)
+    if last and last['date'] not in got:
+        got[last['date']] = (last['close'], 1, bool(last.get('halt')))
+    out = []
+    for d in need(x['listing'], days):
+        if d not in got or not got[d][0]:
+            out.append({'date': d, 'open': 1, 'close': None, 'factor': 1})
+            continue
+        out.append({'date': d, 'open': None if got[d][2] else 1, 'close': got[d][0], 'factor': got[d][1]})
+    # 이어 붙인 길에서 셈한 기준가 비율이 자료에 적힌 것과 다르면, 그 사이에 바뀐 날을 모르는 것이라 쓰지 않는다.
+    f, at = 1, {}
+    for h in out:
+        f *= h['factor']
+        at[h['date']] = f
+    for r in (lock or {}).get('releases', []):
+        if r['dates'][0] in at and abs(at[r['dates'][0]] / r.get('factor', {}).get('0', 1) - r.get('since', 1)) > .001:
+            return None
+    if last and last['date'] in at and abs(at[last['date']] - last.get('factor', 1)) > .001:
+        return None
+    return path(out, x['listing']) if out and out[0]['close'] else None
+
+
+def filled(x):
+    return sum(c is not None for c in x['close']) if x else 0
+
+
 def full(x, today):
     """20거래일이 찼고 상장한 달도 지났으면 더 읽지 않는다. 거래가 끝난 종목은 넉넉한 기간이 지나면 그만 읽는다."""
     late = today - dt.timedelta(days=10)
+    if None in x['close']:
+        return False
     return len(x['dates']) > AFTER and month_end(x['listing']) < late or until(x['listing']) < late
 
 
@@ -52,7 +106,17 @@ def main():
     want = {(p.key_of(x['name']), x['listing']): x for x in p.read('prices.json', {}).get('stocks', []) if x['listing'] >= START}
     keep = {(p.key_of(x['name']), x['listing']): x for x in p.read('path-prices.json', {}).get('stocks', [])}
     keep = {n: x for n, x in keep.items() if n in want and x['code'] == want[n]['code']}
-    todo = sorted((x for n, x in want.items() if n not in keep or not full(keep[n], today)), key=lambda x: x['listing'], reverse=True)
+    # 자료 쪽이 자주 멈추므로, 이미 받아 둔 파일로 채울 수 있는 만큼은 묻지 않고 채운다.
+    days, idx = calendar(), lambda f: {(p.key_of(x['name']), x['listing']): x for x in p.read(f, {}).get('stocks', [])}
+    lock, last, short = idx('lock-prices.json'), idx('last-prices.json'), set()
+    for n, x in want.items():
+        r = known(x, lock.get(n), last.get(n), days)
+        if r and filled(r) > filled(keep.get(n)):
+            keep[n] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **r}
+        if filled(keep.get(n)) < len(need(x['listing'], days)):
+            short.add(n)
+    print(f'받아 둔 자료로 다 채운 종목 {len(want) - len(short)}개, 물어볼 종목 {len(short)}개', flush=True)
+    todo = sorted((x for n, x in want.items() if n in short and not (n in keep and full(keep[n], today))), key=lambda x: x['listing'], reverse=True)
     tried, bad = {'ok': 0, 'bad': 0}, 0
 
     def safe(x):
@@ -75,8 +139,8 @@ def main():
             r = path(got, x['listing'])
             keep[p.key_of(x['name']), x['listing']] = {'name': x['name'], 'listing': x['listing'], 'code': x['code'], **r}
             print(f'[찾음] {x["name"]} {len(r["dates"])}일 ~{r["dates"][-1]}' + (f' 기준가 변경 {r["factor"]}' if 'factor' in r else ''), flush=True)
-    if todo and bad == len(todo):
-        raise p.PriceError(f'{bad}종목 모두 읽지 못함')
+    if not keep:
+        raise p.PriceError('한 종목도 읽지 못함')
     out = {'checked': now.isoformat(timespec='minutes'), 'source': '금융위원회_주식시세정보 (공공데이터포털)', 'stocks': sorted(keep.values(), key=lambda x: (x['listing'], x['name']))}
     with open(OUT, 'w', encoding='utf-8') as f:
         f.write(p.dump(out))

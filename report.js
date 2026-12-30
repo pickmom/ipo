@@ -13,36 +13,34 @@ const Report = (() => {
 
   /* 한 종목의 길. v는 공모가 대비 %, 순번 0이 상장일이다. 기준가가 바뀐 날부터는 그 비율을 나눠 뺀다. */
   function one(s, path, px) {
-    const offer = s.price || (px?.base > 0 ? px.base : null), d0 = px?.days?.[0]; if (!path || !offer || path.dates[0] !== s.listing) return null;
-    let f = 1; const pts = path.dates.map((date, i) => { f *= i && path.factor?.[i] || 1; return { date, close: path.close[i], v: (path.close[i] / f / offer - 1) * 100 }; });
+    const offer = s.price || (px?.base > 0 ? px.base : null), d0 = px?.days?.[0]; if (!path || !offer || path.dates[0] !== s.listing || !isN(path.close[0])) return null;
+    let f = 1; const pts = path.dates.map((date, i) => { f *= i && path.factor?.[i] || 1; return { date, close: path.close[i], v: isN(path.close[i]) ? (path.close[i] / f / offer - 1) * 100 : null }; });
     return { id: s.id, name: s.name, listing: s.listing, offer, low: s.low, high: s.high, rate: s.check?.rate, lock: s.check?.lockPct, qty: s.result?.equalAvg > 0 ? s.result.equalAvg : null, pts, open: d0 && !d0.halt && d0.date === s.listing ? (d0.open / offer - 1) * 100 : null };
   }
-  const last = (x, k) => x.pts.findLast(p => p.date.slice(0, 7) <= k);
+  /* 그달의 마지막 거래일. 이날 주가가 없는 종목은 앞날 값으로 메우지 않고 비워 둔다. */
+  const lastDay = (paths, k) => { let d = ''; for (const x of paths.values()) for (const t of x.dates) if (t > d && t.slice(0, 7) <= k) d = t; return d; };
   const gain = (a, b) => ((1 + b / 100) / (1 + a / 100) - 1) * 100;
 
   /* 그달 상장 종목. first=상장일 장마감, end=그달 마지막 장마감, later=20거래일 뒤, turn=상장일 장마감에서 월말까지의 변화. */
   function month(stocks, paths, find, k) {
-    const all = stocks.filter(s => !s.withdrawn && !s.spac && s.listing?.startsWith(k)), list = [], out = [];
+    const all = stocks.filter(s => !s.withdrawn && !s.spac && s.listing?.startsWith(k)), list = [], out = [], asof = lastDay(paths, k);
     for (const s of all.sort((a, b) => a.listing.localeCompare(b.listing) || a.name.localeCompare(b.name, 'ko'))) {
-      const x = one(s, paths.get(key(s)), find(s)), e = x && last(x, k); if (!e) { out.push(s.name); continue; }
-      const n = x.pts.indexOf(e);
-      list.push({ ...x, first: x.pts[0].v, end: e.v, endDate: e.date, n, later: x.pts[AFTER]?.v ?? null, turn: n ? gain(x.pts[0].v, e.v) : null });
+      const x = one(s, paths.get(key(s)), find(s)), n = x ? x.pts.findIndex(p => p.date === asof) : -1, e = x?.pts[n] || null; if (!x || !e && s.listing > asof) { out.push(s.name); continue; }
+      list.push({ ...x, first: x.pts[0].v, end: e?.v ?? null, n: x.pts.filter(p => p.date <= asof).length - 1, later: x.pts[AFTER]?.v ?? null, turn: n && isN(e?.v) ? gain(x.pts[0].v, e.v) : null });
     }
-    const asof = list.reduce((d, x) => x.endDate > d ? x.endDate : d, '');
     return { k, list, out, asof, n: all.length, spac: stocks.filter(s => !s.withdrawn && s.spac && s.listing?.startsWith(k)).length };
   }
-  const figures = m => { const o = m.list.map(x => x.open).filter(isN), f = m.list.map(x => x.first), e = m.list.map(x => x.end), up = l => l.filter(v => v > 0).length; return { n: m.list.length, openUp: up(o), openN: o.length, firstUp: up(f), endUp: up(e), open: median(o), first: median(f), end: median(e) }; };
+  const figures = m => { const o = m.list.map(x => x.open).filter(isN), f = m.list.map(x => x.first), e = m.list.map(x => x.end).filter(isN), up = l => l.filter(v => v > 0).length; return { n: m.list.length, openUp: up(o), openN: o.length, firstUp: up(f), endUp: up(e), endN: e.length, open: median(o), first: median(f), end: median(e) }; };
   /* 상장일 장마감과 월말 장마감을 견준다. 5% 안쪽은 비슷한 것으로 본다. */
   const groups = m => { const by = f => m.list.filter(x => f(x.turn)).sort((a, b) => b.turn - a.turn); return { up: by(t => isN(t) && t >= NEAR), same: by(t => isN(t) && Math.abs(t) < NEAR), down: by(t => isN(t) && t <= -NEAR), wait: by(t => t == null) }; };
-  /* 앞 달에 상장한 종목이 앞 달 마지막 장마감에서 이달 마지막 장마감까지 얼마나 움직였는지. recent는 20거래일이 지난 종목의 최근 장마감이다. */
-  function carry(prev, k, recent) {
+  /* 앞 달에 상장한 종목이 앞 달 마지막 장마감에서 이달 마지막 장마감까지 얼마나 움직였는지. recent는 가장 최근 장마감이다. */
+  function carry(prev, asof, recent) {
     return prev.list.map(x => {
-      let e = last(x, k); const z = recent(x);
-      if (z && z.date.slice(0, 7) <= k && z.date > e.date) e = { date: z.date, v: (z.close / z.factor / x.offer - 1) * 100 };
-      return e.date.slice(0, 7) === k ? { ...x, now: e.v, nowDate: e.date, run: gain(x.end, e.v) } : null;
+      const z = recent(x), p = x.pts.find(p => p.date === asof), v = isN(p?.v) ? p.v : z?.date === asof ? (z.close / z.factor / x.offer - 1) * 100 : null;
+      return isN(v) && isN(x.end) ? { ...x, now: v, run: gain(x.end, v) } : null;
     }).filter(Boolean).sort((a, b) => b.run - a.run);
   }
-  const equal = m => { const l = m.list.filter(x => x.qty && isN(x.open)), sum = f => l.reduce((t, x) => t + x.offer * f(x) / 100 * x.qty, 0); return { l, open: sum(x => x.open), first: sum(x => x.first), end: sum(x => x.end) }; };
+  const equal = m => { const l = m.list.filter(x => x.qty && isN(x.open) && isN(x.end)), sum = f => l.reduce((t, x) => t + x.offer * f(x) / 100 * x.qty, 0); return { l, open: sum(x => x.open), first: sum(x => x.first), end: sum(x => x.end) }; };
   const place = x => !x.low || !x.high ? '-' : x.offer > x.high ? '상단 초과' : x.offer === x.high ? '상단' : x.offer > x.low ? '범위 안' : x.offer === x.low ? '하단' : '하단 미만';
 
   /* ---------- 화면 ---------- */
@@ -51,10 +49,10 @@ const Report = (() => {
   const say = v => isN(v) ? `<b class="${tone(v)}">${fix(v)}%</b>` : '<b class="nil">-</b>', md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, ko = d => `${+d.slice(5, 7)}월 ${+d.slice(8)}일`;
   const name = x => `<button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>`;
   function line(x, upto) {
-    const l = x.pts.filter((p, i) => p.date.slice(0, 7) <= upto || i <= AFTER), all = l.map(p => p.v), hi = Math.max(0, ...all), lo = Math.min(0, ...all), W = 300, H = 74, n = Math.max(AFTER, l.length - 1);
+    const l = x.pts.map((p, i) => ({ ...p, i })).filter(p => isN(p.v) && (p.date.slice(0, 7) <= upto || p.i <= AFTER)), all = l.map(p => p.v), hi = Math.max(0, ...all), lo = Math.min(0, ...all), W = 300, H = 74, n = Math.max(AFTER, l.at(-1).i);
     const X = i => 8 + i / n * (W - 16), Y = v => 7 + (hi - v) / (hi - lo || 1) * (H - 14);
     const dot = (i, v, c) => `<i class="${c}" style="left:${X(i) / W * 100}%;top:${Y(v) / H * 100}%"></i>`;
-    return `<div class="rp-l" role="img" aria-label="${esc(x.name)} 상장일부터의 장마감 선 그래프"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="z" d="M0 ${Y(0)}H${W}"/><path class="p" d="${l.map((p, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('')}"/></svg>${dot(0, l[0].v, 'a')}${l.length > 1 ? dot(l.length - 1, l.at(-1).v, 'b') : ''}</div>`;
+    return `<div class="rp-l" role="img" aria-label="${esc(x.name)} 상장일부터의 장마감 선 그래프"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="z" d="M0 ${Y(0)}H${W}"/><path class="p" d="${l.map((p, i) => `${i ? 'L' : 'M'}${X(p.i).toFixed(1)} ${Y(p.v).toFixed(1)}`).join('')}"/></svg>${dot(0, l[0].v, 'a')}${l.length > 1 ? dot(l.at(-1).i, l.at(-1).v, 'b') : ''}</div>`;
   }
   const card = (x, k) => `<li><div class="rp-t"><span>${name(x)}<small>${md(x.listing)} 상장, 공모가 ${won(x.offer)}원</small></span><span class="rp-g">${say(x.turn)}<small>상장일 → 월말</small></span></div>${line(x, k)}
     <dl><div><dt>시초가</dt><dd>${say(x.open)}</dd></div><div><dt>상장일</dt><dd>${say(x.first)}</dd></div><div><dt>월말<small>${x.n + 1}일차</small></dt><dd>${say(x.end)}</dd></div><div><dt>20일 뒤</dt><dd>${say(x.later)}</dd></div></dl></li>`;
@@ -76,12 +74,12 @@ const Report = (() => {
     if (X.fail) return page('<p>주가를 불러오지 못했어요. 인터넷 연결을 확인하고 새로 고침 해 주세요.</p>');
     if (!stocks.length || !X.data) return page('<p>자료를 불러오는 중이에요.</p>');
     const ks = Object.keys(LINES).sort().reverse(), k = LINES[rest] ? rest : ks[0], before = move(k, -1), fresh = ![...X.data.values()].some(x => x.dates.at(-1).slice(0, 7) > k), M = +k.slice(5), B = +before.slice(5);
-    const m = month(stocks, X.data, Prices.find, k), p = month(stocks, X.data, Prices.find, before), a = figures(m), b = figures(p), g = groups(m), c = carry(p, k, Recent.find), q = equal(m);
+    const m = month(stocks, X.data, Prices.find, k), p = month(stocks, X.data, Prices.find, before), a = figures(m), b = figures(p), g = groups(m), c = carry(p, m.asof, Recent.find), q = equal(m);
     const row = (t, f) => `<tr><th scope="row">${t}</th><td class="n">${f(a)}</td><td class="n">${f(b)}</td></tr>`, of = (v, n) => `<b>${v}</b><small>${n}종목 중</small>`, ran = c.filter(x => x.run >= NEAR), money = v => `<b class="${tone(v)}">${v > 0 ? '+' : ''}${won(v)}원</b>`;
     return page(`${ks.length > 1 ? `<div class="seg" role="group" aria-label="달 고르기">${ks.map(x => `<a class="btn" href="#report/${x}"${x === k ? ' aria-current="true"' : ''}>${+x.slice(5)}월</a>`).join('')}</div>` : ''}
     <h3 class="rp-h">${k.slice(0, 4)}년 ${M}월 리포트</h3><p class="rp-d">${ko(m.asof)} 장마감까지 넣었어요.${fresh ? ' 아래의 월말은 우선 이날 숫자예요.' : ''} 스팩 ${m.spac}종목은 뺐어요.</p>
     <p class="tell rp-one">${esc(LINES[k])}</p>
-    <h3>숫자로 보는 한 달</h3><table class="sct rp-f"><thead><tr><td></td><th scope="col">${M}월</th><th scope="col">${B}월</th></tr></thead><tbody>${row('상장 종목', x => `<b>${x.n}</b>`)}${row('공모가보다 높게<br>시작한 종목', x => of(x.openUp, x.openN))}${row('상장일을 공모가<br>위에서 마친 종목', x => of(x.firstUp, x.n))}${row('월말에 공모가<br>위에 있는 종목', x => of(x.endUp, x.n))}${row('시초가 수익률<small>중앙값</small>', x => say(x.open))}${row('상장일 장마감 수익률<small>중앙값</small>', x => say(x.first))}${row('월말 수익률<small>중앙값</small>', x => say(x.end))}</tbody></table>
+    <h3>숫자로 보는 한 달</h3><table class="sct rp-f"><thead><tr><td></td><th scope="col">${M}월</th><th scope="col">${B}월</th></tr></thead><tbody>${row('상장 종목', x => `<b>${x.n}</b>`)}${row('공모가보다 높게<br>시작한 종목', x => of(x.openUp, x.openN))}${row('상장일을 공모가<br>위에서 마친 종목', x => of(x.firstUp, x.n))}${row('월말에 공모가<br>위에 있는 종목', x => of(x.endUp, x.endN))}${row('시초가 수익률<small>중앙값</small>', x => say(x.open))}${row('상장일 장마감 수익률<small>중앙값</small>', x => say(x.first))}${row('월말 수익률<small>중앙값</small>', x => say(x.end))}</tbody></table>
     <p class="more2">중앙값은 수익률 순서로 줄을 세웠을 때 한가운데 있는 종목의 값이에요.</p>
     <h3>상장한 뒤의 흐름</h3><p>상장일 장마감과 월말 장마감을 견줘 나눴어요. 아래 네 숫자는 공모가 대비 수익률이고, 그래프의 점선이 공모가예요.</p>
     ${block('상장일보다 더 오른 종목', g.up, k, 'u')}${block('상장일과 비슷한 종목', g.same, k, 's')}${block('상장일보다 내린 종목', g.down, k, 'd')}${block('상장일 주가만 나온 종목', g.wait, k, 's')}
