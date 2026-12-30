@@ -32,4 +32,8 @@ const { live, OPEN } = require('../ranges.js'), keep = { ...OPEN }, ids = d => l
 for (const [id, d] of Object.entries(OPEN)) assert.ok(d === '' || /^20\d\d-\d\d-\d\d$/.test(d), id); for (const c of CONDS) assert.ok(c.id in OPEN, c.id);
 Object.assign(OPEN, { lock: '2026-12-30', rate: '2027-01-01', float: '2027-01-02', putback: '', band: '2027-01-06', lock2: '', float2: '', sub: '' });
 assert.deepEqual([ids('2026-12-29'), ids('2026-12-31'), ids('2027-01-01'), ids('2027-02-01')], [[], ['lock'], ['lock', 'rate'], ['lock', 'rate', 'float', 'band']]); Object.assign(OPEN, keep);
+/* 1.5배 이상으로 시작한 종목(2026-12-24까지). 두 배 이상도 함께 센다. */
+const HALF = { lock: [[17, 8, 9, 24], [40, 17, 6, 2]], rate: [[8, 19, 31], [4, 28, 33]], float: [[31, 17, 10], [40, 18, 6]], putback: [[13, 110]], band: [[6, 0, 0, 52, 0], [3, 1, 0, 30, 31]], lock2: [[5, 3, 18, 32], [31, 24, 8, 2]], float2: [[42, 12, 4], [44, 16, 4]], sub: [[6, 11, 41], [3, 14, 48]] };
+for (const c of CONDS) HALF[c.id].forEach((want, old) => assert.deepEqual(calc(real, find, c, { old: !!old, today: '2026-12-24' }).bins.map(b => b.half), want, c.id));
+assert.deepEqual(calc([s('x', 5, { price: 1000 }), s('y', 5)], x => px({ open: x.name === 'x' ? 1500 : 1499 }), lock, { today: '2026-01-31' }).bins[0].half, 1);
 console.log('조건별 수익률 계산 시험 통과');
