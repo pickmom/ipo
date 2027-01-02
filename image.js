@@ -11,7 +11,7 @@ const Picture = (() => {
     /* extra: 상장사의 실권주·일반공모. 종목 수와 증권사 집계에는 넣지 않는다. */
     const stocks = [...ipos, ...extra], sum = L.summary(month, ipos), [y, m] = month.split('-').map(Number);
     const tally = l => l.map(([b, n]) => b + (n > 1 ? n : '')).join(', ');
-    const words = credit + source + QT + '자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상실권일반신주변경가능예정/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
+    const words = credit + source + QT + '공모주 메이커 by 자산메이커 픽맘' + stocks.map(s => L.label(s) + L.tags(s).join('')).join('') + '환매청상실권일반신주변경가능예정/년월화수목금요일공모주업데이트일반청약종목스팩증권사상환철회차<>*/:,()-.~0123456789';
     await Promise.all([600, 700].map(w => document.fonts.load(`${w} 16px "IBM Plex Sans KR"`, words).catch(() => {})));
     const logo = await load('logo.png');
     const c = document.createElement('canvas'), g = c.getContext('2d');
@@ -49,7 +49,7 @@ const Picture = (() => {
     /* 워터마크: 달력 전체에 대각선으로 한 줄. 일정 막대보다 먼저 그려서 글자를 가리지 않는다. */
     const gridH = hs.reduce((a, b) => a + b, 0);
     const wm = Math.min(CW * 5, gridH * 1000 / 680);
-    g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .055); text('자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
+    g.save(); g.translate(X + CW * 2.5, top + gridH / 2); g.rotate(-32 * Math.PI / 180); font(wm * .04); text('공모주 메이커 by 자산메이커 픽맘', 0, 0, 'rgba(120,95,70,.1)', 'center'); g.restore();
     /* 로고 칸. 증권사 상자가 놓일 자리는 피한다. */
     const spot = L.logoSpot(weeks, (w, c) => !(boxH && inside && w === weeks.length - 1 && c > 1) && !(w === weeks.length - 1 && c === qrCol));
     let yy = top;

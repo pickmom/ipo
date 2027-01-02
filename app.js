@@ -24,11 +24,11 @@ const view = () => { const h = location.hash.slice(1); return h === 'backup' || 
 
 /* ---------- 알림 ---------- */
 let tt;
-function toast(msg, undo) {
+function toast(msg, undo, ms = undo ? 8000 : 3500) {
   const t = $('#toast'); t.replaceChildren(msg);
   if (undo) { const b = document.createElement('button'); b.textContent = '되돌리기'; b.onclick = () => { t.hidePopover(); undo(); }; t.append(b); }
   if (t.matches(':popover-open')) t.hidePopover();
-  t.showPopover(); clearTimeout(tt); tt = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), undo ? 8000 : 3500);
+  t.showPopover(); clearTimeout(tt); tt = setTimeout(() => t.matches(':popover-open') && t.hidePopover(), ms);
 }
 const tryDo = async (fn, ok, undo) => { try { await fn(); if (ok) toast(ok, undo); return true; } catch (e) { console.error(e); toast('저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'); return false; } };
 
@@ -83,7 +83,7 @@ const post = (s, k) => globalThis.Posts?.html(s, k) ?? '', memoMark = s => globa
 const sector = s => globalThis.Sectors?.tag(s) ?? '';
 const lineUp = (s, date) => `<strong>${esc(s.name)}${memoMark(s)}</strong>${date ? `<span class="d">${date}</span>` : ''}<span class="g">${s.price ? `<span class="p"><span class="vh">공모가 </span><i class="${L.priceClass(s)}">${won(s.price)}원</i></span>` : s.low ? `<span class="p"><span class="vh">희망가 </span>${won(s.low)}~${won(s.high)}원</span>` : ''}${s.brokers ? `<span class="k">${esc(L.brokers(s).join(', '))}</span>` : ''}${sector(s)}</span>`;
 /* 종목을 눌러 보도록 알려 주는 안내. 주가와 공시 자료는 공개 사이트에만 있다. */
-const TIP = () => `<p class="tip">${globalThis.Prices ? '종목을 누르면 수요예측 결과, 확약 비율, 유통 물량, 상장 후 주가를 볼 수 있어요.' : '종목을 누르면 자세한 내용을 볼 수 있어요.'}${globalThis.Posts?.any() ? ' 📝 표시는 픽맘의 블로그 글이 있는 종목이에요.' : ''}</p>`;
+const TIP = () => `<p class="tip">${globalThis.Prices ? '종목을 누르면 기관 경쟁률, 수요예측·최종 의무보유확약률, 유통 물량, 상장 후 주가를 볼 수 있어요.' : '종목을 누르면 자세한 내용을 볼 수 있어요.'}${globalThis.Posts?.any() ? ' 📝 표시는 픽맘의 블로그 글이 있는 종목이에요.' : ''}</p>`;
 const MORE = '<span class="more">자세히</span>';
 /* 목록에 미리 보여 주는 숫자 하나. 자료가 없으면 비워 둔다. */
 function keyFig(k, s) {
@@ -106,10 +106,10 @@ function home() {
   ${asOf() ? `<p class="asof">일정 기준: ${asOf()}<br>출처: 금융감독원 DART, 픽맘 정리</p>` : ''}${globalThis.News?.line() ?? ''}${up.sub.first.length || up.list.first.length ? TIP() : ''}<div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
   ${globalThis.Qna?.room() ?? ''}<section class="use"><h2>이렇게 써 보세요</h2>${globalThis.Guide ? '<p><a class="btn" href="#guide">📖 그림으로 보는 사용 설명서</a></p>' : ''}<ol>${[
     ['일정 확인', '달력에서 다가오는 청약을 보고, 계획에 넣어 증거금을 맞춰 봐요.', '<a href="#calendar">달력 보기</a> <a href="#plan">계획 세우기</a>'],
-    ['수요예측 결과', '확정 공모가, 기관 경쟁률, 확약 비율을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
+    ['수요예측 결과', '확정 공모가, 기관 경쟁률, 수요예측 의무보유확약률을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
     ['청약하기', '계좌와 청약 수량을 적어요.', '<button class="lk" data-a="newrec">기록 추가</button>'],
     ['배정 확인', '배정받은 수량을 적어요. 못 받았으면 0을 적어요.', '<a href="#ledger">투자기록 열기</a>'],
-    ['발행실적 확인', '최종 확약과 유통 가능 물량을 보고 매도 계획을 세워요.', '<button class="lk" data-a="goto" data-v="list">상장 종목 보기</button>'],
+    ['발행실적 확인', '최종 의무보유확약률과 유통 가능 물량을 보고 매도 계획을 세워요.', '<button class="lk" data-a="goto" data-v="list">상장 종목 보기</button>'],
     ['상장일 손익', '매도가와 수량을 적으면 순수익이 계산돼요.', '<a href="#ledger">투자기록 열기</a>'],
     ['통계로 돌아보기', '월별, 계좌별 수익을 확인해요.', '<a href="#mystats">통계 보기</a>']
   ].map(([t, d, go]) => `<li><h3>${t}</h3><p>${d}</p><p class="go2">${go}</p></li>`).join('')}</ol></section>
@@ -222,8 +222,7 @@ const row = ({ r, c }) => `<li><button data-a="rec" data-v="${esc(r.id)}"><span>
 
 function tools() {
   const r = rate();
-  return `<section id="backup" class="tools"><h2>백업과 내보내기</h2><p>${WHERE}</p>
-  <ul class="does">${[['json', '백업 파일 받기', '기록과 계획을 통째로 보관하는 파일이에요. 휴대폰과 PC 사이에 옮길 때도 써요.'], ['pick', '백업 불러오기', '받아 둔 백업 파일로 기록을 되살려요.'], ['csv', '엑셀용 파일 받기', '엑셀에서 열어 보는 파일이에요. 사이트로 다시 불러올 수는 없어요.'], ['copy', '표 복사', '파일 없이, 열어 둔 엑셀에 바로 붙여 넣을 때 써요.'], ...(Store.local ? [['recin', '복사한 기록 붙여 넣기', '카카오톡 안에서 적은 기록을 옮겨 올 때 써요.']] : [])].map(([a, t, d]) => `<li><button class="btn" data-a="${a}">${t}</button><span>${d}</span></li>`).join('')}</ul><input type="file" id="file" accept=".json,application/json" hidden>${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
+  return `<section class="tools"><h2>거래세와 매도 수수료 기본값</h2>
   <form id="rates" class="bar"><label>거래세 %<input id="r-tax" inputmode="decimal" value="${r.tax}"></label><label>매도 수수료 %<input id="r-fee" inputmode="decimal" value="${r.fee}"></label><button class="btn">저장</button></form><p class="soft">새 기록에 처음 채워지는 값이에요. 수수료는 증권사마다 다르니 쓰시는 곳에 맞춰 고쳐 주세요. 이미 쓴 기록은 바뀌지 않아요.</p>
   ${S.editor ? '<h2>공개 사이트용 일정 파일</h2><p>종목 일정과 휴일만 들어 있고 투자기록은 들어가지 않아요. 종목 메모와 한 줄 의견은 함께 공개돼요.</p><button class="btn" data-a="sched">일정 파일 받기</button>' : ''}</section>`;
 }
@@ -445,9 +444,9 @@ function demand(s) {
   const dist = (Array.isArray(m.prices) ? m.prices : []).filter(x => AT[x.k] && x.pct > 0).map(x => [AT[x.k], x.pct, isN(x.n) ? `${won(x.n)}건` : '']);
   const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~<wbr>${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
     fig('기관 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, isN(m.count) && `${won(m.count)}건 참여`) +
-    fig('의무보유 확약', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
+    fig('수요예측 의무보유확약률', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
     fig('상장일 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && `${eok(amt)}${s.price ? '' : ' (희망가 상단)'}`, isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>'));
-  return `<section class="rs"><h3>${done ? '수요예측 결과' : '청약 전 체크'}</h3>${post(s, 'demand')}<div class="fg">${figs}</div>${meter('기관이 써낸 가격 <small>신청 수량 기준</small>', dist)}${meter('기간별 확약 신청', period(m.locks))}${company(s)}${src(m.url ? m : c)}</section>`;
+  return `<section class="rs"><h3>${done ? '수요예측 결과' : '청약 전 체크'}</h3>${post(s, 'demand')}<div class="fg">${figs}</div>${meter('기관이 써낸 가격 <small>신청 수량 기준</small>', dist)}${meter('기간별 의무보유확약 신청', period(m.locks))}${company(s)}${src(m.url ? m : c)}</section>`;
 }
 function company(s) {
   const c = s.demand || {}, p = s.price || s.high, row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
@@ -464,11 +463,11 @@ function issue(s) {
   const k = locked(c.locks);
   const amt = isN(c.floatQty) && s.price ? c.floatQty * s.price : null;
   const figs = fig('일반 청약 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, [isN(c.count) && `${won(c.count)}건 청약`, isN(c.equalAvg) && `균등 평균 ${c.equalAvg.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}주`].filter(Boolean).join('<br>')) +
-    fig('최종 의무보유 확약', k && pc(k.pct), ['기관이 배정받은 물량 중', k && k.qty != null && `${won(k.qty)}주`].filter(Boolean).join('<br>')) +
+    fig('최종 의무보유확약률', k && pc(k.pct), ['기관이 배정받은 물량 중', k && k.qty != null && `${won(k.qty)}주`].filter(Boolean).join('<br>')) +
     fig('최종 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && eok(amt), isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>')) +
     fig('기존 주주 물량', isN(c.holdPct) && pc(c.holdPct), [c.holdBase === 'float' ? '상장일 유통 물량 중' : c.holdBase === 'listed' ? '전체 상장 주식 중' : '', isN(c.holdQty) && `${won(c.holdQty)}주`].filter(Boolean).join('<br>'));
   const groups = (Array.isArray(c.alloc) ? c.alloc : []).filter(g => isN(g.pct)).map(g => [esc(g.who), g.pct, isN(g.qty) ? `${won(g.qty)}주` : '']);
-  const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 확약', period(c.locks)) + meter('투자자별 배정', groups);
+  const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 의무보유확약', period(c.locks)) + meter('투자자별 배정', groups);
   return body ? `<section class="rs"><h3>발행실적 결과</h3>${post(s, 'result')}${body}${isN(c.floatQty) ? `<p class="soft">최종 유통 가능 물량은 공시의 유통 가능 주식에서 기관이 의무보유를 약속하고 받은 주식을 빼고, 최종 배정 결과에 맞춰 계산한 값이에요.${isN(c.holdQty) ? ' 기존 주주 물량은 그중 기존 주주가 가진 주식이에요.' : ''}</p>` : ''}${src(c)}</section>` : '';
 }
 /* 보호예수. 줄이 많아 접어 두고, 가장 가까운 해제일만 먼저 보여 준다. */
@@ -742,7 +741,7 @@ function ownerFld(d) {
 function accBox() {
   if (S.demo || !S.setOk) return '';
   const a = acc();
-  return `<section id="accounts" aria-label="계좌 설정"><p>${a.ask ? '가족 계좌도 쓰시나요?' : a.multi ? `<b>계좌 ${a.names.length}개</b> ${a.names.map(esc).join(', ')}` : '계좌 하나만 써요'}</p><button class="btn" data-a="accts">계좌 설정</button></section>`;
+  return `<section id="accounts" aria-label="계좌 설정"><p>${a.ask ? '가족 계좌도 쓰시나요?' : a.multi ? `<b>계좌 ${a.names.length}개</b> ${a.names.map(esc).join(', ')}` : '계좌 하나만 써요'}</p><button class="btn" data-a="accts">계좌 설정</button><button class="btn" data-a="backup" data-v="all">백업</button></section>`;
 }
 /* A: 설정 창의 상태. rows의 was는 고치기 전 이름, next는 저장한 뒤 이어 할 일, back은 잠시 접어 둔 입력창. */
 let A = null;
@@ -808,14 +807,14 @@ async function download(filename, text, type) {
   if (Store.local) {
     /* 아이폰 홈 화면 앱에서는 내려받기 대신 공유 창으로 '파일에 저장'한다. */
     const file = new File([text], filename, { type });
-    if (APP.ios && APP.on && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'AbortError') toast('파일을 저장하지 못했어요.'); } return; }
-    if (APP.inside && (APP.ios || APP.android)) toast(`${APP.inside} 안에서는 파일이 저장되지 않을 수 있어요. ${APP.ios ? 'Safari' : 'Chrome'}에서 열어 주세요.`);
+    if (APP.ios && APP.on && navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); return true; } catch (e) { if (e.name !== 'AbortError') toast('파일을 저장하지 못했어요.'); } return false; }
+    const doubt = APP.inside && (APP.ios || APP.android); if (doubt) toast(`${APP.inside} 안에서는 파일이 저장되지 않을 수 있어요. ${APP.ios ? 'Safari' : 'Chrome'}에서 열어 주세요.`);
     const a = document.createElement('a'), u = URL.createObjectURL(new Blob([text], { type }));
-    a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); return;
+    a.href = u; a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(u), 60000); return !doubt;
   }
   const d = globalThis.claude?.use && await claude.use('downloads').catch(() => null);
   if (!d) return toast('이 화면에서는 파일을 받을 수 없어요. claude.ai에서 페이지를 열어 주세요.');
-  try { await d.save({ filename, data: new Blob([text], { type }) }); } catch (e) { console.error(e); toast('파일을 받지 못했어요.'); }
+  try { await d.save({ filename, data: new Blob([text], { type }) }); return true; } catch (e) { console.error(e); toast('파일을 받지 못했어요.'); }
 }
 const cell = v => { v = String(v ?? ''); if (/^[=+\-@]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
 function csvRows() {
@@ -845,20 +844,39 @@ function cleanStock(s) {
   if (Array.isArray(s.lockups)) o.lockups = s.lockups.map(u => ({ date: DT(u?.date), after: T(u?.after), ...(N(u?.inst) != null ? { inst: u.inst } : {}), qty: N(u?.qty), pct: N(u?.pct) }));
   STOCK.forEach(([k, , t]) => o[k] = t === 'check' ? !!s[k] : t === 'num' ? N(s[k]) : t === 'date' ? DT(s[k]) : T(s[k])); o.post = postUrl(o.post) || ''; return o;
 }
+/* 브라우저는 저장이 끝났는지 알려 주지 않으므로, 어디에서 확인하는지까지 적는다. 아이폰 홈 화면 앱은 고른 곳에 저장된다. */
+const GOT = what => APP.ios && APP.on ? `${what}을 내보냈어요. 고른 곳에 있는지 확인해 주세요.` : `${what}을 내려받았어요. 다운로드 폴더에서 확인해 주세요.`;
+/* 불러오기 결과는 짧은 알림 대신 닫을 때까지 남는 창으로 보여 준다. 파일을 고르고 돌아오는 사이에 알림을 놓치기 쉽다. */
+const said = (ok, title, body, act = '') => { openHTML(`<div class="how rst${ok ? ' ok' : ''}" role="${ok ? 'status' : 'alert'}"><h2 class="big">${title}</h2>${body}</div><div class="bar" style="margin:18px 0 0">${act}<span class="sp"></span><button class="btn${ok ? ' go' : ''}" id="rstx" data-a="close">${ok ? '확인' : '닫기'}</button></div>`); $('#rstx').focus(); return ok; };
+const AGAIN = '<button class="btn go" data-a="pick">다른 파일 고르기</button>', SAFE = () => S.recs.length ? '<p>지금 있는 기록은 그대로예요.</p>' : '';
+/* 되살린 기록 수를 새것, 바뀐 것, 같은 것으로 나눈다. 같은 id의 기록은 파일의 내용으로 바뀐다. */
+function tallyRecs(rs, now) {
+  const old = new Map(now.map(r => [r.id, JSON.stringify(cleanRec(r))])), ids = new Map(rs.map(r => [r.id, r])), t = { add: 0, mod: 0, same: 0 };
+  for (const [id, r] of ids) t[!old.has(id) ? 'add' : old.get(id) === JSON.stringify(r) ? 'same' : 'mod']++;
+  return { ...t, n: ids.size, all: old.size + t.add };
+}
+/* bad가 있으면(붙여 넣기) 잘못된 내용을 창을 바꾸지 않고 그 자리에서 알린다. */
 async function restore(file, bad) {
-  let j; try { j = JSON.parse(await file.text()); } catch { return void toast(bad || '백업 파일을 읽을 수 없어요.'); }
-  if (j?.app !== 'gongmoju' || !Array.isArray(j.records)) return void toast(bad || '이 사이트에서 받은 백업 파일이 아니에요.');
-  const rs = j.records.map(cleanRec).filter(Boolean), ss = $('#withs')?.checked && Array.isArray(j.stocks) ? j.stocks.map(cleanStock).filter(Boolean) : [];
-  const pl = cleanPlan(j.settings?.plan), names = l => [...new Set(l.map(x => x.owner).filter(Boolean))];
+  const no = (title, body) => bad ? (bad(), false) : said(false, title, body + SAFE(), AGAIN);
+  if (!S.recOk || !S.setOk) { toast('기록을 불러오는 중이에요. 잠시 뒤 다시 해 주세요.'); return false; }
+  let j; try { j = JSON.parse((await file.text()).replace(/^\ufeff/, '')); } catch { return no('불러오지 못했어요', `<p>${file.name ? `<b>${esc(file.name)}</b> 파일은` : '고른 파일은'} 백업 파일이 아니거나 내용이 깨졌어요.</p><p>이름이 <b>공모주메이커_백업_날짜.json</b>인 파일을 골라 주세요. 엑셀용 파일(.csv)은 다시 불러올 수 없어요.</p>`); }
+  if (j?.app !== 'gongmoju' || !Array.isArray(j.records)) return no('불러오지 못했어요', '<p>이 사이트에서 받은 백업 파일이 아니에요.</p><p>이름이 <b>공모주메이커_백업_날짜.json</b>인 파일을 골라 주세요.</p>');
+  const rs = j.records.map(cleanRec).filter(Boolean), lost = j.records.length - rs.length, ss = $('#withs')?.checked && Array.isArray(j.stocks) ? j.stocks.map(cleanStock).filter(Boolean) : [];
+  const pl = cleanPlan(j.settings?.plan), names = l => [...new Set(l.map(x => x.owner).filter(Boolean))], plans = pl ? pl.items.length : 0, cash = pl ? pl.cash.length : 0;
   const ac = L.mergeAccounts(L.cleanAccounts(S.set.accounts), L.cleanAccounts(j.settings?.accounts), owners(), names([...rs, ...(pl?.cash || []), ...(pl?.items || [])]));
   if (ac && !ac.multi) for (const r of rs) r.owner ||= ac.names[0];
-  toast('되살리는 중이에요.');
-  return tryDo(async () => {
+  const t = tallyRecs(rs, S.recs);
+  try {
     const set = { ...S.set }, p = P(); if (ac) set.accounts = ac; else delete set.accounts;
     if (pl) set.plan = { cash: [...p.cash.filter(c => !pl.cash.some(x => x.owner === c.owner)), ...pl.cash], items: [...p.items.filter(c => !pl.items.some(x => x.id === c.id)), ...pl.items] };
     await Store.saveRecs(rs); for (const s of ss) await Store.saveStock(s);
-    if (pl || JSON.stringify(set.accounts) !== JSON.stringify(S.set.accounts)) { if (!S.setOk) throw new Error('settings not loaded'); await Store.saveSettings(set); }
-  }, `기록 ${rs.length}건${ss.length ? `과 일정 ${ss.length}종목` : ''}을 되살렸어요.`);
+    if (pl || JSON.stringify(set.accounts) !== JSON.stringify(S.set.accounts)) await Store.saveSettings(set);
+  } catch (e) { console.error(e); return said(false, '불러오기를 마치지 못했어요', '<p>이 기기에 저장하는 중에 멈췄어요. 원래 있던 기록은 지워지지 않았어요.</p><p>잠시 뒤 같은 파일로 한 번 더 불러와 주세요. 여러 번 불러와도 기록이 두 번 들어가지 않아요.</p>', AGAIN); }
+  const warn = lost ? `<p>읽을 수 없는 기록 ${won(lost)}건은 빼고 불러왔어요.</p>` : '';
+  if (!rs.length && !plans && !cash && !ss.length) return said(false, '불러올 기록이 없어요', `<p>백업 파일은 맞지만 안에 기록이 들어 있지 않아요.</p>${warn}${SAFE()}`, AGAIN);
+  const li = (n, a, u = '건') => n ? `<li><span>${a}</span><b>${won(n)}${u}</b></li>` : '';
+  return said(true, '<span aria-hidden="true">✅</span> 불러오기 완료!', `${t.n ? `<p>기록 <b>${won(t.n)}건</b>을 불러왔어요.${t.same === t.n ? ' 모두 이미 있던 기록과 같아서 달라진 것은 없어요.' : ''}</p>` : ''}
+    <ul class="rsl">${t.same === t.n ? '' : li(t.add, '새로 더한 기록') + li(t.mod, '파일 내용으로 바꾼 기록') + li(t.same, '이미 있던 기록')}${li(plans, '청약 계획')}${li(cash, '계좌별 준비 금액')}${li(ss.length, '공모주 일정', '종목')}${t.all === t.add ? '' : li(t.all, '지금 투자기록 모두')}</ul>${warn}`, view() === 'ledger' ? '' : '<button class="btn" data-a="seerec">투자기록 보기</button>');
 }
 
 /* ---------- 동작 ---------- */
@@ -879,8 +897,8 @@ const ACT = {
   retqty(v) { S.ret.one = !!v; render(); },
   demo() { S.demo = sample(); S.ly = S.owner = S.broker = S.q = ''; render(); scrollTo(0, 0); },
   nodemo() { S.demo = null; S.ly = S.owner = S.broker = S.q = ''; render(); },
-  pick() { $('#file').click(); },
-  tobackup() { if (S.form?.dirty) return cancel(); shut(); location.hash === '#backup' ? $('#backup')?.scrollIntoView() : location.hash = 'backup'; },
+  pick() { FILE.click(); }, seerec() { shut(); location.hash = 'ledger'; },
+  tobackup() { S.form?.dirty ? cancel() : ACT.backup('all'); },
   async copy() { try { await navigator.clipboard.writeText(table()); toast('복사했어요. 엑셀에 붙여 넣으면 돼요.'); } catch { toast('복사하지 못했어요. 엑셀용 파일로 받아 주세요.'); } },
   stock: showStock, day: showDay, close: shut, cancel,
   newstock(v) { const e = v ? L.nextBiz(v, 1, isHol) : ''; openForm('stock', { subStart: v || '', subEnd: e }, true); },
@@ -918,9 +936,9 @@ const ACT = {
     if (await tryDo(() => st ? Store.delStock(o.id) : Store.delRec(o.id), `${o.name} ${st ? '일정을' : '기록을'} 지웠어요.`, () => tryDo(() => st ? Store.saveStock(o) : Store.saveRec(o), '되돌렸어요.'))) shut();
   },
   async hol(v) { if (await tryDo(() => Store.saveHolidays({ ...S.hol, [v]: !isHol(v) }), '바꿨어요.')) shut(); },
-  json() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); download(`공모주메이커_백업_${L.today()}.json`, JSON.stringify({ app: 'gongmoju', v: 1, saved: L.today(), records: S.recs, stocks: S.stocks, settings: S.set }, null, 1), 'application/json'); },
+  async json() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); if (await download(`공모주메이커_백업_${L.today()}.json`, JSON.stringify({ app: 'gongmoju', v: 1, saved: L.today(), records: S.recs, stocks: S.stocks, settings: S.set }, null, 1), 'application/json')) toast(GOT('백업 파일'), null, 7000); },
   sched() { download('schedule.json', JSON.stringify({ saved: L.today(), stocks: S.stocks.map(cleanStock).filter(Boolean), holidays: S.hol }, null, 1), 'application/json'); },
-  csv() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); download(`공모주메이커_투자기록_${L.today()}.csv`, csv(), 'text/csv'); }
+  async csv() { if (S.demo) return toast('예시를 닫은 뒤 받아 주세요.'); if (await download(`공모주메이커_투자기록_${L.today()}.csv`, csv(), 'text/csv')) toast(GOT('엑셀용 파일'), null, 7000); }
 };
 document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) ACT[b.dataset.a](b.dataset.v); });
 dlg.addEventListener('cancel', e => { e.preventDefault(); cancel(); });
@@ -963,9 +981,14 @@ dlg.addEventListener('change', e => {
 });
 main.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; if (!e.isComposing) render(); } });
 main.addEventListener('compositionend', e => { if (e.target.id === 'q') { S.q = e.target.value; render(); } });
-main.addEventListener('change', e => { const t = e.target; if (['ly', 'owner', 'broker'].includes(t.id)) { S[t.id] = t.value; render(); } if (t.id === 'sy' || t.id === 'sm') { const m = $('#sm')?.value; location.hash = statTo(t.id === 'sm' ? t.value || $('#sy').value : t.value !== 'all' && m ? t.value + m.slice(4) : t.value); } if (t.id === 'retsort') { S.ret.sort = t.value === 'new' ? 'new' : +t.value; S.ret.all = false; render(); } if (t.id === 'mine') { S.mine = t.checked; render(); } if (t.id === 'file' && t.files[0]) { restore(t.files[0]); t.value = ''; } });
+main.addEventListener('change', e => { const t = e.target; if (['ly', 'owner', 'broker'].includes(t.id)) { S[t.id] = t.value; render(); } if (t.id === 'sy' || t.id === 'sm') { const m = $('#sm')?.value; location.hash = statTo(t.id === 'sm' ? t.value || $('#sy').value : t.value !== 'all' && m ? t.value + m.slice(4) : t.value); } if (t.id === 'retsort') { S.ret.sort = t.value === 'new' ? 'new' : +t.value; S.ret.all = false; render(); } if (t.id === 'mine') { S.mine = t.checked; render(); } });
+/* 파일을 고르는 동안 화면을 다시 그려도 고른 파일을 놓치지 않도록, 고르는 칸은 본문 밖에 하나만 둔다. */
+const FILE = Object.assign(document.createElement('input'), { type: 'file', id: 'file', accept: '.json,application/json', hidden: true });
+document.body.append(FILE); FILE.addEventListener('change', () => { const f = FILE.files[0]; if (f) restore(f).finally(() => { FILE.value = ''; }); });
 addEventListener('recent', () => { if (location.hash === '#holding') render(); });
-addEventListener('hashchange', () => { render(); location.hash === '#backup' ? $('#backup')?.scrollIntoView() : scrollTo(0, 0); });
+/* 백업하러 가기 링크(#backup): 투자기록을 열고 백업 창을 띄운다. 기록을 다 읽은 뒤에 연다. */
+const toBackup = () => { if (location.hash !== '#backup' || !S.recOk || !S.setOk) return; history.replaceState(null, '', '#ledger'); ACT.backup('all'); };
+addEventListener('hashchange', () => { render(); scrollTo(0, 0); toBackup(); });
 
 /* ---------- 홈 화면 앱 (공개 사이트에서만) ---------- */
 const APP = {
@@ -983,7 +1006,7 @@ const instQr = () => { const n = INSTQR.length, d = INSTQR.map((r, y) => Array.f
 ACT.install = async () => {
   if (APP.ask && MOB()) { const p = APP.ask; APP.ask = null; p.prompt(); if ((await p.userChoice).outcome === 'accepted') ACT.noinstall(); return; }
   if (APP.inside && (APP.ios || APP.android)) return leave('설치할 수 없어요.');
-  const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b>를 눌러요. 아이폰마다 자리가 달라요.<ul><li>주소창 왼쪽에 줄 세 개가 있으면 그것을 누르고 <b>공유</b> (최신 iOS 27)</li><li>주소창 옆에 점 세 개가 있으면 그것을 누르고 <b>공유</b></li><li>네모에 위쪽 화살표가 보이면 바로 누르기</li></ul></li><li>목록을 내려 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 <b>더 보기</b>를 먼저 눌러 보세요. 끝까지 없으면 맨 아래 <b>동작 편집</b>에서 넣을 수 있어요.</li><li><b>웹 앱으로 열기</b>가 보이면 켜고 <b>추가</b>를 눌러요.</li><li>홈 화면에 생긴 아이콘으로 열어 기록을 적어요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. 그래서 먼저 설치하고, 기록은 설치한 앱에서 적어 주세요. Safari에 쓴 기록이 있다면 투자기록 아래 "백업 파일 받기"로 저장한 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
+  const ios = `<section><h2>아이폰</h2><ol><li><b>Safari</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Safari에 붙여 넣어요.</li><li><b>공유</b>를 눌러요. 아이폰마다 자리가 달라요.<ul><li>주소창 왼쪽에 줄 세 개가 있으면 그것을 누르고 <b>공유</b> (최신 iOS 27)</li><li>주소창 옆에 점 세 개가 있으면 그것을 누르고 <b>공유</b></li><li>네모에 위쪽 화살표가 보이면 바로 누르기</li></ul></li><li>목록을 내려 <b>홈 화면에 추가</b>를 눌러요. 안 보이면 <b>더 보기</b>를 먼저 눌러 보세요. 끝까지 없으면 맨 아래 <b>동작 편집</b>에서 넣을 수 있어요.</li><li><b>웹 앱으로 열기</b>가 보이면 켜고 <b>추가</b>를 눌러요.</li><li>홈 화면에 생긴 아이콘으로 열어 기록을 적어요.</li></ol><p class="sum">아이폰은 Safari와 홈 화면 앱의 기록을 <b>따로 저장</b>해요. 그래서 먼저 설치하고, 기록은 설치한 앱에서 적어 주세요. Safari에 쓴 기록이 있다면 투자기록 위쪽 "백업"에서 백업 파일을 받은 뒤, 홈 화면 앱에서 "백업 불러오기"로 옮겨 주세요.</p></section>`;
   const and = `<section><h2>안드로이드</h2><ol><li><b>Chrome</b>에서 이 사이트를 열어요. 네이버나 카카오톡 안에서 열렸다면 주소를 복사해 Chrome에 붙여 넣어요.</li><li>오른쪽 위 <b>⋮</b> 메뉴를 눌러요.</li><li><b>설치 및 바로가기 만들기</b>를 눌러요. <b>홈 화면에 추가</b>나 <b>앱 설치</b>라고 나오기도 해요.</li><li><b>설치</b>를 눌러요. 확인 창이 나오면 한 번 더 눌러요.</li><li>홈 화면에 생긴 아이콘으로 열어 기록을 적어요.</li></ol><p class="soft">Chrome에 쓴 기록은 설치한 앱에서도 그대로 보여요.</p></section>`;
   openHTML(`<div class="how"><h2 class="big">휴대폰에 앱처럼 설치하기</h2>${MOB() ? '' : `<div class="iqr">${instQr()}<p><b>휴대폰 카메라로 QR을 찍어 주세요.</b><br>휴대폰에서 사이트가 열리면서 설치 방법이 나와요. PC에서는 설치하지 않고 지금처럼 쓰시면 돼요.</p></div>`}${APP.ios ? ios : APP.android ? and : `<details><summary>QR을 찍을 수 없다면 설치 순서 보기</summary>${and + ios}</details>`}<p>휴대폰 앱과 PC의 기록은 서로 이어지지 않아요. <button class="lk" data-a="tosave">기록 저장 안내 자세히 보기</button></p></div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn go" data-a="close">닫기</button></div>`);
 };
@@ -994,7 +1017,7 @@ function leave(why) {
   const menu = !kakao ? [`화면 위나 아래에서 <b>⋮</b>, <b>…</b>, <b>공유</b> 가운데 하나를 눌러요.`, `<b>다른 브라우저로 열기</b>나 <b>${to}</b>를 골라요.`]
     : APP.ios ? ['화면 <b>오른쪽 아래 공유 버튼</b>을 눌러요.', '목록에서 <b>Safari</b>를 골라요. 안 보이면 <b>더 보기</b>를 눌러 보세요.'] : ['화면 <b>오른쪽 아래 ⋮</b>를 눌러요.', '<b>다른 브라우저로 열기</b>를 눌러요. 고르는 창이 나오면 <b>Chrome</b>을 골라요.'];
   const back = location.hash; history.replaceState(null, '', '#install'); dlg.addEventListener('close', () => { if (location.hash === '#install') history.replaceState(null, '', back || '#home'); }, { once: true });
-  openHTML(`<div class="how"><h2 class="big">먼저 ${to}에서 열기</h2><p>지금은 ${APP.inside} 안에서 열려 있어서 ${why} ${to}에서 열면 설치 방법이 이어서 나와요. <b>기록은 설치한 앱을 열어 그 안에서 적어 주세요.</b></p>${kakao || APP.android ? `<p><button class="btn go" data-a="goout">${to === 'Chrome' ? 'Chrome으로 열기' : '다른 브라우저로 열기'}</button></p>` : ''}<section><h2>${kakao || APP.android ? '버튼이 안 되면' : '여는 방법'}</h2><ol>${menu.map(x => `<li>${x}</li>`).join('')}<li>그래도 안 되면 아래 <b>사이트 주소 복사</b>를 누르고, ${to}를 열어 주소창에 붙여 넣어요.</li></ol></section>${n || plan ? `<section class="keep"><p><b>여기에 적은 ${n ? `기록 ${n}건` : '계획'}은 따로 옮겨야 해요.</b> 설치를 마친 뒤 이 화면으로 돌아와 <b>내 기록 복사</b>를 눌러요. 그다음 설치한 앱의 <b>투자기록</b> 맨 아래에서 <b>복사한 기록 붙여 넣기</b>를 누르면 돼요.</p><button class="btn" data-a="recout">내 기록 복사</button></section>` : ''}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+  openHTML(`<div class="how"><h2 class="big">먼저 ${to}에서 열기</h2><p>지금은 ${APP.inside} 안에서 열려 있어서 ${why} ${to}에서 열면 설치 방법이 이어서 나와요. <b>기록은 설치한 앱을 열어 그 안에서 적어 주세요.</b></p>${kakao || APP.android ? `<p><button class="btn go" data-a="goout">${to === 'Chrome' ? 'Chrome으로 열기' : '다른 브라우저로 열기'}</button></p>` : ''}<section><h2>${kakao || APP.android ? '버튼이 안 되면' : '여는 방법'}</h2><ol>${menu.map(x => `<li>${x}</li>`).join('')}<li>그래도 안 되면 아래 <b>사이트 주소 복사</b>를 누르고, ${to}를 열어 주소창에 붙여 넣어요.</li></ol></section>${n || plan ? `<section class="keep"><p><b>여기에 적은 ${n ? `기록 ${n}건` : '계획'}은 따로 옮겨야 해요.</b> 설치를 마친 뒤 이 화면으로 돌아와 <b>내 기록 복사</b>를 눌러요. 그다음 설치한 앱의 <b>투자기록</b> 위쪽 <b>백업</b>에서 <b>복사한 기록 붙여 넣기</b>를 누르면 돼요.</p><button class="btn" data-a="recout">내 기록 복사</button></section>` : ''}</div><div class="bar" style="margin:14px 0 0"><button class="btn" data-a="link">사이트 주소 복사</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
 }
 /* 다른 앱 안에서 기록이나 계획을 처음 추가할 때 한 번만, 설치부터 하도록 권한다. 원하면 그대로 적을 수 있다. */
 let advised = false;
@@ -1019,15 +1042,20 @@ async function clip(text) {
 }
 /* 파일을 받을 수 없는 곳에서 기록을 글자로 옮긴다. 내용은 일정만 뺀 백업 파일과 같다. */
 ACT.recout = async () => toast(await clip(JSON.stringify({ app: 'gongmoju', v: 1, saved: L.today(), records: S.recs, settings: S.set })) ? '기록을 복사했어요. 이제 설치한 앱에서 붙여 넣어 주세요.' : '복사하지 못했어요. 기록은 그대로 있어요.');
-ACT.recin = () => openHTML('<h2>복사한 기록 붙여 넣기</h2><p>카카오톡 같은 앱 안에서 <b>내 기록 복사</b>를 누른 뒤, 아래 칸을 길게 눌러 붙여 넣어 주세요. 지금 있는 기록은 그대로 두고 더해요.</p><textarea id="recin" rows="5" aria-label="복사한 기록" style="width:100%"></textarea><div class="bar" style="margin:14px 0 0"><button class="btn go" data-a="recput">기록 옮기기</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>');
-ACT.recput = async () => { const v = $('#recin').value.trim(); if (!v) return toast('복사한 기록을 먼저 붙여 넣어 주세요.'); if (await restore({ text: async () => v }, '붙여 넣은 내용이 기록이 아니에요. 다시 복사해 주세요.')) shut(); };
-/* 첫 화면의 백업하기. 다른 앱 안에서는 파일을 받을 수 없어 옮기는 방법을 먼저 보여 준다. */
-ACT.backup = () => {
+ACT.recin = () => openHTML('<h2>복사한 기록 붙여 넣기</h2><p>카카오톡 같은 앱 안에서 <b>내 기록 복사</b>를 누른 뒤, 아래 칸을 길게 눌러 붙여 넣어 주세요. 지금 있는 기록은 그대로 두고 더해요.</p><textarea id="recin" rows="5" aria-label="복사한 기록" style="width:100%"></textarea><p class="err" id="err" role="alert"></p><div class="bar" style="margin:14px 0 0"><button class="btn go" data-a="recput">기록 옮기기</button><span class="sp"></span><button class="btn" data-a="close">닫기</button></div>');
+ACT.recput = () => { const v = $('#recin').value.trim(), say = m => { $('#err').textContent = m; }; if (!v) return say('복사한 기록을 먼저 붙여 넣어 주세요.'); return restore({ text: async () => v }, () => say('붙여 넣은 내용이 기록이 아니에요. 카카오톡 화면에서 내 기록 복사를 다시 눌러 주세요.')); };
+/* 백업 창. 첫 화면의 백업하기와 투자기록 위쪽의 백업이 함께 쓴다. 다른 앱 안에서는 파일을 받을 수 없어, 첫 화면에서는 옮기는 방법을 먼저 보여 준다. */
+ACT.backup = v => {
   if (S.demo) ACT.nodemo();
   if (!S.recOk || !S.setOk) return toast('기록을 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요.');
-  if (APP.inside && MOB() && !APP.on) return leave('백업 파일이 저장되지 않을 수 있어요.');
-  const n = S.recs.length, plan = (S.set.plan?.items?.length || 0) + (S.set.plan?.cash?.length || 0);
-  openHTML(`<div class="how"><h2 class="big">백업하기</h2>${n || plan ? `<p>${n ? `지금까지 적은 <b>기록 ${won(n)}건</b>${plan ? '과 계획' : ''}` : '적어 둔 <b>계획</b>'}을 파일 하나로 저장해요. 휴대폰을 바꾸거나 기록이 지워졌을 때 이 파일로 되살릴 수 있어요.</p>${APP.ios && APP.on ? '<p>창이 나오면 <b>파일에 저장</b>을 골라 주세요.</p>' : ''}` : '<p>아직 적은 기록이 없어요. 첫 기록을 적은 뒤에 백업해 주세요.</p>'}<p>받아 둔 백업 파일이 있다면 <button class="lk" data-a="tobackup">백업 불러오기</button></p></div><div class="bar" style="margin:16px 0 0">${n || plan ? '<button class="btn go" data-a="json">백업 파일 받기</button>' : '<button class="btn go" data-a="newrec">기록 추가</button>'}<span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
+  if (v !== 'all' && APP.inside && MOB() && !APP.on) return leave('백업 파일이 저장되지 않을 수 있어요.');
+  const n = S.recs.length, plan = (S.set.plan?.items?.length || 0) + (S.set.plan?.cash?.length || 0), any = n || plan;
+  const has = n ? `<b>기록 ${won(n)}건</b>${plan ? '과 계획' : ''}` : '<b>계획</b>', list = l => `<ul class="does">${l.map(([a, t, d, k]) => `<li><button class="btn${k ? ' go' : ''}" data-a="${a}">${t}</button><span>${d}</span></li>`).join('')}</ul>`;
+  openHTML(`<div class="how bkw"><h2 class="big">백업</h2><p>${!any ? `아직 적은 기록이 없어요. 받아 둔 백업 파일이 있으면 불러와 주세요.` : Store.local ? `지금까지 적은 ${has}은 ${PLACE()}에만 있어요. 휴대폰을 바꾸거나 기록이 지워져도 되살릴 수 있게 가끔 파일로 받아 두세요.` : `지금까지 적은 ${has}을 파일로 보관할 수 있어요.`}</p>
+  ${list([...(any ? [['json', '백업 파일 받기', `기록과 계획을 파일 하나로 저장해요.${APP.ios && APP.on ? ' 창이 나오면 <b>파일에 저장</b>을 골라 주세요.' : ''}`, 1]] : []), ['pick', '백업 불러오기', `받아 둔 백업 파일로 기록을 되살려요.${any ? ' 지금 있는 기록에 더해져요.' : ''}`, !any]])}
+  ${S.editor ? '<label class="ck"><input type="checkbox" id="withs">백업을 불러올 때 공모주 일정도 되돌리기</label>' : ''}
+  ${n ? `<h3>엑셀로 보기</h3>${list([['csv', '엑셀용 파일 받기', '엑셀에서 열어 보는 파일이에요. 다시 불러올 수는 없어요.'], ['copy', '표 복사', '열어 둔 엑셀에 바로 붙여 넣어요.']])}` : ''}
+  ${Store.local ? `<h3>카카오톡 안에서 적은 기록</h3>${list([['recin', '복사한 기록 붙여 넣기', '카카오톡에서 연 화면에 적은 기록을 옮겨 와요.']])}` : ''}</div><div class="bar" style="margin:16px 0 0">${any ? '' : '<button class="btn" data-a="newrec">기록 추가</button>'}<span class="sp"></span><button class="btn" data-a="close">닫기</button></div>`);
 };
 ACT.tosave = () => { shut(); location.hash = 'guide-help'; };
 ACT.noinstall = () => { seen('1'); $('#inst')?.remove(); };
@@ -1062,7 +1090,7 @@ globalThis.Report?.on({ draw: () => { if (S.stocks.length) upd({}); } });
 globalThis.LockStats?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); } });
 globalThis.Sectors?.on({ stocks: () => S.stocks, draw: () => { if (S.stocks.length) upd({}); }, show: showStock });
 globalThis.Prices?.load?.then(() => { if (S.stocks.length) upd({}); });
-const upd = o => { Object.assign(S, o); if (!typing()) render(); };
+const upd = o => { Object.assign(S, o); if (!typing()) render(); toBackup(); };
 function start(saved) {
   const keep = ['month', 'kinds', 'mine', 'q', 'ly', 'owner', 'broker', 'form'];
   for (const k of keep) if (saved?.[k] != null) S[k] = saved[k];
