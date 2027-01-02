@@ -83,7 +83,7 @@ const post = (s, k) => globalThis.Posts?.html(s, k) ?? '', memoMark = s => globa
 const sector = s => globalThis.Sectors?.tag(s) ?? '';
 const lineUp = (s, date) => `<strong>${esc(s.name)}${memoMark(s)}</strong>${date ? `<span class="d">${date}</span>` : ''}<span class="g">${s.price ? `<span class="p"><span class="vh">공모가 </span><i class="${L.priceClass(s)}">${won(s.price)}원</i></span>` : s.low ? `<span class="p"><span class="vh">희망가 </span>${won(s.low)}~${won(s.high)}원</span>` : ''}${s.brokers ? `<span class="k">${esc(L.brokers(s).join(', '))}</span>` : ''}${sector(s)}</span>`;
 /* 종목을 눌러 보도록 알려 주는 안내. 주가와 공시 자료는 공개 사이트에만 있다. */
-const TIP = () => `<p class="tip">${globalThis.Prices ? '종목을 누르면 수요예측 결과, 확약 비율, 유통 물량, 상장 후 주가를 볼 수 있어요.' : '종목을 누르면 자세한 내용을 볼 수 있어요.'}${globalThis.Posts?.any() ? ' 📝 표시는 픽맘의 블로그 글이 있는 종목이에요.' : ''}</p>`;
+const TIP = () => `<p class="tip">${globalThis.Prices ? '종목을 누르면 기관 경쟁률, 수요예측·최종 의무보유확약률, 유통 물량, 상장 후 주가를 볼 수 있어요.' : '종목을 누르면 자세한 내용을 볼 수 있어요.'}${globalThis.Posts?.any() ? ' 📝 표시는 픽맘의 블로그 글이 있는 종목이에요.' : ''}</p>`;
 const MORE = '<span class="more">자세히</span>';
 /* 목록에 미리 보여 주는 숫자 하나. 자료가 없으면 비워 둔다. */
 function keyFig(k, s) {
@@ -106,10 +106,10 @@ function home() {
   ${asOf() ? `<p class="asof">일정 기준: ${asOf()}<br>출처: 금융감독원 DART, 픽맘 정리</p>` : ''}${globalThis.News?.line() ?? ''}${up.sub.first.length || up.list.first.length ? TIP() : ''}<div class="next soon">${list('n-sub', '다가오는 청약', up.sub, 'subStart', '아직 등록된 청약 일정이 없어요. 새 일정이 나오면 여기에 보여 드려요.')}${list('n-list', '다가오는 상장', up.list, 'listing', '아직 등록된 상장 일정이 없어요.')}</div>
   ${globalThis.Qna?.room() ?? ''}<section class="use"><h2>이렇게 써 보세요</h2>${globalThis.Guide ? '<p><a class="btn" href="#guide">📖 그림으로 보는 사용 설명서</a></p>' : ''}<ol>${[
     ['일정 확인', '달력에서 다가오는 청약을 보고, 계획에 넣어 증거금을 맞춰 봐요.', '<a href="#calendar">달력 보기</a> <a href="#plan">계획 세우기</a>'],
-    ['수요예측 결과', '확정 공모가, 기관 경쟁률, 확약 비율을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
+    ['수요예측 결과', '확정 공모가, 기관 경쟁률, 수요예측 의무보유확약률을 확인해요.', '<button class="lk" data-a="goto" data-v="sub">청약 종목 보기</button>'],
     ['청약하기', '계좌와 청약 수량을 적어요.', '<button class="lk" data-a="newrec">기록 추가</button>'],
     ['배정 확인', '배정받은 수량을 적어요. 못 받았으면 0을 적어요.', '<a href="#ledger">투자기록 열기</a>'],
-    ['발행실적 확인', '최종 확약과 유통 가능 물량을 보고 매도 계획을 세워요.', '<button class="lk" data-a="goto" data-v="list">상장 종목 보기</button>'],
+    ['발행실적 확인', '최종 의무보유확약률과 유통 가능 물량을 보고 매도 계획을 세워요.', '<button class="lk" data-a="goto" data-v="list">상장 종목 보기</button>'],
     ['상장일 손익', '매도가와 수량을 적으면 순수익이 계산돼요.', '<a href="#ledger">투자기록 열기</a>'],
     ['통계로 돌아보기', '월별, 계좌별 수익을 확인해요.', '<a href="#mystats">통계 보기</a>']
   ].map(([t, d, go]) => `<li><h3>${t}</h3><p>${d}</p><p class="go2">${go}</p></li>`).join('')}</ol></section>
@@ -444,9 +444,9 @@ function demand(s) {
   const dist = (Array.isArray(m.prices) ? m.prices : []).filter(x => AT[x.k] && x.pct > 0).map(x => [AT[x.k], x.pct, isN(x.n) ? `${won(x.n)}건` : '']);
   const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~<wbr>${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
     fig('기관 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, isN(m.count) && `${won(m.count)}건 참여`) +
-    fig('의무보유 확약', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
+    fig('수요예측 의무보유확약률', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
     fig('상장일 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && `${eok(amt)}${s.price ? '' : ' (희망가 상단)'}`, isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>'));
-  return `<section class="rs"><h3>${done ? '수요예측 결과' : '청약 전 체크'}</h3>${post(s, 'demand')}<div class="fg">${figs}</div>${meter('기관이 써낸 가격 <small>신청 수량 기준</small>', dist)}${meter('기간별 확약 신청', period(m.locks))}${company(s)}${src(m.url ? m : c)}</section>`;
+  return `<section class="rs"><h3>${done ? '수요예측 결과' : '청약 전 체크'}</h3>${post(s, 'demand')}<div class="fg">${figs}</div>${meter('기관이 써낸 가격 <small>신청 수량 기준</small>', dist)}${meter('기간별 의무보유확약 신청', period(m.locks))}${company(s)}${src(m.url ? m : c)}</section>`;
 }
 function company(s) {
   const c = s.demand || {}, p = s.price || s.high, row = (k, v) => v ? `<dt>${k}</dt><dd>${v}</dd>` : '';
@@ -463,11 +463,11 @@ function issue(s) {
   const k = locked(c.locks);
   const amt = isN(c.floatQty) && s.price ? c.floatQty * s.price : null;
   const figs = fig('일반 청약 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, [isN(c.count) && `${won(c.count)}건 청약`, isN(c.equalAvg) && `균등 평균 ${c.equalAvg.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}주`].filter(Boolean).join('<br>')) +
-    fig('최종 의무보유 확약', k && pc(k.pct), ['기관이 배정받은 물량 중', k && k.qty != null && `${won(k.qty)}주`].filter(Boolean).join('<br>')) +
+    fig('최종 의무보유확약률', k && pc(k.pct), ['기관이 배정받은 물량 중', k && k.qty != null && `${won(k.qty)}주`].filter(Boolean).join('<br>')) +
     fig('최종 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && eok(amt), isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>')) +
     fig('기존 주주 물량', isN(c.holdPct) && pc(c.holdPct), [c.holdBase === 'float' ? '상장일 유통 물량 중' : c.holdBase === 'listed' ? '전체 상장 주식 중' : '', isN(c.holdQty) && `${won(c.holdQty)}주`].filter(Boolean).join('<br>'));
   const groups = (Array.isArray(c.alloc) ? c.alloc : []).filter(g => isN(g.pct)).map(g => [esc(g.who), g.pct, isN(g.qty) ? `${won(g.qty)}주` : '']);
-  const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 확약', period(c.locks)) + meter('투자자별 배정', groups);
+  const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 의무보유확약', period(c.locks)) + meter('투자자별 배정', groups);
   return body ? `<section class="rs"><h3>발행실적 결과</h3>${post(s, 'result')}${body}${isN(c.floatQty) ? `<p class="soft">최종 유통 가능 물량은 공시의 유통 가능 주식에서 기관이 의무보유를 약속하고 받은 주식을 빼고, 최종 배정 결과에 맞춰 계산한 값이에요.${isN(c.holdQty) ? ' 기존 주주 물량은 그중 기존 주주가 가진 주식이에요.' : ''}</p>` : ''}${src(c)}</section>` : '';
 }
 /* 보호예수. 줄이 많아 접어 두고, 가장 가까운 해제일만 먼저 보여 준다. */

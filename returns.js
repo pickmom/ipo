@@ -95,7 +95,7 @@ const Returns = (() => {
   const TOPICS = [{ id: 'returns', name: '균등 배정 수익률', view: returns }, ...(globalThis.Ranges?.live().length ? [{ id: 'range', name: '조건별 수익률', view: Ranges.view }] : []), ...(globalThis.Trends ? [{ id: 'monthly', name: '월별 추이', view: Trends.monthView }, { id: 'timing', name: '매도 시점', view: Trends.timeView }, { id: 'allot', name: '배정 수량', view: Trends.allotView }] : []), ...(globalThis.Sectors ? [{ id: 'sectors', name: '섹터별', view: (stocks, set, rest) => Sectors.view(stocks, rest) }] : []), ...(globalThis.LockStats ? [{ id: 'lockup', name: '보호예수', view: stocks => LockStats.view(stocks) }] : [])];
   /* 주제를 묶는 이름과 한 줄 설명. 주제를 더하면 여기 한 묶음에도 넣는다. 묶음에 없는 주제는 마지막 묶음 뒤 '그 밖에'에 나온다. */
   const GROUPS = [['수익률', ['returns', 'monthly', 'sectors', 'range']], ['매도 참고', ['timing', 'lockup']], ['청약 참고', ['allot']]];
-  const ABOUT = { returns: '균등으로 받아 팔았다면 얼마를 벌었을까', monthly: '어느 달에 상장한 종목이 많이 올랐을까', sectors: '어떤 업종과 테마가 많이 올랐을까', range: '확약과 경쟁률에 따라 수익률이 달랐을까', timing: '시초가와 장마감 중 언제 파는 게 나았을까', lockup: '보호예수가 풀린 날 주가는 어땠을까', allot: '균등으로 보통 몇 주를 받았을까' };
+  const ABOUT = { returns: '균등으로 받아 팔았다면 얼마를 벌었을까', monthly: '어느 달에 상장한 종목이 많이 올랐을까', sectors: '어떤 업종과 테마가 많이 올랐을까', range: '의무보유확약, 경쟁률에 따라 달랐을까', timing: '시초가와 장마감 중 언제 파는 게 나았을까', lockup: '보호예수가 풀린 날 주가는 어땠을까', allot: '균등으로 보통 몇 주를 받았을까' };
   function groups() {
     const l = GROUPS.map(([name, ids]) => [name, ids.map(id => TOPICS.find(t => t.id === id)).filter(Boolean)]), rest = TOPICS.filter(t => !GROUPS.some(g => g[1].includes(t.id)));
     return [...l, ['그 밖에', rest]].filter(g => g[1].length);

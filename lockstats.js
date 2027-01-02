@@ -46,8 +46,8 @@ const LockStats = (() => {
     pct: { name: '풀리는 물량', head: '전체 주식 중<br>풀린 비율', out: '풀리는 물량을 공시에서 다 확인하지 못해', bands: band('pct', [1, 5, 10], ['1% 미만', '1~5%', '5~10%', '10% 이상']) },
     pos: { name: '공모가 대비 주가', head: '해제 전날<br>공모가 대비', out: '공모가를 몰라', bands: band('pos', [0, 50, 100], ['공모가 아래', '0~50% 위', '50~100% 위', '100% 넘게 위']) },
     rate: { name: '기관 경쟁률', head: '수요예측<br>기관 경쟁률', out: '기관 경쟁률을 확인하지 못해', bands: band('rate', [500, 1000], ['500 미만', '500~1,000', '1,000 이상']) },
-    held: { name: '기관 확약', head: '배정 물량 중<br>확약 비율', out: '확약 비율을 확인하지 못해', bands: band('held', [10, 40], ['10% 미만', '10~40%', '40% 이상']) },
-    good: { name: '경쟁률과 확약 함께', head: '1,000 이상,<br>40% 이상', out: '경쟁률이나 확약 비율을 확인하지 못해', bands: [['둘 다 해당', 2], ['하나만 해당', 1], ['둘 다 아님', 0]].map(([name, n]) => ({ name, has: x => both(x) && strong(x) === n })) }
+    held: { name: '최종 의무보유확약률', head: '최종<br>의무보유<br>확약률', out: '최종 의무보유확약률을 확인하지 못해', bands: band('held', [10, 40], ['10% 미만', '10~40%', '40% 이상']) },
+    good: { name: '기관 경쟁률과 최종 의무보유확약률', head: '1,000 이상,<br>40% 이상', out: '기관 경쟁률이나 최종 의무보유확약률을 확인하지 못해', bands: [['둘 다 해당', 2], ['하나만 해당', 1], ['둘 다 아님', 0]].map(([name, n]) => ({ name, has: x => both(x) && strong(x) === n })) }
   };
   /* 날마다의 중앙값. chart에 맞춰 { r, m }으로 낸다. */
   const flow = l => { const p = l.filter(x => x.path); return p.length ? p[0].path.map((_, i) => ({ r: median(p.map(x => x.path[i])), m: median(p.map(x => x.mpath[i])) })) : []; };
@@ -115,7 +115,7 @@ const LockStats = (() => {
   /* 종목마다 공모가, 세 시점의 주가, 등락률. 맨 끝의 버튼 줄(.bar)은 부르는 쪽에서 닫는다. by로 나눈 값이 기본 줄에 없으면 덧붙인다. */
   function table(l, sort, whole, pick, more, by) {
     const all = [...l].sort((a, b) => ORDER[sort][1](a, b) || a.name.localeCompare(b.name, 'ko')), show = whole ? all : all.slice(0, FIRST);
-    const extra = x => [['rate', 'good'].includes(by) && x.rate != null && `경쟁률 ${won(x.rate)}`, ['held', 'good'].includes(by) && x.held != null && `확약 ${+x.held.toFixed(1)}%`].filter(Boolean).map(t => ` · <i>${t}</i>`).join('');
+    const extra = x => [['rate', 'good'].includes(by) && x.rate != null && `경쟁률 ${won(x.rate)}`, ['held', 'good'].includes(by) && x.held != null && `최종 의무보유확약률 ${+x.held.toFixed(1)}%`].filter(Boolean).map(t => ` · <i>${t}</i>`).join('');
     return `<label class="sort" for="${pick}">순서<select id="${pick}">${Object.entries(ORDER).map(([v, [t]]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
     <p>해제일의 등락률은 5일 전과, 10일 후의 등락률은 해제일과 비교한 값이에요.</p>
     <p class="unit">주가는 장마감, 원</p><table class="sct lks-p"><thead><tr><th scope="col">종목</th><th scope="col">5일 전</th><th scope="col">해제일</th><th scope="col">10일 후</th><th scope="col">지수</th></tr></thead><tbody>${show.map(x => `<tr><th scope="row"><button class="lk" data-a="stock" data-v="${esc(x.id)}">${esc(x.name)}</button>${offer(x)}<small>${ymd(x.date)} 해제${x.pct == null ? '' : ` · <i>${share(x.pct)} 풀림</i>`}${x.pos == null ? '' : ` · <i>전날 공모가 대비 ${text(x.pos)}%</i>`}${extra(x)}${x.moved ? '<br>이 기간에 무상증자 등이 있어 등락률은 맞춰서 계산했어요.' : ''}</small><button class="lk ct dyb" id="${pick}-${esc(x.id)}-${esc(x.after)}" data-ls="days" data-v="${esc(x.id)}/${esc(x.after)}" aria-expanded="${OPEN.has(`${x.id}/${x.after}`)}">${OPEN.has(`${x.id}/${x.after}`) ? '날짜별 주가 접기' : '날짜별 주가 보기'}</button></th>${at(x.won[0])}${at(x.won[1], x.pre)}${at(x.won[2], x.post)}${at(null, x.mpost)}</tr>${OPEN.has(`${x.id}/${x.after}`) ? each16(x) : ''}`).join('')}</tbody></table>
@@ -129,7 +129,7 @@ const LockStats = (() => {
     <div class="bar"><button class="btn" id="lks-long" data-ls="long" data-v="${X.long ? '' : '1'}">${X.long ? '5일 후까지만 보기' : '10일 후까지 모두 보기'}</button></div>
     <p class="more2">전날 대비를 모두 더해도 5일 전 대비와 같지 않아요. 날마다 한가운데 있는 종목이 달라서예요.</p>`;
   }
-  const WHAT = { pct: '전체 주식 가운데 그때 풀린 비율로 나눈 종목이에요.', pos: '해제 전날 주가가 공모가보다 얼마나 높거나 낮았는지로 나눈 종목이에요.', rate: '수요예측 때 기관 경쟁률로 나눈 종목이에요.', held: '기관이 배정받은 물량 중 의무보유 확약 비율로 나눈 종목이에요.', good: '기관 경쟁률 1,000 대 1 이상, 확약 40% 이상에 해당하는지로 나눈 종목이에요.' };
+  const WHAT = { pct: '전체 주식 가운데 그때 풀린 비율로 나눈 종목이에요.', pos: '해제 전날 주가가 공모가보다 얼마나 높거나 낮았는지로 나눈 종목이에요.', rate: '수요예측 때 기관 경쟁률로 나눈 종목이에요.', held: '기관이 배정받은 물량으로 계산한 최종 의무보유확약률로 나눈 종목이에요.', good: '기관 경쟁률 1,000 대 1 이상, 최종 의무보유확약률 40% 이상에 해당하는지로 나눈 종목이에요.' };
   function casebox() {
     const o = LISTS.get(D.id), d = document.querySelector('#dlg'); if (!o) return;
     const t = sum(o.list), say = v => isN(v) ? `<b class="${v > 0 ? 'up' : v < 0 ? 'down' : ''}">${text(v)}%</b>` : '-';
@@ -160,7 +160,7 @@ const LockStats = (() => {
     ${days(now)}
     <h4>조건별로 나눠 보기</h4><div class="seg" role="group" aria-label="나누는 조건">${Object.entries(SPLIT).map(([k, v]) => press('by', k, k === X.by, v.name)).join('')}</div>
     <p class="unit">%, ${X.net ? '지수를 뺀 값' : '주가 그대로'}</p><table class="sct">${heads(cut.head)}<tbody>${line(`${esc(X.after)} 전체`, sum(now, X.net), count('c-all', now, `상장 ${X.after} 해제`, '이 시점에 보호예수가 풀린 종목 전체예요.', X.by), ' class="avg"')}${groups.map(([n, g, on], i) => line(n, g, count(`c-${i}`, on, `상장 ${X.after} 해제 · ${cut.name}: ${n}`, WHAT[X.by], X.by))).join('')}</tbody></table>
-    <p class="more2">${X.by === 'good' ? '기관 경쟁률이 1,000 대 1 이상인지, 기관이 배정받은 물량 중 의무보유 확약이 40% 이상인지로 나눴어요. ' : ''}건수가 적은 줄은 한두 종목에 숫자가 크게 달라져요.${groups.some(([, g]) => g.n < FEW) ? ` ${FEW}건보다 적으면 -로 두었어요.` : ''}${left ? ` ${cut.out} 뺀 종목이 ${left}건 있어요.` : ''}</p></section>
+    <p class="more2">${X.by === 'good' ? '기관 경쟁률이 1,000 대 1 이상인지, 최종 의무보유확약률이 40% 이상인지로 나눴어요. ' : ''}건수가 적은 줄은 한두 종목에 숫자가 크게 달라져요.${groups.some(([, g]) => g.n < FEW) ? ` ${FEW}건보다 적으면 -로 두었어요.` : ''}${left ? ` ${cut.out} 뺀 종목이 ${left}건 있어요.` : ''}</p></section>
     ${each(now)}${soon(upcoming(stocks, l, Logic.today(), { lock: P.data(), base }))}
     <section class="base"><h3>이렇게 계산했어요</h3><ul>
     <li><b>5일 전 → 해제일</b>은 해제 5거래일 전 장마감에서 해제일 장마감까지, <b>해제일 → 10일 후</b>는 해제일 장마감에서 10거래일 후 장마감까지의 등락률이에요.</li>
