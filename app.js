@@ -437,6 +437,8 @@ const period = l => (Array.isArray(l) ? l : []).filter(x => isN(x.pct)).map(x =>
 const locked = l => { const a = (Array.isArray(l) ? l : []).filter(x => x.after !== '없음' && isN(x.pct)); return a.length ? { pct: a.reduce((t, x) => t + x.pct, 0), qty: a.every(x => isN(x.qty)) ? a.reduce((t, x) => t + x.qty, 0) : null } : null; };
 const AT = { over: '상단 초과', top: '상단', mid: '밴드 안', low: '하단', under: '하단 미만', none: '가격 미제시' };
 const where = s => !s.price || !s.low ? '' : s.price > s.high ? '희망가 상단 초과' : s.price === s.high ? '희망가 상단' : s.price < s.low ? '희망가 하단 미만' : s.price === s.low ? '희망가 하단' : '희망가 범위 안';
+/* 유통 가능 비율과 금액을 같은 크기로 나란히 적는다. 자리가 모자라면 금액이 통째로 다음 줄로 내려가고, 그때 사이의 빗금은 칸 밖으로 나가 보이지 않는다(style.css의 .fg i). */
+const float = (c, amt) => [isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) ? `${won(c.floatQty)}주` : '', amt ? eok(amt).replace('원', '') : ''].filter(Boolean).map(t => `<i>${t}</i>`).join(' ');
 const has = s => ['rate', 'lockPct', 'floatPct', 'floatQty'].some(k => isN(s.check?.[k])) || !!s.demand;
 function demand(s) {
   if (!has(s)) return '';
@@ -445,7 +447,7 @@ function demand(s) {
   const figs = fig('공모가', s.price ? `<em class="${L.priceClass(s)}">${won(s.price)}원</em>` : s.low ? `${won(s.low)}~<wbr>${won(s.high)}원` : '', s.price ? [where(s), s.low ? `${won(s.low)}~${won(s.high)}원` : ''].filter(Boolean).join('<br>') : '확정 전 희망가') +
     fig('기관 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, isN(m.count) && `${won(m.count)}건 참여`) +
     fig('수요예측 의무보유확약률', isN(c.lockPct) && pc(c.lockPct), '기관이 신청한 물량 중') +
-    fig('상장일 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && `${eok(amt)}${s.price ? '' : ' (희망가 상단)'}`, isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>'));
+    fig('상장일 유통 가능', float(c, amt), [amt && !s.price && '희망가 상단 기준', isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>'));
   return `<section class="rs"><h3>${done ? '수요예측 결과' : '청약 전 체크'}</h3>${post(s, 'demand')}<div class="fg">${figs}</div>${meter('기관이 써낸 가격 <small>신청 수량 기준</small>', dist)}${meter('기간별 의무보유확약 신청', period(m.locks))}${company(s)}${src(m.url ? m : c)}</section>`;
 }
 function company(s) {
@@ -464,7 +466,7 @@ function issue(s) {
   const amt = isN(c.floatQty) && s.price ? c.floatQty * s.price : null;
   const figs = fig('일반 청약 경쟁률', isN(c.rate) && `${c.rate.toLocaleString('ko-KR', { maximumFractionDigits: 2 })} 대 1`, [isN(c.count) && `${won(c.count)}건 청약`, isN(c.equalAvg) && `균등 평균 ${c.equalAvg.toLocaleString('ko-KR', { maximumFractionDigits: 2 })}주`].filter(Boolean).join('<br>')) +
     fig('최종 의무보유확약률', k && pc(k.pct), ['기관이 배정받은 물량 중', k && k.qty != null && `${won(k.qty)}주`].filter(Boolean).join('<br>')) +
-    fig('최종 유통 가능', isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) && `${won(c.floatQty)}주`, [amt && eok(amt), isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>')) +
+    fig('최종 유통 가능', float(c, amt), [isN(c.floatPct) && isN(c.floatQty) && `${won(c.floatQty)}주`].filter(Boolean).join('<br>')) +
     fig('기존 주주 물량', isN(c.holdPct) && pc(c.holdPct), [c.holdBase === 'float' ? '상장일 유통 물량 중' : c.holdBase === 'listed' ? '전체 상장 주식 중' : '', isN(c.holdQty) && `${won(c.holdQty)}주`].filter(Boolean).join('<br>'));
   const groups = (Array.isArray(c.alloc) ? c.alloc : []).filter(g => isN(g.pct)).map(g => [esc(g.who), g.pct, isN(g.qty) ? `${won(g.qty)}주` : '']);
   const body = (figs ? `<div class="fg">${figs}</div>` : '') + meter('기간별 최종 의무보유확약', period(c.locks)) + meter('투자자별 배정', groups);
