@@ -302,3 +302,7 @@ label.rg-p{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 
 .rp .rp-r li>small{margin-left:auto}.rp-r li>b{min-width:72px;text-align:right;font-size:18px}.ret .rp-f td.n>small{white-space:nowrap}
 @media(max-width:600px){.which .btn{padding-inline:4px;white-space:nowrap}.which{gap:6px}.ret .rp-v td.n{font-size:16px}.ret .rp-v th,.ret .rp-v td{padding-inline:2px}.ret .rp-v tbody th{padding-left:0}.ret .rp-v .lk{overflow-wrap:anywhere}.rp dt{font-size:14.5px}.rp dt small{font-size:14px;margin-left:3px}}
 @media(max-width:360px){.which .btn{font-size:16.5px}}
+/* 백업 창과 불러오기 결과 */
+.bkw h3{margin:22px 0 10px;padding-top:16px;border-top:1px solid var(--line);font-size:18px}.how.bkw .does{margin:16px 0 0;padding:0;list-style:none}.bkw h3+.does{margin-top:0}@media(min-width:601px){.bkw .does li{grid-template-columns:206px minmax(0,1fr)}}.bkw .does li{padding:0}
+.rst p{font-size:18px}.rst.ok h2{color:light-dark(#1f7a34,#8fd67a)}.rsl{list-style:none!important;margin:14px 0 0!important;padding:4px 16px!important;background:var(--cream);border-radius:8px}.rsl li{display:flex;justify-content:space-between;gap:12px;font-size:18px;padding:9px 0!important}.rsl li+li{border-top:1px solid var(--line)}.rsl b{white-space:nowrap}
+@media(max-width:400px){#accounts{gap:6px}#accounts .btn{padding-inline:11px}}
