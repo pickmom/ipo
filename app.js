@@ -438,7 +438,7 @@ const locked = l => { const a = (Array.isArray(l) ? l : []).filter(x => x.after 
 const AT = { over: '상단 초과', top: '상단', mid: '밴드 안', low: '하단', under: '하단 미만', none: '가격 미제시' };
 const where = s => !s.price || !s.low ? '' : s.price > s.high ? '희망가 상단 초과' : s.price === s.high ? '희망가 상단' : s.price < s.low ? '희망가 하단 미만' : s.price === s.low ? '희망가 하단' : '희망가 범위 안';
 /* 유통 가능 비율과 금액을 같은 크기로 나란히 적는다. 자리가 모자라면 금액이 통째로 다음 줄로 내려가고, 그때 사이의 빗금은 칸 밖으로 나가 보이지 않는다(style.css의 .fg i). */
-const float = (c, amt) => [isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) ? `${won(c.floatQty)}주` : '', amt ? eok(amt) : ''].filter(Boolean).map(t => `<i>${t}</i>`).join(' ');
+const float = (c, amt) => [isN(c.floatPct) ? pc(c.floatPct) : isN(c.floatQty) ? `${won(c.floatQty)}주` : '', amt ? eok(amt).replace('원', '') : ''].filter(Boolean).map(t => `<i>${t}</i>`).join(' ');
 const has = s => ['rate', 'lockPct', 'floatPct', 'floatQty'].some(k => isN(s.check?.[k])) || !!s.demand;
 function demand(s) {
   if (!has(s)) return '';
